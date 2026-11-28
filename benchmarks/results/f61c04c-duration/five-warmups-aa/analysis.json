@@ -1,0 +1,136 @@
+{
+  "decode-16": {
+    "timing": {
+      "blocks": 8,
+      "forks": 32,
+      "effect_pct": -2.484791868721524,
+      "p": 0.0390625,
+      "timing_ci": {
+        "confidence": 0.95,
+        "lower_pct": -5.891959440906769,
+        "upper_pct": -0.07208970878273478,
+        "method": "exact_sign_flip"
+      },
+      "baseline_ns_per_op": 62.49184486807975,
+      "candidate_ns_per_op": 60.93905258818365,
+      "verdict": "IMPROVED"
+    },
+    "profile": {
+      "blocks": 8,
+      "forks": 32,
+      "counters": {
+        "cycles": {
+          "change": -0.7609847247892488,
+          "unit": "%",
+          "ci": {
+            "confidence": 0.95,
+            "lower": -3.4168749455303153,
+            "upper": 2.2229896374018945,
+            "method": "exact_sign_flip"
+          },
+          "p": 0.53125,
+          "p_holm": 1.0,
+          "direction": null
+        },
+        "instructions": {
+          "change": 0.011470261813271827,
+          "unit": "%",
+          "ci": {
+            "confidence": 0.95,
+            "lower": -0.06842598278265759,
+            "upper": 0.10741922193617483,
+            "method": "exact_sign_flip"
+          },
+          "p": 0.78125,
+          "p_holm": 1.0,
+          "direction": null
+        },
+        "gc.alloc.rate.norm": {
+          "change": -9.842924761994584e-05,
+          "unit": "B/op",
+          "ci": {
+            "confidence": 0.95,
+            "lower": -0.0004230813213602638,
+            "upper": 0.00024553434913351994,
+            "method": "exact_sign_flip"
+          },
+          "p": 0.5,
+          "p_holm": 1.0,
+          "direction": null
+        }
+      }
+    },
+    "timing_sensitivity": {
+      "mde_slowdown_pct": 4.0,
+      "attainable_p_min": 0.00048828125,
+      "draws": 2000,
+      "estimated_power": 0.806,
+      "power_at_grid_points": {
+        "0": 0.052,
+        "0.5": 0.106,
+        "1": 0.2045,
+        "2": 0.415,
+        "3": 0.5805,
+        "5": 0.9135,
+        "10": 1.0
+      }
+    },
+    "profile_sensitivity": {
+      "draws": 2000,
+      "blocks": 8,
+      "family_false_call_rate": 0.0345,
+      "detection": {
+        "cycles": {
+          "1": 0.043,
+          "2": 0.1185,
+          "5": 0.7995,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "instructions": {
+          "1": 1.0,
+          "2": 1.0,
+          "5": 1.0,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "gc.alloc.rate.norm": {
+          "0.001": 1.0,
+          "0.01": 1.0,
+          "0.1": 1.0,
+          "1": 1.0,
+          "16": 1.0,
+          "256": 1.0
+        }
+      }
+    },
+    "profile_80pct_grid": {
+      "cycles": 10.0,
+      "instructions": 1.0,
+      "gc.alloc.rate.norm": 0.001
+    },
+    "observed": {
+      "time": {
+        "mean": 61.761537854407685,
+        "sd": 2.6815679199642637,
+        "relative_sd_pct": 4.341808855675848
+      },
+      "cycles": {
+        "mean": 324.5671326450648,
+        "sd": 11.545673479839953,
+        "relative_sd_pct": 3.557252820317421
+      },
+      "instructions": {
+        "mean": 1983.2962583964086,
+        "sd": 2.008163245077539,
+        "relative_sd_pct": 0.10125382108577345
+      },
+      "gc.alloc.rate.norm": {
+        "mean": 0.011835058176786255,
+        "sd": 0.0008521867754546172,
+        "relative_sd_pct": 7.200528824827661
+      }
+    },
+    "first_to_last_pct": 0.013037678807603648
+  }
+}

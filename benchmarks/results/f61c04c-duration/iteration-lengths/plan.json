@@ -1,0 +1,467 @@
+{
+  "start": "2026-11-28T19:33:48.103218+00:00",
+  "java": "/home/sherman/.sdkman/candidates/java/25.0.1-oracle/bin/java",
+  "java_version": "java version \"25.0.1\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)\nJava HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)\n",
+  "jar_sha256": "b3507c4f5c5ee1ee7a5eb3635bd2fd47fdf04ec7a5678b781ba75df0a154fdd8",
+  "revision": "476bd9f401116d85083ca93178c5f364640046b8",
+  "cpu": 2,
+  "policy": {
+    "scaling_driver": "amd-pstate-epp",
+    "scaling_governor": "performance",
+    "energy_performance_preference": "performance",
+    "scaling_min_freq": "600000",
+    "scaling_max_freq": "5573000"
+  },
+  "power": "performance",
+  "seed": 9347,
+  "schedule": [
+    {
+      "round": 1,
+      "slot": 1,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 1,
+      "slot": 2,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 1,
+      "slot": 3,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 1,
+      "slot": 4,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 1,
+      "slot": 5,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 1,
+      "slot": 6,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 1,
+      "slot": 7,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 1,
+      "slot": 8,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 2,
+      "slot": 1,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 2,
+      "slot": 2,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 2,
+      "slot": 3,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 2,
+      "slot": 4,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 2,
+      "slot": 5,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 2,
+      "slot": 6,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 2,
+      "slot": 7,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 2,
+      "slot": 8,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 3,
+      "slot": 1,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 3,
+      "slot": 2,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 3,
+      "slot": 3,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 3,
+      "slot": 4,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 3,
+      "slot": 5,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 3,
+      "slot": 6,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 3,
+      "slot": 7,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 3,
+      "slot": 8,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 4,
+      "slot": 1,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 4,
+      "slot": 2,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 4,
+      "slot": 3,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 4,
+      "slot": 4,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 4,
+      "slot": 5,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 4,
+      "slot": 6,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 4,
+      "slot": 7,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 4,
+      "slot": 8,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 5,
+      "slot": 1,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 5,
+      "slot": 2,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 5,
+      "slot": 3,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 5,
+      "slot": 4,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 5,
+      "slot": 5,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 5,
+      "slot": 6,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 5,
+      "slot": 7,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 5,
+      "slot": 8,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 6,
+      "slot": 1,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 6,
+      "slot": 2,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 6,
+      "slot": 3,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 6,
+      "slot": 4,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 6,
+      "slot": 5,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 6,
+      "slot": 6,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 6,
+      "slot": 7,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 6,
+      "slot": 8,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 7,
+      "slot": 1,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 7,
+      "slot": 2,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 7,
+      "slot": 3,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 7,
+      "slot": 4,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 7,
+      "slot": 5,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 7,
+      "slot": 6,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 7,
+      "slot": 7,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 7,
+      "slot": 8,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 8,
+      "slot": 1,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 8,
+      "slot": 2,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 8,
+      "slot": 3,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": false
+    },
+    {
+      "round": 8,
+      "slot": 4,
+      "warmup": "500ms",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 8,
+      "slot": 5,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": false
+    },
+    {
+      "round": 8,
+      "slot": 6,
+      "warmup": "1s",
+      "measurement": "250ms",
+      "profiled": true
+    },
+    {
+      "round": 8,
+      "slot": 7,
+      "warmup": "1s",
+      "measurement": "1s",
+      "profiled": true
+    },
+    {
+      "round": 8,
+      "slot": 8,
+      "warmup": "500ms",
+      "measurement": "1s",
+      "profiled": false
+    }
+  ]
+}

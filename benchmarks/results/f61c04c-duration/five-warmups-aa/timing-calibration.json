@@ -1,0 +1,33 @@
+{
+  "frozen": "2026-11-28T19:51:18.665698+00:00",
+  "forecast": {
+    "mde_slowdown_pct": 4.0,
+    "attainable_p_min": 0.00048828125,
+    "draws": 2000,
+    "estimated_power": 0.806,
+    "power_at_grid_points": {
+      "0": 0.052,
+      "0.5": 0.106,
+      "1": 0.2045,
+      "2": 0.415,
+      "3": 0.5805,
+      "5": 0.9135,
+      "10": 1.0
+    }
+  },
+  "observed": {
+    "blocks": 8,
+    "forks": 32,
+    "effect_pct": -2.484791868721524,
+    "p": 0.0390625,
+    "timing_ci": {
+      "confidence": 0.95,
+      "lower_pct": -5.891959440906769,
+      "upper_pct": -0.07208970878273478,
+      "method": "exact_sign_flip"
+    },
+    "baseline_ns_per_op": 62.49184486807975,
+    "candidate_ns_per_op": 60.93905258818365,
+    "verdict": "IMPROVED"
+  }
+}

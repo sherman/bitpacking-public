@@ -23,7 +23,7 @@ def utc():
     return datetime.now(timezone.utc).isoformat()
 
 
-def make_schedule(cases, *, seed, calibration_blocks, timing_blocks, profile_blocks=8, profile_calibration_blocks=0):
+def make_schedule(cases, *, seed, calibration_blocks, timing_blocks=12, profile_blocks=12, profile_calibration_blocks=0):
     """Shuffle cases per round and choose ABBA or BAAB independently per block."""
     cases = list(cases)
     if not cases or calibration_blocks < 1 or timing_blocks < 1 or profile_blocks < 0:

@@ -240,6 +240,10 @@ class FixedBudgetProtocolTest(unittest.TestCase):
                        for signs in itertools.product((-1, 1), repeat=8))
             self.assertEqual(hits, expected)
 
+    def test_default_schedule_has_twelve_timing_and_twelve_profile_blocks(self):
+        plan = make_schedule([{"name": "decode"}], seed=15, calibration_blocks=1)
+        self.assertEqual([entry["stage"] for entry in plan], ["calibration"] + ["timing"] * 12 + ["profile"] * 12)
+
     def test_schedule_is_reproducible_and_completes_calibration_first(self):
         cases = [{"name": name} for name in ("encode", "decode", "copy")]
         budgets = dict(calibration_blocks=3, timing_blocks=8, profile_blocks=2)

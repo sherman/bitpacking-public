@@ -1,0 +1,190 @@
+{
+  "started": "2026-11-28T19:46:26.274843+00:00",
+  "seed": 2611282251,
+  "baseline": {
+    "revision": "476bd9f401116d85083ca93178c5f364640046b8",
+    "jar": "builds/baseline.jar",
+    "sha256": "b3507c4f5c5ee1ee7a5eb3635bd2fd47fdf04ec7a5678b781ba75df0a154fdd8",
+    "benchmark_sha256": "883c8104a015900cf051a4934c3d23639f6e913693dfdbecc36c073b26fc7203",
+    "kernel_sha256": "136a09c534928097755d7e5d01de8e99229845bda4c17ad73a80e8aeeaa663e6"
+  },
+  "settings": {
+    "cpu": 2,
+    "java": "/home/sherman/.sdkman/candidates/java/25.0.1-oracle/bin/java",
+    "jvm_args": [
+      "--add-modules=jdk.incubator.vector",
+      "-XX:ObjectAlignmentInBytes=64"
+    ],
+    "warmup_iterations": 5,
+    "warmup_time": "1s",
+    "measurement_iterations": 3,
+    "measurement_time": "1s"
+  },
+  "policy": {
+    "scaling_driver": "amd-pstate-epp",
+    "scaling_governor": "performance",
+    "energy_performance_preference": "performance",
+    "scaling_min_freq": "600000",
+    "scaling_max_freq": "5573000"
+  },
+  "power_profile": "performance",
+  "java_version": "java version \"25.0.1\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)\nJava HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)\n",
+  "cpu_model": "AMD Ryzen 9 9900X3D 12-Core Processor",
+  "target_timing_blocks": 12,
+  "target_profile_blocks": 8,
+  "draws": 2000,
+  "profile_shifts": {
+    "cycles": [
+      1,
+      2,
+      5,
+      10,
+      20
+    ],
+    "instructions": [
+      1,
+      2,
+      5,
+      10,
+      20
+    ],
+    "gc.alloc.rate.norm": [
+      0.001,
+      0.01,
+      0.1,
+      1,
+      16,
+      256
+    ]
+  },
+  "plan": [
+    {
+      "sequence": 1,
+      "stage": "calibration",
+      "block": 1,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 2,
+      "stage": "calibration",
+      "block": 2,
+      "operation": "decode",
+      "bits": 16,
+      "order": "BAAB"
+    },
+    {
+      "sequence": 3,
+      "stage": "calibration",
+      "block": 3,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 4,
+      "stage": "calibration",
+      "block": 4,
+      "operation": "decode",
+      "bits": 16,
+      "order": "BAAB"
+    },
+    {
+      "sequence": 5,
+      "stage": "calibration",
+      "block": 5,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 6,
+      "stage": "calibration",
+      "block": 6,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 7,
+      "stage": "calibration",
+      "block": 7,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 8,
+      "stage": "calibration",
+      "block": 8,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 9,
+      "stage": "profile_aa",
+      "block": 1,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 10,
+      "stage": "profile_aa",
+      "block": 2,
+      "operation": "decode",
+      "bits": 16,
+      "order": "BAAB"
+    },
+    {
+      "sequence": 11,
+      "stage": "profile_aa",
+      "block": 3,
+      "operation": "decode",
+      "bits": 16,
+      "order": "BAAB"
+    },
+    {
+      "sequence": 12,
+      "stage": "profile_aa",
+      "block": 4,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    },
+    {
+      "sequence": 13,
+      "stage": "profile_aa",
+      "block": 5,
+      "operation": "decode",
+      "bits": 16,
+      "order": "BAAB"
+    },
+    {
+      "sequence": 14,
+      "stage": "profile_aa",
+      "block": 6,
+      "operation": "decode",
+      "bits": 16,
+      "order": "BAAB"
+    },
+    {
+      "sequence": 15,
+      "stage": "profile_aa",
+      "block": 7,
+      "operation": "decode",
+      "bits": 16,
+      "order": "BAAB"
+    },
+    {
+      "sequence": 16,
+      "stage": "profile_aa",
+      "block": 8,
+      "operation": "decode",
+      "bits": 16,
+      "order": "ABBA"
+    }
+  ]
+}
