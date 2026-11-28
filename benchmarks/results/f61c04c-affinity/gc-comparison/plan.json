@@ -1,0 +1,632 @@
+{
+  "build": {
+    "revision": "476bd9f401116d85083ca93178c5f364640046b8",
+    "jar": "builds/baseline.jar",
+    "sha256": "b3507c4f5c5ee1ee7a5eb3635bd2fd47fdf04ec7a5678b781ba75df0a154fdd8",
+    "benchmark_sha256": "883c8104a015900cf051a4934c3d23639f6e913693dfdbecc36c073b26fc7203",
+    "kernel_sha256": "136a09c534928097755d7e5d01de8e99229845bda4c17ad73a80e8aeeaa663e6"
+  },
+  "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.decompress",
+  "params": {
+    "bits": "16",
+    "mode": "0",
+    "blocks": "16"
+  },
+  "java": "/home/sherman/.sdkman/candidates/java/25.0.1-oracle/bin/java",
+  "cpu": 2,
+  "background": "0-23",
+  "governor": {
+    "scaling_driver": "amd-pstate-epp",
+    "scaling_governor": "performance",
+    "energy_performance_preference": "performance",
+    "scaling_min_freq": "600000",
+    "scaling_max_freq": "5573000"
+  },
+  "host_profile": "performance",
+  "seed": 661402,
+  "labels": {
+    "A": "G1",
+    "B": "Serial"
+  },
+  "jvm_flags": [
+    "--enable-native-access=ALL-UNNAMED",
+    "--add-modules=jdk.incubator.vector",
+    "-Xms512m",
+    "-Xmx1g",
+    "-XX:ObjectAlignmentInBytes=64"
+  ],
+  "jmh_args": [
+    "-t",
+    "1",
+    "-f",
+    "1",
+    "-wi",
+    "5",
+    "-w",
+    "1s",
+    "-i",
+    "3",
+    "-r",
+    "1s",
+    "-foe",
+    "true"
+  ],
+  "schedule": [
+    {
+      "stage": "timing",
+      "block": 1,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 1,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 1,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 1,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 2,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 2,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 2,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 2,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 3,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 3,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 3,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 3,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 4,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 4,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 4,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 4,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 5,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 5,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 5,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 5,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 6,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 6,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 6,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 6,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 7,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 7,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 7,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 7,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 8,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 8,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 8,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 8,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 9,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 9,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 9,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 9,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 10,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 10,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 10,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 10,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 11,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 11,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 11,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 11,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 12,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "timing",
+      "block": 12,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 12,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "timing",
+      "block": 12,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 1,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 1,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 1,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 1,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 2,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 2,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 2,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 2,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 3,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 3,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 3,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 3,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 4,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 4,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 4,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 4,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 5,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 5,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 5,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 5,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 6,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 6,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 6,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 6,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 7,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 7,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 7,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 7,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 8,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 8,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 8,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 8,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 9,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 9,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 9,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 9,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 10,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 10,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 10,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 10,
+      "slot": 4,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 11,
+      "slot": 1,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 11,
+      "slot": 2,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 11,
+      "slot": 3,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 11,
+      "slot": 4,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 12,
+      "slot": 1,
+      "label": "B"
+    },
+    {
+      "stage": "profile",
+      "block": 12,
+      "slot": 2,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 12,
+      "slot": 3,
+      "label": "A"
+    },
+    {
+      "stage": "profile",
+      "block": 12,
+      "slot": 4,
+      "label": "B"
+    }
+  ]
+}

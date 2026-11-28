@@ -1,0 +1,215 @@
+{
+  "timing": {
+    "blocks": 12,
+    "forks": 48,
+    "effect_pct": -0.26710766930144764,
+    "p": 0.77978515625,
+    "timing_ci": {
+      "confidence": 0.95,
+      "lower_pct": -1.7860917407525965,
+      "upper_pct": 1.0674376810123165,
+      "method": "exact_sign_flip"
+    },
+    "baseline_ns_per_op": 61.51184334698326,
+    "candidate_ns_per_op": 61.34754049587476,
+    "verdict": "INCONCLUSIVE"
+  },
+  "timing_spread_ratio": {
+    "serial_over_g1": 0.6417734112984979,
+    "lower": 0.41296548856980414,
+    "upper": 1.1174497837389288,
+    "confidence": 0.95,
+    "method": "paired_block_percentile_bootstrap",
+    "draws": 50000
+  },
+  "profile": {
+    "blocks": 12,
+    "forks": 48,
+    "counters": {
+      "cycles": {
+        "change": 2.479576694729699,
+        "unit": "%",
+        "ci": {
+          "confidence": 0.95,
+          "lower": 1.5485426553025612,
+          "upper": 3.3766930275961857,
+          "method": "exact_sign_flip"
+        },
+        "p": 0.0009765625,
+        "p_holm": 0.0029296875,
+        "direction": "increase"
+      },
+      "instructions": {
+        "change": 0.0003462933355509008,
+        "unit": "%",
+        "ci": {
+          "confidence": 0.95,
+          "lower": 0.00011411489772769619,
+          "upper": 0.0005719499001840331,
+          "method": "exact_sign_flip"
+        },
+        "p": 0.00927734375,
+        "p_holm": 0.0185546875,
+        "direction": "increase"
+      },
+      "gc.alloc.rate.norm": {
+        "change": 0.0005859864192673841,
+        "unit": "B/op",
+        "ci": {
+          "confidence": 0.95,
+          "lower": 3.45792165136586e-05,
+          "upper": 0.0011345270110584664,
+          "method": "exact_sign_flip"
+        },
+        "p": 0.04150390625,
+        "p_holm": 0.04150390625,
+        "direction": "increase"
+      }
+    }
+  },
+  "profiled_timing": {
+    "blocks": 12,
+    "forks": 48,
+    "effect_pct": 2.2135355287975997,
+    "p": 0.0009765625,
+    "timing_ci": {
+      "confidence": 0.95,
+      "lower_pct": 1.3724676737205346,
+      "upper_pct": 3.0300508874729584,
+      "method": "exact_sign_flip"
+    },
+    "baseline_ns_per_op": 60.590591229380124,
+    "candidate_ns_per_op": 61.93178549335097,
+    "verdict": "REGRESSED"
+  },
+  "by_collector": {
+    "G1": {
+      "timing_ns": {
+        "n": 24,
+        "mean": 61.53687146892272,
+        "median": 61.24265253892587,
+        "p25": 60.206052138094044,
+        "p75": 62.23081605852251,
+        "min": 59.543475773942795,
+        "max": 67.45627172640403,
+        "relative_sd_pct": 2.955629337789533
+      },
+      "median_within_fork_relative_sd_pct": 0.07625034167634065,
+      "profiled_measurement_gc_count": 0.0,
+      "gc_log_by_stage": {
+        "timing": {
+          "forks_with_events": 24,
+          "event_lines": 24,
+          "earliest_uptime_s": 0.184,
+          "latest_uptime_s": 0.199
+        },
+        "profile": {
+          "forks_with_events": 24,
+          "event_lines": 24,
+          "earliest_uptime_s": 0.213,
+          "latest_uptime_s": 0.233
+        }
+      },
+      "min_counter_running_fraction": 1.0,
+      "worker": {
+        "cycles": {
+          "geometric_mean": 321.3258469996971,
+          "n": 24,
+          "mean": 321.40357585128186,
+          "median": 321.552135730758,
+          "p25": 314.78191863139557,
+          "p75": 326.3463198855001,
+          "min": 312.41313972404873,
+          "max": 341.40526233485684,
+          "relative_sd_pct": 2.2589611108977556
+        },
+        "instructions": {
+          "geometric_mean": 1980.4159128217873,
+          "n": 24,
+          "mean": 1980.4159128556994,
+          "median": 1980.4127787024072,
+          "p25": 1980.405354030544,
+          "p75": 1980.4243688842598,
+          "min": 1980.4004783072926,
+          "max": 1980.4452938518286,
+          "relative_sd_pct": 0.0005977876756390199
+        }
+      },
+      "fork_wide": {
+        "cycles": {
+          "geometric_mean": 323.99119684701
+        },
+        "instructions": {
+          "geometric_mean": 1984.3246267867225
+        },
+        "gc.alloc.rate.norm": {
+          "mean": 0.03186204903411469
+        }
+      }
+    },
+    "Serial": {
+      "timing_ns": {
+        "n": 24,
+        "mean": 61.358035695621275,
+        "median": 60.94502786334415,
+        "p25": 60.46336788041032,
+        "p75": 62.53072128062963,
+        "min": 60.06637013489779,
+        "max": 63.464899983251115,
+        "relative_sd_pct": 1.8968443226470684
+      },
+      "median_within_fork_relative_sd_pct": 0.032771893190380944,
+      "profiled_measurement_gc_count": 0.0,
+      "gc_log_by_stage": {
+        "timing": {
+          "forks_with_events": 0,
+          "event_lines": 0,
+          "earliest_uptime_s": null,
+          "latest_uptime_s": null
+        },
+        "profile": {
+          "forks_with_events": 9,
+          "event_lines": 9,
+          "earliest_uptime_s": 8.215,
+          "latest_uptime_s": 8.221
+        }
+      },
+      "min_counter_running_fraction": 1.0,
+      "worker": {
+        "cycles": {
+          "geometric_mean": 329.2933678160447,
+          "n": 24,
+          "mean": 329.31867386350024,
+          "median": 330.20695921602373,
+          "p25": 327.31969181432487,
+          "p75": 331.56015163621845,
+          "min": 318.20169366807426,
+          "max": 336.35147236933886,
+          "relative_sd_pct": 1.262537860100771
+        },
+        "instructions": {
+          "geometric_mean": 1980.4227708701103,
+          "n": 24,
+          "mean": 1980.4227708857454,
+          "median": 1980.4230720794753,
+          "p25": 1980.4181567202825,
+          "p75": 1980.427212297287,
+          "min": 1980.4075871810037,
+          "max": 1980.440037465717,
+          "relative_sd_pct": 0.0004058985090502234
+        }
+      },
+      "fork_wide": {
+        "cycles": {
+          "geometric_mean": 332.00728391498393
+        },
+        "instructions": {
+          "geometric_mean": 1984.7687060112323
+        },
+        "gc.alloc.rate.norm": {
+          "mean": 0.03244803545338207
+        }
+      }
+    }
+  }
+}

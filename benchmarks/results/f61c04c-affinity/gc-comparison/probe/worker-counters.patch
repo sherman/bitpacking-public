@@ -1,0 +1,8 @@
+--- VectorCodecBenchmark_decompress_jmhTest.java
++++ VectorCodecBenchmark_decompress_jmhTest.java
+@@ -154,3 +154,5 @@
+             notifyControl.startMeasurement = true;
++            diagnostic.WorkerCounters.begin();
+             decompress_avgt_jmhStub(control, res, benchmarkParams, iterationParams, threadParams, blackhole, notifyControl, startRndMask, l_vectorcodecbenchmark0_0);
++            diagnostic.WorkerCounters.finish((long) res.measuredOps,res.stopTime-res.startTime, iterationParams.getType()==org.openjdk.jmh.runner.IterationType.MEASUREMENT);
+             notifyControl.stopMeasurement = true;

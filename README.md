@@ -104,3 +104,5 @@ java --add-modules=jdk.incubator.vector -jar "$JAR" \
   'VectorCodecBenchmark.(compress|decompress)$' \
   -p bits=1,3,8,13,16,24,31 -p mode=0,1 -p blocks=1 -f 10
 ```
+
+For worker-only CPU affinity, configurable GC and paired A/B runs, use the [benchmark harness](benchmarks/harness/README.md#worker-affinity-and-garbage-collection).

@@ -54,7 +54,8 @@ def main():
     old = json.loads((ORIGINAL / "plan.json").read_text())
     cpu = old["cpu"]
     policy, power = start_run(cpu)
-    settings = ForkSettings(cpu, old["java"], ("--add-modules=jdk.incubator.vector",), 2, "500ms", 3, "250ms")
+    settings = ForkSettings(cpu, old["java"], ("--add-modules=jdk.incubator.vector",), 2, "500ms", 3, "250ms",
+                            affinity="process", gc=None)
     control_settings = replace(settings, jvm_args=("-Xms256m", "-Xmx256m"))
     jars = {side: ORIGINAL / build["jar"] for side, build in old["builds"].items()}
     for side, jar in jars.items():

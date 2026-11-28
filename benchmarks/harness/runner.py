@@ -1,17 +1,21 @@
 """Schedule randomized four-fork blocks, run JMH, and freeze the A/A forecast."""
 
+import atexit
 from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import cache
 import gzip
 import itertools
 import json
 import math
+import os
 from pathlib import Path
 import random
 import re
 import shutil
+import subprocess
 import tempfile
 import time
 
@@ -43,6 +47,10 @@ def make_schedule(cases, *, seed, calibration_blocks, timing_blocks=12, profile_
     return plan
 
 
+GC_OPTIONS = {"g1": "UseG1GC", "serial": "UseSerialGC", "parallel": "UseParallelGC",
+              "z": "UseZGC", "shenandoah": "UseShenandoahGC"}
+
+
 @dataclass(frozen=True)
 class ForkSettings:
     cpu: int
@@ -52,11 +60,51 @@ class ForkSettings:
     warmup_time: str
     measurement_iterations: int
     measurement_time: str
+    gc: str | None = "g1"
+    affinity: str = "worker"
+
+    def __post_init__(self):
+        if self.affinity not in ("worker", "process"):
+            raise ValueError(f"Unknown affinity policy: {self.affinity}")
+        if self.gc not in GC_OPTIONS and not (self.affinity == "process" and self.gc is None):
+            raise ValueError(f"Unknown garbage collector: {self.gc}")
+
+
+@cache
+def worker_executor(java):
+    """Keep the helper on the classpath for all forks using the same JDK in this run."""
+    javac = Path(shutil.which(java) or java).resolve().with_name("javac")
+    classes = tempfile.TemporaryDirectory(prefix="jmh-worker-executor-")
+    try:
+        subprocess.run([javac, "-proc:none", "-d", classes.name, Path(__file__).with_name("PinnedWorkerExecutor.java")],
+                       check=True)
+    except BaseException:
+        classes.cleanup()
+        raise
+    atexit.register(classes.cleanup)
+    return classes.name
 
 
 def measure_fork(settings, jar, benchmark, params, profiled, result_path, console, start):
-    cmd = ["taskset", "-c", str(settings.cpu), settings.java, *settings.jvm_args, "-jar", str(jar),
-           "^" + re.escape(benchmark) + "$"]
+    cmd = [settings.java, *settings.jvm_args]
+    fork_args = ["-XX:+" + GC_OPTIONS[settings.gc]] if settings.gc else []
+    if settings.affinity == "worker":
+        if settings.cpu not in os.sched_getaffinity(0):
+            raise ValueError(f"Worker CPU {settings.cpu} is outside the launcher's allowed CPUs")
+        proof = result_path.with_suffix(".affinity")
+        proof.unlink(missing_ok=True)
+        cp = os.pathsep.join([worker_executor(settings.java), str(jar)])
+        cmd.extend(["-cp", cp, "org.openjdk.jmh.Main"])
+        fork_args.extend(["--enable-native-access=ALL-UNNAMED", "-Djmh.executor=CUSTOM",
+                          "-Djmh.executor.class=io.github.sherman.benchmarks.harness.PinnedWorkerExecutor",
+                          f"-Dharness.workerCpu={settings.cpu}", f"-Dharness.affinityFile={proof.resolve()}",
+                          f"-Dharness.collector={GC_OPTIONS[settings.gc]}"])
+    else:
+        cmd = ["taskset", "-c", str(settings.cpu), *cmd, "-jar", str(jar)]
+    cmd.append("^" + re.escape(benchmark) + "$")
+    # Repeated values keep each JVM argument intact, including paths with spaces.
+    for arg in fork_args:
+        cmd.extend(["-jvmArgsPrepend", arg])
     for name, value in params.items():
         cmd.extend(["-p", f"{name}={value}"])
     cmd.extend(["-t", "1", "-f", "1", "-wi", str(settings.warmup_iterations), "-w", settings.warmup_time,
@@ -85,8 +133,21 @@ def measure_fork(settings, jar, benchmark, params, profiled, result_path, consol
                 raise ValueError(f"Invalid {key} result for {benchmark} {params}")
     elif row["secondaryMetrics"]:
         raise ValueError(f"Unexpected secondary metrics for {benchmark} {params}")
-    return dict(start=start, end=utc(), seconds=elapsed, before=before["scaling_governor"],
-                after=after["scaling_governor"], command=cmd, jmh=row)
+    record = dict(start=start, end=utc(), seconds=elapsed, before=before["scaling_governor"],
+                  after=after["scaling_governor"], command=cmd, jmh=row)
+    if settings.affinity == "worker":
+        if not proof.is_file():
+            raise ValueError("JMH fork did not confirm worker affinity")
+        workers = []
+        for line in proof.read_text().splitlines():
+            tid, inherited, pinned, main, collector = line.split("\t")
+            if pinned != str(settings.cpu) or collector != GC_OPTIONS[settings.gc]:
+                raise ValueError(f"Unexpected JMH fork configuration: {line}")
+            workers.append(dict(tid=int(tid), worker_cpus=pinned, inherited_cpus=inherited, main_thread_cpus=main))
+        if not workers:
+            raise ValueError("JMH fork recorded no pinned workers")
+        record.update(gc=settings.gc, affinity=dict(policy="worker", workers=workers))
+    return record
 
 
 @contextmanager

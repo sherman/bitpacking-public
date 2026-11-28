@@ -77,7 +77,8 @@ def main():
                     warmup="2 x 500 ms", measurement="3 x 250 ms", alpha=0.05, mde_power=0.8, plan=plan)
     (out / "plan.json").write_text(json.dumps(metadata, indent=2) + "\n")
     settings = ForkSettings(cpu=cpu, java=java, jvm_args=("--add-modules=jdk.incubator.vector",),
-                            warmup_iterations=2, warmup_time="500ms", measurement_iterations=3, measurement_time="250ms")
+                            warmup_iterations=2, warmup_time="500ms", measurement_iterations=3, measurement_time="250ms",
+                            affinity="process", gc=None)
     run_schedule(out, plan, jars, settings, describe_case)
 
 

@@ -18,17 +18,35 @@ Run the harness tests from the same directory. They cover the governor guard, ra
 PYTHONPATH=benchmarks python3 -m unittest discover -s benchmarks/harness/tests
 ```
 
+## Worker affinity and garbage collection
+
+New runs pin the single JMH worker to the selected logical CPU before warmup. The fork starts with the launcher's allowed CPUs, so GC, JIT and other JVM threads can use that set, including the worker CPU. G1 is the default. Set `gc="serial"` in `ForkSettings` or use `--gc serial` on the command line to select Serial. The same collector applies to both builds and all stages of a paired run.
+
+To run one 16-bit decode fork from the repository root, build the benchmark JAR and use the harness launcher:
+
+```sh
+mvn -Pbenchmarks verify
+python3 -m benchmarks.harness --cpu 2 \
+  target/bitpacking-java-0.1.0-SNAPSHOT-benchmarks.jar \
+  io.github.sherman.bitpacking.VectorCodecBenchmark.decompress \
+  -p bits=16 -p mode=0 -p blocks=16
+```
+
+The command uses five 1 s warmups and three 1 s measurements. Add `--profile` to collect fork-wide JMH `perfnorm` and `gc` counters. The JSON on stdout includes the selected collector, worker TID, and the Linux CPU lists observed before and after pinning and on the fork's main thread. JMH console output goes to stderr.
+
+The runner compiles a small JMH executor once per JDK per collection process. It works with the archived JARs. Every worker, including a replacement, calls Linux `sched_setaffinity(0, …)` through the JDK foreign function API and reads its mask back before executing its first benchmark task. The executor also checks that HotSpot enabled the selected collector. A pinning failure stops the fork before the affected worker runs benchmark code. The archived reproduction scripts explicitly request their original whole-JVM affinity and ergonomic GC selection. [G1 and Serial comparison on 16-bit decode](../results/f61c04c-affinity/gc-comparison/README.md)
+
 ## Run a comparison
 
 The [plain codec collector](../results/f61c04c-plain/collect.py) is a working example. A new experiment supplies its JARs, cases and budgets to [runner.py](runner.py).
 
-1. Select a logical CPU and call `start_run(cpu)` to check its kernel governor. Fresh measurements require Linux, `taskset`, the JDK for the benchmark JARs, and permission to read hardware performance counters for profiling. Both JARs must expose the same benchmark and parameters and report time in ns/op.
+1. Select a logical CPU and call `start_run(cpu)` to check its kernel governor. Fresh worker-pinned measurements require 64-bit Linux, JDK 25 with `javac` for the benchmark JARs, and permission to read hardware performance counters for profiling. Both JARs must expose the same benchmark and parameters and report time in ns/op.
 2. Call `make_schedule` with case dictionaries, a seed and `calibration_blocks`. Each case defaults to 12 A/B timing blocks and 12 A/B profiling blocks (96 JVM forks plus calibration). Override either budget with `timing_blocks` or `profile_blocks`. Save the plan, JAR hashes, CPU, JVM and iteration settings before collection. Cases are shuffled each round. Each four-fork block draws ABBA or BAAB independently.
-3. Call `run_schedule(output, plan, jars, settings, describe_case)` in a fresh output directory. Supply JAR paths keyed by `A` and `B`, a `ForkSettings` instance, and a function mapping a plan entry to a unique case key, the fully qualified JMH method and a dictionary of string parameters. Each slot launches one pinned, single-threaded JVM. A governor change stops the run. The output includes a JSON record per completed fork, a compressed console log and the frozen calibration forecast.
+3. Call `run_schedule(output, plan, jars, settings, describe_case)` in a fresh output directory. Supply JAR paths keyed by `A` and `B`, a `ForkSettings` instance, and a function mapping a plan entry to a unique case key, the fully qualified JMH method and a dictionary of string parameters. Each slot launches a fresh JVM with one pinned benchmark worker. A governor change stops the run. The output includes a JSON record per completed fork, a compressed console log and the frozen calibration forecast.
 4. To estimate sensitivity for the selected profiling budget, set `profile_calibration_blocks=8` in `make_schedule`. The runner profiles the baseline in both slots, then saves `profile-calibration.json` before profiling the candidate. The seeded simulation resamples whole three-counter vectors, using one random sign per vector to preserve correlation. It injects one increase at a time and estimates the probability that Holm identifies that counter in the correct direction. Supply the grid in percent for CPU counters and in B/op for allocation using `profile_grid`. This calibration supports exact-test budgets through 20 profiling blocks.
 5. Group the raw records by case, stage and four-fork block, in slot order. Use `timing_summary` on the unprofiled A/B blocks and `profile_summary` on the profiled blocks. The [timing card renderer](report_card.py) combines those summaries with the A/A forecast for the case.
 
-For 16-bit plain decode, use five 1 s warmup iterations and three 1 s measurement iterations in `ForkSettings` (`-f 1 -wi 5 -w 1s -i 3 -r 1s`). At 12 timing and 12 profiling blocks, the A/A calibration forecasts 80% detection for a 4.0% slowdown or a 3.6% increase in cycles/op. [16-bit decode block-budget sweep](../results/f61c04c-duration/five-warmups-aa/block-budgets.tsv)
+For 16-bit plain decode, use five 1 s warmup iterations and three 1 s measurement iterations in `ForkSettings` (`-f 1 -wi 5 -w 1s -i 3 -r 1s`). With the historical whole-JVM affinity and 12 timing and 12 profiling blocks, the A/A calibration forecasts 80% detection for a 4.0% slowdown or a 3.6% increase in cycles/op. [16-bit decode block-budget sweep](../results/f61c04c-duration/five-warmups-aa/block-budgets.tsv)
 
 ## Read the result
 

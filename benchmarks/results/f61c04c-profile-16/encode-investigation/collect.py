@@ -57,7 +57,8 @@ def main():
                 opts = ["--add-modules=jdk.incubator.vector", "-XX:+UnlockDiagnosticVMOptions"]
                 if setting != "default":
                     opts.append(f"-XX:CompilerDirectivesFile={HERE / (setting + '.json')}")
-                settings = ForkSettings(cpu, original["java"], tuple(opts), 2, "500ms", 3, "250ms")
+                settings = ForkSettings(cpu, original["java"], tuple(opts), 2, "500ms", 3, "250ms",
+                                        affinity="process", gc=None)
                 start = utc()
                 with (Path(tmp) / "console.txt").open("w+") as console:
                     logs.write(f"\n===== block {entry['sequence']} slot {slot} {start} =====\n")
