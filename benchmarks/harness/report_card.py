@@ -1,4 +1,4 @@
-"""Render a fixed-budget JMH timing comparison and its separate profiler results."""
+"""Render paired JMH timing results, counters and calibration."""
 
 from html import escape
 import math
@@ -35,7 +35,39 @@ def counter_rows(profiled):
     return "\n".join(rows)
 
 
-def write_timing_card(timing, profiled, mde, source, destination, *, title, context, cpu, detection_verdict=None):
+def budget_status(decision):
+    if decision["selection_threshold_met"]:
+        return "Threshold met"
+    if decision["target_met"]:
+        return "Target met, margin unmet at cap"
+    return "Target unmet at cap"
+
+
+def adaptive_forecast_rows(decisions):
+    labels = {"time": "time/op", "cycles": "cycles/op", "instructions": "instructions/op",
+              "gc.alloc.rate.norm": "allocated heap"}
+    rows = []
+    for stage, label in (("timing", "Timing"), ("profile", "Profiling")):
+        if stage not in decisions:
+            continue
+        decision = decisions[stage]
+        policy = decision["policy"]
+        lines = []
+        for metric, effect in policy["targets"].items():
+            unit = " B/op" if metric == "gc.alloc.rate.norm" else "%"
+            power = decision["estimated_power"][metric]
+            lines.append(f'+{effect:g}{unit} {labels[metric]} · {power:.2%} estimated power')
+        threshold = f'{policy["target_power"]:.2%} target'
+        if policy["power_margin"]:
+            threshold += f' · {decision["selection_threshold"]:.2%} with margin'
+        lines.append(f'{threshold} · {budget_status(decision)}')
+        rows.append(f'<div class="row"><dt>{label} A/A forecast<br>{policy["calibration_blocks"]} pilot blocks</dt>'
+                    f'<dd>{"<br>".join(lines)}</dd></div>')
+    return "\n".join(rows)
+
+
+def write_timing_card(timing, profiled, mde, source, destination, *, title, context, cpu, detection_verdict=None,
+                      adaptive_plan=None):
     ci = timing["timing_ci"]
     low, high = ci["lower_pct"], ci["upper_pct"]
     effect = timing["effect_pct"]
@@ -56,14 +88,18 @@ def write_timing_card(timing, profiled, mde, source, destination, *, title, cont
                         f'width: {position(high) - position(low):.6f}%"></div>')
 
     template = Template(Path(__file__).with_name("report_card.html.template").read_text())
-    if mde is None:
-        mde_label = "Unattainable at this budget"
-    elif detection_verdict:
-        mde_label = f"{mde:g}% slowdown called {escape(detection_verdict)} in ≥80% of simulations"
+    if adaptive_plan is not None:
+        calibration_rows = adaptive_forecast_rows(adaptive_plan)
     else:
-        mde_label = f"{mde:g}% at 80% power"
+        if mde is None:
+            mde_label = "Unattainable at this budget"
+        elif detection_verdict:
+            mde_label = f"{mde:g}% slowdown called {escape(detection_verdict)} in ≥80% of simulations"
+        else:
+            mde_label = f"{mde:g}% at 80% power"
+        calibration_rows = f'<div class="row"><dt>A/A-calibrated slowdown MDE</dt><dd>{mde_label}</dd></div>'
     html = template.substitute(
-        title=escape(title), context=escape(context), cpu=cpu,
+        title=escape(title), context=escape(context), cpu=escape(str(cpu)),
         verdict=verdict, accent=accent, tint=tint, estimate=signed_pct(effect),
         confidence=f'{100 * ci["confidence"]:g}', bounds=bounds, interval_bar=interval_bar,
         estimate_position=f"{position(effect):.6f}", left_tick=signed_pct(-limit, 0),
@@ -72,7 +108,8 @@ def write_timing_card(timing, profiled, mde, source, destination, *, title, cont
         counter_rows=counter_rows(profiled),
         timing_counts=f'{timing["blocks"]} / {timing["forks"]}',
         profile_counts="—" if profiled is None else f'{profiled["blocks"]} / {profiled["forks"]}',
-        mde=mde_label,
+        calibration_rows=calibration_rows, budget_kind="Frozen" if adaptive_plan is not None else "Fixed",
+        back_link='<a href="../index.html">All cases</a>' if adaptive_plan is not None else "",
         blocks=timing["blocks"], source=escape(quote(os.path.relpath(source, destination.parent))),
     )
     destination.write_text(html)

@@ -44,6 +44,8 @@ The user owns the list of questions and will raise them one at a time. Codex exa
 
    All 36 harness tests passed. Opposite synthetic A/B verdicts produced identical budgets and fork orders. The fixed collector reproduced all 336 archived schedule entries, the 17 regenerated report files matched byte for byte, and the independent audit verified all 1,344 archived forks. A fresh 16-fork decode-16 smoke run exercised all four stages with short iterations and one block per stage to test the cap fallback. All four profiling pilot forks finished before the plan timestamp, and the first A/B fork started afterward.
 
+6. **Adaptive HTML reports, implemented and verified.** Codex added `python3 -m benchmarks.harness.report RUN`. It reads the three saved JSON files and writes `RUN/report/index.html` and per-case cards. The index separates measured timing from pilot power. Each card shows counter intervals, per-target power and whether a stage fell short of the target or its extra margin. The command generated all three encode-5/6/7 cards, including the timing-only control, and rendered the earlier one-block smoke run with unbounded timing intervals. All 41 harness tests passed, and 17 files from the original plain-codec report reproduced byte for byte. [Usage](benchmarks/harness/README.md#generate-an-html-report-for-an-adaptive-run)
+
 ## Goal and ownership
 
 The user chose the protocol, the plain codec workloads and a local Git commit containing the harness and the completed experiment. Codex owns the implementation, cleanup and verification.

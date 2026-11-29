@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive benchmark results</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.5 Inter, system-ui, sans-serif; color: #edf1ee; background: #111312; }
+  main { max-width: 1280px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 1.7rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 16px; width: fit-content; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  dt, small, footer { color: #c1cbc4; }
+  a { color: #a1d7c6; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #202321; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #424943; white-space: nowrap; }
+  th[scope=row], th[rowspan] { text-align: left; } th[scope=colgroup] { text-align: center; }
+  td small { display: block; font-size: .8rem; }
+  .improved { color: #78d9ab; } .regressed { color: #ffac9f; } .inconclusive { color: #f0ce85; }
+  footer { margin: 20px 0; }
+</style>
+<main>
+  <h1>Adaptive benchmark results</h1>
+  <dl><dt>Baseline</dt><dd>${baseline}</dd><dt>Candidate</dt><dd>${candidate}</dd></dl>
+  <div class="scroll"><table>
+    <thead><tr><th rowspan="2" scope="col">Case</th><th colspan="4" scope="colgroup">Measured A/B timing</th>
+    <th colspan="2" scope="colgroup">A/A estimated power / selection threshold</th></tr>
+    <tr><th scope="col">Baseline ns/op</th><th scope="col">Candidate ns/op</th><th scope="col">Time change</th>
+    <th scope="col">Verdict</th><th scope="col">Timing</th><th scope="col">Profiling</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>
+  <p>Negative time changes are faster. When a stage targets several metrics, the table shows its lowest estimated power.
+  Select a case for individual target effects, power estimates and measured counters.</p>
+  <footer><a href="../results.json">Measured results</a> · <a href="../ab-plan.json">Frozen A/B plan</a> ·
+  <a href="../pilot-plan.json">A/A pilot plan</a></footer>
+</main>
+</html>

@@ -83,6 +83,16 @@ Each case inherits the stage settings. An object such as `"timing": {"max_blocks
 4. Before the first A/B fork, `ab-plan.json` records every selected budget, target, power estimate, seed, fallback decision and randomized ABBA/BAAB block. If the selection threshold is unreachable within the tested range, the stage runs at its cap and records `fallback: "run_at_max"`. The full schedule runs to completion regardless of interim A/B results.
 5. Read `results.json` for the timing verdicts and counter comparisons. Each stage includes its estimated power and whether it met the requested target and margin. Each block costs four JVM forks. The pilot forks are additional.
 
+## Generate an HTML report for an adaptive run
+
+From the repository root, pass the output directory of a completed adaptive run.
+
+```sh
+python3 -m benchmarks.harness.report results/adaptive
+```
+
+Open `results/adaptive/report/index.html` for the measured timing verdicts and the A/A power forecasts. Each case links to its timing interval, measured counters (when profiled) and estimated power at each requested effect. A capped stage shows whether it missed the target power or only the additional margin. The command uses Python and the saved `results.json`, `pilot-plan.json` and `ab-plan.json`. Running it again regenerates the HTML from those files.
+
 ## Read the result
 
 | Stage | Builds and measurement | Result |

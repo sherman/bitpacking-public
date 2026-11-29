@@ -81,9 +81,9 @@
     <dl class="details">
       <div class="row spaced"><dt>Timing blocks / JVM forks</dt><dd>${timing_counts}</dd></div>
       <div class="row"><dt>Profiled blocks / JVM forks</dt><dd>${profile_counts}</dd></div>
-      <div class="row"><dt>A/A-calibrated slowdown MDE</dt><dd>${mde}</dd></div>
+      ${calibration_rows}
     </dl>
-    <footer><span>CPU ${cpu} · Performance governor · Fixed ${blocks}-block timing verdict</span><a href="${source}">Measured results</a></footer>
+    <footer><span>CPU ${cpu} · Performance governor · ${budget_kind} ${blocks}-block timing verdict</span>${back_link}<a href="${source}">Measured results</a></footer>
   </article>
 </main>
 </html>
