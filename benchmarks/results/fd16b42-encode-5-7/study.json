@@ -1,0 +1,19 @@
+{
+  "seed": 20261129,
+  "timing": {
+    "targets": {"time": 5}, "target_power": 0.8,
+    "calibration_blocks": 8, "min_blocks": 12, "max_blocks": 12
+  },
+  "profile": {
+    "targets": {"cycles": 5}, "target_power": 0.8,
+    "calibration_blocks": 8, "min_blocks": 8, "max_blocks": 8
+  },
+  "cases": [
+    {"name": "encode-5", "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.compress",
+     "params": {"bits": "5", "mode": "0", "blocks": "16"}, "profile": null},
+    {"name": "encode-6", "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.compress",
+     "params": {"bits": "6", "mode": "0", "blocks": "16"}},
+    {"name": "encode-7", "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.compress",
+     "params": {"bits": "7", "mode": "0", "blocks": "16"}}
+  ]
+}

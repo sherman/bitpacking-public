@@ -225,22 +225,15 @@ final class Vector512Kernels {
     }
 
     private static void pack0_5(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(31);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(31);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(31);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(31);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(31);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(31);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(31);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(31);
+        // The tail store keeps 8 bits per lane, which already discards the upper bits of v7 << 3.
+        IntVector v0 = IntVector.fromArray(S, in, ip).and(31);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(31);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(31);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(31);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(31);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(31);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(31);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 5)).or(v2.lanewise(LSHL, 10)).or(v3.lanewise(LSHL, 15)).or(v4.lanewise(LSHL, 20))
             .or(v5.lanewise(LSHL, 25)).or(v6.lanewise(LSHL, 30));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
@@ -249,22 +242,15 @@ final class Vector512Kernels {
     }
 
     private static void pack0_6(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(63);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(63);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(63);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(63);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(63);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(63);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(63);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(63);
+        // The tail store keeps 16 bits per lane, which already discards the upper bits of v7 << 10.
+        IntVector v0 = IntVector.fromArray(S, in, ip).and(63);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(63);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(63);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(63);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(63);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(63);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(63);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 6)).or(v2.lanewise(LSHL, 12)).or(v3.lanewise(LSHL, 18)).or(v4.lanewise(LSHL, 24))
             .or(v5.lanewise(LSHL, 30));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
@@ -273,22 +259,15 @@ final class Vector512Kernels {
     }
 
     private static void pack0_7(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(127);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(127);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(127);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(127);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(127);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(127);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(127);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(127);
+        // The tail store keeps 24 bits per lane, which already discards the upper bits of v7 << 17.
+        IntVector v0 = IntVector.fromArray(S, in, ip).and(127);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(127);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(127);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(127);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(127);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(127);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(127);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 7)).or(v2.lanewise(LSHL, 14)).or(v3.lanewise(LSHL, 21)).or(v4.lanewise(LSHL, 28));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
         IntVector w1 = v4.lanewise(LSHR, 4).or(v5.lanewise(LSHL, 3)).or(v6.lanewise(LSHL, 10)).or(v7.lanewise(LSHL, 17));

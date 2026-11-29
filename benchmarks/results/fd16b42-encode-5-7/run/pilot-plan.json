@@ -1,0 +1,367 @@
+{
+  "frozen": "2026-11-29T13:40:33.585938+00:00",
+  "study": {
+    "seed": 20261129,
+    "timing": {
+      "targets": {
+        "time": 5
+      },
+      "target_power": 0.8,
+      "calibration_blocks": 8,
+      "min_blocks": 12,
+      "max_blocks": 12
+    },
+    "profile": {
+      "targets": {
+        "cycles": 5
+      },
+      "target_power": 0.8,
+      "calibration_blocks": 8,
+      "min_blocks": 8,
+      "max_blocks": 8
+    },
+    "cases": [
+      {
+        "name": "encode-5",
+        "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.compress",
+        "params": {
+          "bits": "5",
+          "mode": "0",
+          "blocks": "16"
+        },
+        "profile": null
+      },
+      {
+        "name": "encode-6",
+        "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.compress",
+        "params": {
+          "bits": "6",
+          "mode": "0",
+          "blocks": "16"
+        }
+      },
+      {
+        "name": "encode-7",
+        "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.compress",
+        "params": {
+          "bits": "7",
+          "mode": "0",
+          "blocks": "16"
+        }
+      }
+    ]
+  },
+  "jars": {
+    "A": {
+      "path": "benchmarks/results/fd16b42-encode-5-7/jars/baseline-fd16b42.jar",
+      "sha256": "898b3ba483e72d3f3730b7ceed0c8251dde18590182f5e2337c143c3dc8d16ed"
+    },
+    "B": {
+      "path": "benchmarks/results/fd16b42-encode-5-7/jars/candidate.jar",
+      "sha256": "a3d44aa490bd54d36fc927a223123dc3206839d3492780e06b3f358bfe5a0dd7"
+    }
+  },
+  "settings": {
+    "cpu": 2,
+    "java": "java",
+    "jvm_args": [
+      "--add-modules=jdk.incubator.vector"
+    ],
+    "warmup_iterations": 5,
+    "warmup_time": "1s",
+    "measurement_iterations": 3,
+    "measurement_time": "1s",
+    "gc": "g1",
+    "affinity": "worker"
+  },
+  "power_seeds": {
+    "timing": 405811,
+    "profile": 405813
+  },
+  "draws": 2000,
+  "recheck_draws": 50000,
+  "recheck_band": 0.02,
+  "fallback": "run_at_max",
+  "schedule": [
+    {
+      "sequence": 1,
+      "stage": "calibration",
+      "block": 1,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 2,
+      "stage": "calibration",
+      "block": 1,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 3,
+      "stage": "calibration",
+      "block": 1,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 4,
+      "stage": "calibration",
+      "block": 2,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 5,
+      "stage": "calibration",
+      "block": 2,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 6,
+      "stage": "calibration",
+      "block": 2,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 7,
+      "stage": "calibration",
+      "block": 3,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 8,
+      "stage": "calibration",
+      "block": 3,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 9,
+      "stage": "calibration",
+      "block": 3,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 10,
+      "stage": "calibration",
+      "block": 4,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 11,
+      "stage": "calibration",
+      "block": 4,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 12,
+      "stage": "calibration",
+      "block": 4,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 13,
+      "stage": "calibration",
+      "block": 5,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 14,
+      "stage": "calibration",
+      "block": 5,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 15,
+      "stage": "calibration",
+      "block": 5,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 16,
+      "stage": "calibration",
+      "block": 6,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 17,
+      "stage": "calibration",
+      "block": 6,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 18,
+      "stage": "calibration",
+      "block": 6,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 19,
+      "stage": "calibration",
+      "block": 7,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 20,
+      "stage": "calibration",
+      "block": 7,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 21,
+      "stage": "calibration",
+      "block": 7,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 22,
+      "stage": "calibration",
+      "block": 8,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 23,
+      "stage": "calibration",
+      "block": 8,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 24,
+      "stage": "calibration",
+      "block": 8,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 25,
+      "stage": "profile_aa",
+      "block": 1,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 26,
+      "stage": "profile_aa",
+      "block": 1,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 27,
+      "stage": "profile_aa",
+      "block": 2,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 28,
+      "stage": "profile_aa",
+      "block": 2,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 29,
+      "stage": "profile_aa",
+      "block": 3,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 30,
+      "stage": "profile_aa",
+      "block": 3,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 31,
+      "stage": "profile_aa",
+      "block": 4,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 32,
+      "stage": "profile_aa",
+      "block": 4,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 33,
+      "stage": "profile_aa",
+      "block": 5,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 34,
+      "stage": "profile_aa",
+      "block": 5,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 35,
+      "stage": "profile_aa",
+      "block": 6,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 36,
+      "stage": "profile_aa",
+      "block": 6,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 37,
+      "stage": "profile_aa",
+      "block": 7,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 38,
+      "stage": "profile_aa",
+      "block": 7,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 39,
+      "stage": "profile_aa",
+      "block": 8,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 40,
+      "stage": "profile_aa",
+      "block": 8,
+      "name": "encode-7",
+      "order": "BAAB"
+    }
+  ]
+}

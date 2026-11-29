@@ -13,6 +13,8 @@ def signed_pct(value, digits=2):
 
 
 def counter_rows(profiled):
+    if profiled is None:
+        return '<tr><th scope="row">Not profiled</th><td colspan="4">This case ran timing forks only.</td></tr>'
     names = {"cycles": "Cycles/op", "instructions": "Instructions/op", "gc.alloc.rate.norm": "Allocated heap B/op"}
     rows = []
     for key, name in names.items():
@@ -68,7 +70,8 @@ def write_timing_card(timing, profiled, mde, source, destination, *, title, cont
         left_half_tick=signed_pct(-limit / 2, 0), right_half_tick=signed_pct(limit / 2, 0),
         right_tick=signed_pct(limit, 0), p_value=f'{timing["p"]:.4g}',
         counter_rows=counter_rows(profiled),
-        timing_counts=f'{timing["blocks"]} / {timing["forks"]}', profile_counts=f'{profiled["blocks"]} / {profiled["forks"]}',
+        timing_counts=f'{timing["blocks"]} / {timing["forks"]}',
+        profile_counts="—" if profiled is None else f'{profiled["blocks"]} / {profiled["forks"]}',
         mde=mde_label,
         blocks=timing["blocks"], source=escape(quote(os.path.relpath(source, destination.parent))),
     )

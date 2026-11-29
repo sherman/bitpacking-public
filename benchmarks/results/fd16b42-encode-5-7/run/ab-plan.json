@@ -1,0 +1,532 @@
+{
+  "frozen": "2026-11-29T14:02:56.008514+00:00",
+  "schedule_seed": 20261129,
+  "cases": {
+    "encode-5": {
+      "timing": {
+        "policy": {
+          "targets": {
+            "time": 5
+          },
+          "target_power": 0.8,
+          "min_blocks": 12,
+          "max_blocks": 12,
+          "calibration_blocks": 8,
+          "power_margin": 0
+        },
+        "seed": 405811,
+        "selection_threshold": 0.8,
+        "selected_blocks": 12,
+        "estimated_power": {
+          "time": 0.9315
+        },
+        "target_met": true,
+        "selection_threshold_met": true,
+        "fallback": null,
+        "candidates": [
+          {
+            "blocks": 12,
+            "draws": 2000,
+            "power": {
+              "time": 0.9315
+            }
+          }
+        ]
+      }
+    },
+    "encode-6": {
+      "timing": {
+        "policy": {
+          "targets": {
+            "time": 5
+          },
+          "target_power": 0.8,
+          "min_blocks": 12,
+          "max_blocks": 12,
+          "calibration_blocks": 8,
+          "power_margin": 0
+        },
+        "seed": 405811,
+        "selection_threshold": 0.8,
+        "selected_blocks": 12,
+        "estimated_power": {
+          "time": 1.0
+        },
+        "target_met": true,
+        "selection_threshold_met": true,
+        "fallback": null,
+        "candidates": [
+          {
+            "blocks": 12,
+            "draws": 2000,
+            "power": {
+              "time": 1.0
+            }
+          }
+        ]
+      },
+      "profile": {
+        "policy": {
+          "targets": {
+            "cycles": 5
+          },
+          "target_power": 0.8,
+          "min_blocks": 8,
+          "max_blocks": 8,
+          "calibration_blocks": 8,
+          "power_margin": 0
+        },
+        "seed": 405813,
+        "selection_threshold": 0.8,
+        "selected_blocks": 8,
+        "estimated_power": {
+          "cycles": 0.79484
+        },
+        "target_met": false,
+        "selection_threshold_met": false,
+        "fallback": "run_at_max",
+        "candidates": [
+          {
+            "blocks": 8,
+            "draws": 50000,
+            "power": {
+              "cycles": 0.79484
+            },
+            "initial_power": {
+              "cycles": 0.8045
+            },
+            "initial_draws": 2000
+          }
+        ]
+      }
+    },
+    "encode-7": {
+      "timing": {
+        "policy": {
+          "targets": {
+            "time": 5
+          },
+          "target_power": 0.8,
+          "min_blocks": 12,
+          "max_blocks": 12,
+          "calibration_blocks": 8,
+          "power_margin": 0
+        },
+        "seed": 405811,
+        "selection_threshold": 0.8,
+        "selected_blocks": 12,
+        "estimated_power": {
+          "time": 0.9965
+        },
+        "target_met": true,
+        "selection_threshold_met": true,
+        "fallback": null,
+        "candidates": [
+          {
+            "blocks": 12,
+            "draws": 2000,
+            "power": {
+              "time": 0.9965
+            }
+          }
+        ]
+      },
+      "profile": {
+        "policy": {
+          "targets": {
+            "cycles": 5
+          },
+          "target_power": 0.8,
+          "min_blocks": 8,
+          "max_blocks": 8,
+          "calibration_blocks": 8,
+          "power_margin": 0
+        },
+        "seed": 405813,
+        "selection_threshold": 0.8,
+        "selected_blocks": 8,
+        "estimated_power": {
+          "cycles": 0.605
+        },
+        "target_met": false,
+        "selection_threshold_met": false,
+        "fallback": "run_at_max",
+        "candidates": [
+          {
+            "blocks": 8,
+            "draws": 2000,
+            "power": {
+              "cycles": 0.605
+            }
+          }
+        ]
+      }
+    }
+  },
+  "schedule": [
+    {
+      "sequence": 41,
+      "stage": "timing",
+      "block": 1,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 42,
+      "stage": "timing",
+      "block": 1,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 43,
+      "stage": "timing",
+      "block": 1,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 44,
+      "stage": "timing",
+      "block": 2,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 45,
+      "stage": "timing",
+      "block": 2,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 46,
+      "stage": "timing",
+      "block": 2,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 47,
+      "stage": "timing",
+      "block": 3,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 48,
+      "stage": "timing",
+      "block": 3,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 49,
+      "stage": "timing",
+      "block": 3,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 50,
+      "stage": "timing",
+      "block": 4,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 51,
+      "stage": "timing",
+      "block": 4,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 52,
+      "stage": "timing",
+      "block": 4,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 53,
+      "stage": "timing",
+      "block": 5,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 54,
+      "stage": "timing",
+      "block": 5,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 55,
+      "stage": "timing",
+      "block": 5,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 56,
+      "stage": "timing",
+      "block": 6,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 57,
+      "stage": "timing",
+      "block": 6,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 58,
+      "stage": "timing",
+      "block": 6,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 59,
+      "stage": "timing",
+      "block": 7,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 60,
+      "stage": "timing",
+      "block": 7,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 61,
+      "stage": "timing",
+      "block": 7,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 62,
+      "stage": "timing",
+      "block": 8,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 63,
+      "stage": "timing",
+      "block": 8,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 64,
+      "stage": "timing",
+      "block": 8,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 65,
+      "stage": "timing",
+      "block": 9,
+      "name": "encode-5",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 66,
+      "stage": "timing",
+      "block": 9,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 67,
+      "stage": "timing",
+      "block": 9,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 68,
+      "stage": "timing",
+      "block": 10,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 69,
+      "stage": "timing",
+      "block": 10,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 70,
+      "stage": "timing",
+      "block": 10,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 71,
+      "stage": "timing",
+      "block": 11,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 72,
+      "stage": "timing",
+      "block": 11,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 73,
+      "stage": "timing",
+      "block": 11,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 74,
+      "stage": "timing",
+      "block": 12,
+      "name": "encode-5",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 75,
+      "stage": "timing",
+      "block": 12,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 76,
+      "stage": "timing",
+      "block": 12,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 77,
+      "stage": "profile",
+      "block": 1,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 78,
+      "stage": "profile",
+      "block": 1,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 79,
+      "stage": "profile",
+      "block": 2,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 80,
+      "stage": "profile",
+      "block": 2,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 81,
+      "stage": "profile",
+      "block": 3,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 82,
+      "stage": "profile",
+      "block": 3,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 83,
+      "stage": "profile",
+      "block": 4,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 84,
+      "stage": "profile",
+      "block": 4,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 85,
+      "stage": "profile",
+      "block": 5,
+      "name": "encode-6",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 86,
+      "stage": "profile",
+      "block": 5,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 87,
+      "stage": "profile",
+      "block": 6,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 88,
+      "stage": "profile",
+      "block": 6,
+      "name": "encode-7",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 89,
+      "stage": "profile",
+      "block": 7,
+      "name": "encode-6",
+      "order": "BAAB"
+    },
+    {
+      "sequence": 90,
+      "stage": "profile",
+      "block": 7,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 91,
+      "stage": "profile",
+      "block": 8,
+      "name": "encode-7",
+      "order": "ABBA"
+    },
+    {
+      "sequence": 92,
+      "stage": "profile",
+      "block": 8,
+      "name": "encode-6",
+      "order": "ABBA"
+    }
+  ]
+}

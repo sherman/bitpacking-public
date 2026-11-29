@@ -358,4 +358,26 @@ class BitPacker16xTest {
             default -> throw new AssertionError();
         };
     }
+
+    @Test
+    void encodersIgnoreBitsAboveTheWidthLikeTheScalarReference() {
+        // Vector encoders omit masks whose stray bits are shifted out or truncated; the bytes must not change.
+        Random random = new Random(2026_11_29L);
+        for (int bits = 1; bits <= 32; bits++) {
+            for (int mode = 0; mode <= 2; mode++) {
+                for (int trial = 0; trial < 8; trial++) {
+                    int[] values = new int[128];
+                    for (int i = 0; i < 128; i++) {
+                        values[i] = trial == 0 ? -1 : random.nextInt();
+                    }
+                    int initial = random.nextInt();
+                    byte[] scalar = new byte[bits * 16];
+                    byte[] vector = new byte[bits * 16];
+                    ScalarKernels.pack(values, 0, scalar, 0, bits, mode, initial);
+                    Vector512Kernels.pack(values, 0, vector, 0, bits, mode, initial);
+                    assertArrayEquals(scalar, vector, "bits=" + bits + ", mode=" + mode + ", trial=" + trial);
+                }
+            }
+        }
+    }
 }

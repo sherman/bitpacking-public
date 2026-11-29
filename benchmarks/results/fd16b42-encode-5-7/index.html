@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inlinable 5–7-bit plain encoders · fd16b42</title><style>
+:root{color-scheme:dark;font:16px/1.5 Inter,system-ui,sans-serif;background:#111312;color:#edf1ee}
+body{max-width:1280px;margin:36px auto;padding:0 20px}h1{line-height:1.15}h2{font-size:1.25rem;margin:28px 0 8px}
+p{max-width:85ch}a{color:#a1d7c6}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#202321}
+th,td{text-align:right;padding:8px 12px;border-bottom:1px solid #424943;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}th{font-size:.85rem;color:#d1d8d2}.improved{color:#77d6a9}.regressed{color:#ffac9f}.inconclusive{color:#efd097}
+code{color:#d4dfd7}footer{margin:26px 0;color:#c1cbc4}</style><main>
+<h1>Inlinable 5–7-bit plain encoders</h1>
+<p><code>fd16b42</code> → working tree · <code>VectorCodecBenchmark.compress</code>, mode 0 · CPU 2 · Performance governor · G1</p>
+<p>The candidate drops the redundant <code>v7</code> mask in <code>pack0_5</code>, <code>pack0_6</code> and <code>pack0_7</code>
+and folds their loads into the declarations, so C2 now inlines the 6- and 7-bit encoders into <code>pack0</code>.
+Each operation encodes 16 codec blocks of 128 integers. Times are geometric means in ns/op; negative changes mean faster.
+Each case opens a report card with its confidence interval, counters and A/A-calibrated sensitivity.</p>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Baseline ns/op</th><th>Candidate ns/op</th><th>Time change</th>
+<th>95% CI</th><th>p</th><th>Verdict</th><th>Cycles/op</th><th>Instructions/op</th><th>Slowdown MDE</th></tr></thead><tbody>
+<tr><td><a href="cards/encode-5.html">encode-5</a></td><td>66.93</td><td>67.21</td><td>+0.42%</td><td>−0.72% to +1.55%</td><td>0.4253</td><td class="inconclusive">INCONCLUSIVE</td><td>–</td><td>–</td><td>3.7%</td></tr>
+<tr><td><a href="cards/encode-6.html">encode-6</a></td><td>78.66</td><td>68.90</td><td>−12.41%</td><td>−13.33% to −11.40%</td><td>0.0004883</td><td class="improved">IMPROVED</td><td>−12.93%</td><td>−9.43%</td><td>0.9%</td></tr>
+<tr><td><a href="cards/encode-7.html">encode-7</a></td><td>89.82</td><td>81.18</td><td>−9.62%</td><td>−12.16% to −7.01%</td><td>0.0004883</td><td class="improved">IMPROVED</td><td>−9.36%</td><td>−8.01%</td><td>2.9%</td></tr>
+</tbody></table></div>
+<p>Encode-5 was already inlined and is a timing-only control. The MDE is the smallest slowdown called REGRESSED in at least
+80% of 2,000 resamples of the eight A/A pilot blocks at the 12-block timing budget.</p>
+<footer><a href="README.md">Study notes</a> · <a href="run/results.json">results.json</a> · <a href="run/forks.jsonl">Raw forks</a></footer>
+</main></html>

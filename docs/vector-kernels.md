@@ -108,9 +108,11 @@ java --add-modules=jdk.incubator.vector -XX:+UnlockDiagnosticVMOptions -XX:-Tier
 For width `b`, with `mask = (1 << b) − 1`:
 
 1. Load the 8 input vectors `in[0..15]`, `in[16..31]`, … `in[112..127]` as
-   `v0 … v7` and AND each with `mask`. At width 16, mask only the even
-   vectors. Shifting each odd vector left by 16 discards its upper bits.
-   Width 32 skips the AND.
+   `v0 … v7` and AND each with `mask`. A mask is left out when its stray
+   bits can only land on bits that are never stored. At width 16, each odd
+   vector is shifted left by 16, which discards its upper bits. At widths 5,
+   6 and 7, `v7` goes into the tail, and the tail store keeps only 8, 16 or
+   24 bits per lane. Width 32 skips the AND.
 2. For each output word `w[m]` (bits `32m … 32m+31` of every stream), OR
    together every field that overlaps those bits:
    - Field `k` starts at bit `b·k`.
@@ -531,6 +533,14 @@ One trap here is worth remembering. My first version also unrolled the
 strict detection got about 40% *slower* at every width. Both detection methods
 are therefore kept as loops (88 and 98 bytecodes), with a comment saying why.
 Plain detection (`numBits0`) is unchanged.
+
+The same limit applies to every kernel that C2 should inline: the entry
+points, width detection, all plain decoders and the plain encoders at widths
+1–8, 16 and 32. An edit anywhere in the class can push an unchanged method
+over the limit, because a larger constant pool turns 2-byte `ldc` loads into
+3-byte `ldc_w`. That happened to the 16-bit encoder (325 → 333 bytecodes).
+`KernelInliningTest` reads the compiled class and fails the build if any of
+these methods exceeds the running JVM's `FreqInlineSize`.
 
 ---
 
