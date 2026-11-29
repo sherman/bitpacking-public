@@ -33,7 +33,7 @@ def counter_rows(profiled):
     return "\n".join(rows)
 
 
-def write_timing_card(timing, profiled, mde, source, destination, *, title, context, cpu):
+def write_timing_card(timing, profiled, mde, source, destination, *, title, context, cpu, detection_verdict=None):
     ci = timing["timing_ci"]
     low, high = ci["lower_pct"], ci["upper_pct"]
     effect = timing["effect_pct"]
@@ -54,6 +54,12 @@ def write_timing_card(timing, profiled, mde, source, destination, *, title, cont
                         f'width: {position(high) - position(low):.6f}%"></div>')
 
     template = Template(Path(__file__).with_name("report_card.html.template").read_text())
+    if mde is None:
+        mde_label = "Unattainable at this budget"
+    elif detection_verdict:
+        mde_label = f"{mde:g}% slowdown called {escape(detection_verdict)} in ≥80% of simulations"
+    else:
+        mde_label = f"{mde:g}% at 80% power"
     html = template.substitute(
         title=escape(title), context=escape(context), cpu=cpu,
         verdict=verdict, accent=accent, tint=tint, estimate=signed_pct(effect),
@@ -63,7 +69,7 @@ def write_timing_card(timing, profiled, mde, source, destination, *, title, cont
         right_tick=signed_pct(limit, 0), p_value=f'{timing["p"]:.4g}',
         counter_rows=counter_rows(profiled),
         timing_counts=f'{timing["blocks"]} / {timing["forks"]}', profile_counts=f'{profiled["blocks"]} / {profiled["forks"]}',
-        mde="Unattainable at this budget" if mde is None else f"{mde:g}% at 80% power",
+        mde=mde_label,
         blocks=timing["blocks"], source=escape(quote(os.path.relpath(source, destination.parent))),
     )
     destination.write_text(html)

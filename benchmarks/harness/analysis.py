@@ -95,35 +95,33 @@ def timing_inference(effects, alpha=ALPHA):
 
 
 def minimum_detectable_effects(noise, budgets, draws=2000):
+    """Estimate the chance of a REGRESSED call at each injected timing slowdown."""
     # Grid step is 0.1 percentage point. At the upper bound every shifted block is positive.
     limit = math.ceil(1000 * math.expm1(max(noise))) + 1
     shifts = [math.log1p(i / 1000) for i in range(limit + 1)]
     rng = random.Random(405811)
     result = {}
     for n in budgets:
-        changes = [0] * (limit + 1)
+        first_detections = [0] * (limit + 1)
+        null_rejections = 0
         for _ in range(draws):
             sample = [rng.choice(noise) * rng.choice((-1, 1)) for _ in range(n)]
             if 2 / 2 ** n > ALPHA:
                 continue
 
-            def direction(index):
-                ds = [x + shifts[index] for x in sample]
-                if sign_p(ds) > ALPHA:
-                    return 0
-                return 1 if math.fsum(ds) > 0 else -1
+            null_rejections += sign_p(sample) <= ALPHA
 
-            # With increasing shift, the number of negative subset sums can only fall.
-            # A two-sided rejection can occur on either side of the acceptance interval.
-            if direction(0) < 0:
-                changes[0] += 1
-                stop = bisect_left(range(limit + 1), True, key=lambda i: direction(i) >= 0)
-                changes[stop] -= 1
-            start = bisect_left(range(limit + 1), True, key=lambda i: direction(i) > 0)
-            changes[start] += 1
-        rates = [count / draws for count in itertools.accumulate(changes)]
-        crossing = next((i for i, rate in enumerate(rates) if rate >= 0.8), None)
+            def detects_slowdown(index):
+                ds = [x + shifts[index] for x in sample]
+                return math.fsum(ds) > 0 and sign_p(ds) <= ALPHA
+
+            # Once a draw rejects in the positive direction, every larger shift does too.
+            start = bisect_left(range(limit + 1), True, key=detects_slowdown)
+            first_detections[start] += 1
+        rates = [count / draws for count in itertools.accumulate(first_detections)]
+        crossing = next((i for i in range(1, len(rates)) if rates[i] >= 0.8), None)
         result[n] = dict(mde_slowdown_pct=None if crossing is None else crossing / 10,
+                         detection_verdict="REGRESSED", null_rejection_rate=null_rejections / draws,
                          attainable_p_min=2 / 2 ** n, draws=draws,
                          estimated_power=None if crossing is None else rates[crossing],
                          power_at_grid_points={str(s): rates[int(10*s)] for s in SHIFTS if int(10*s) <= limit})

@@ -56,7 +56,10 @@ def check_forecast(groups, forecast):
         ds = [rng.choice(magnitudes) * rng.choice((-1,1)) for _ in range(12)]
         for i, h in enumerate(shifts):
             shifted = [d+h for d in ds]
-            threshold = abs(math.fsum(shifted)) - 1e-13
+            effect = math.fsum(shifted)
+            if forecast.get("detection_verdict") == "REGRESSED" and effect <= 0:
+                continue
+            threshold = abs(effect) - 1e-13
             right = sorted(sums(shifted[6:]))
             tail = sum(len(right)-bisect_left(right,threshold-x) for x in sums(shifted[:6]))
             hits[i] += 2*tail/4096 <= .05

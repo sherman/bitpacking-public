@@ -168,6 +168,7 @@ def main():
         cases[name] = dict(timing=historical["timing"], profile=profile, profile_aa=checked_profile(aa))
         write_timing_card(historical["timing"], profile, historical["calibration"]["mde_slowdown_pct"],
                           data / "analysis.json", root / (name+".html"), cpu=plan["cpu"],
+                          detection_verdict=historical["calibration"].get("detection_verdict"),
                           title=f"VectorCodecBenchmark.{method}",
                           context=f"16-bit plain {name} · Original timing and fresh eight-block counters · 476bd9f4 → f61c04c2")
     controls = {k: checked_profile(groups["controls", k]) for k in CONTROLS}

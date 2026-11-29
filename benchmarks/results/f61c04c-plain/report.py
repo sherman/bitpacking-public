@@ -212,12 +212,15 @@ def main():
         forecast = frozen["cases"][key]
         calibration = dict(blocks=len(aa), forks=len(aa)*4, mde_slowdown_pct=forecast["mde_slowdown_pct"],
                            sd_log_pct=100 * stdev(paired_change(g,"time") for g in aa))
+        if "detection_verdict" in forecast:
+            calibration["detection_verdict"] = forecast["detection_verdict"]
         t, p = codec_timing_summary(timing), profile_summary(profile)
         prefix_verdicts = {n: timing_summary(timing[:n])["verdict"] for n in (6, 8)}
         prefix_verdicts[12] = t["verdict"]
         cases[key] = dict(operation=op, bits=bits, calibration=calibration, timing=t, profile=p,
                           timing_budget_replay=prefix_verdicts)
         write_timing_card(t, p, calibration["mde_slowdown_pct"], analysis_path, root/"cards"/f"{key}.html",
+                          detection_verdict=forecast.get("detection_verdict"),
                           title=f"VectorCodecBenchmark.{METHODS[op]}", cpu=plan["cpu"],
                           context=f"{bits}-bit plain {op} · 16 codec blocks per operation · 476bd9f4 → f61c04c2")
     analysis_path.write_text(json.dumps(cases, indent=2)+"\n")

@@ -52,9 +52,11 @@ For 16-bit plain decode, use five 1 s warmup iterations and three 1 s measuremen
 
 | Stage | Builds and measurement | Result |
 | --- | --- | --- |
-| A/A calibration | Both randomized labels use the baseline JAR with the timing settings. | Smallest slowdown predicted to trigger the final test in at least 80% of 2,000 seeded resamples, on a 0.1-percentage-point grid. The forecast is saved before A/B starts. |
+| A/A calibration | Both randomized labels use the baseline JAR with the timing settings. | Smallest positive slowdown for which at least 80% of 2,000 seeded resamples call `REGRESSED`, on a 0.1-percentage-point grid. The forecast is saved before A/B starts. |
 | A/B timing | Each label runs its own JAR without a profiler. | Change in ns/op and its per-case 95% confidence interval. A wholly negative interval gives IMPROVED, a wholly positive interval gives REGRESSED, and an interval containing zero gives INCONCLUSIVE. |
 | A/B profiling | Separate forks run JMH `perfnorm` and `gc` together. | Relative changes in cycles/op and instructions/op, plus the candidate-minus-baseline difference in allocated heap B/op. |
+
+Timing slowdown power counts a resample when the estimated candidate time increases and the two-sided sign-flip p-value is at most 0.05. At zero injected shift, `power_at_grid_points["0"]` is the false regression rate. The separate `null_rejection_rate` counts significant calls in either direction at zero shift. Archived forecasts without `detection_verdict` counted both directions at every shift.
 
 Timing and CPU counters use the average of the block log ratios, converted back to percent. Each complete block has the same weight. The timing interval inverts a two-sided sign-flip test under a common multiplicative change. The final test enumerates sign assignments through 20 blocks and uses seeded sampling for larger budgets. The archived experiment used 12 timing blocks per case.
 

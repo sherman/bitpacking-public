@@ -8,32 +8,34 @@ import unittest
 from harness.analysis import ALPHA, SHIFTS, log_effect, minimum_detectable_effects, percent, sign_p
 
 
-def oracle_p(groups, observed):
+def oracle_test(groups, observed):
     # Compute geometric mean ratios directly from the four physical slots.
     choices = [(math.sqrt((b*c)/(a*d)), math.sqrt((a*d)/(b*c))) for a, b, c, d in groups]
 
-    def magnitude(ratios):
-        return abs(math.log(math.prod(ratios)))
+    def effect(ratios):
+        return math.log(math.prod(ratios))
 
-    threshold = magnitude(pair[side] for pair, side in zip(choices, observed))
-    extreme = sum(magnitude(assignment) >= threshold - 1e-12 for assignment in itertools.product(*choices))
-    return extreme / 2 ** len(groups)
+    observed_effect = effect(pair[side] for pair, side in zip(choices, observed))
+    extreme = sum(abs(effect(assignment)) >= abs(observed_effect) - 1e-12 for assignment in itertools.product(*choices))
+    return observed_effect, extreme / 2 ** len(groups)
 
 
 def simulate(noise, budgets, draws):
     # Bootstrap whole A/A block magnitudes. Independent signs reflect randomized assignment.
     rng = random.Random(405811)
-    report = []
+    shifts = [math.log1p(i / 1000) for i in range(math.ceil(1000 * math.expm1(max(noise))) + 2)]
+    report = {}
     for n in budgets:
-        detected = [0] * len(SHIFTS)
+        detected = [0] * len(shifts)
+        null_rejections = 0
         for _ in range(draws):
             sample = [rng.choice(noise) * rng.choice((-1, 1)) for _ in range(n)]
-            for i, shift in enumerate(SHIFTS):
-                delta = math.log1p(shift / 100)
-                ds = [v + delta for v in sample]
-                detected[i] += sign_p(ds) <= ALPHA
-        report.append(dict(blocks=n, draws=draws, detection_probability={
-            str(shift): count / draws for shift, count in zip(SHIFTS, detected)}))
+            for i, shift in enumerate(shifts):
+                ds = [v + shift for v in sample]
+                if sign_p(ds) <= ALPHA:
+                    detected[i] += math.fsum(ds) > 0
+                    null_rejections += i == 0
+        report[n] = [count / draws for count in detected], null_rejections / draws
     return report
 
 
@@ -52,7 +54,8 @@ def independent_mde_check():
     pilot = [abs(log_effect(xs, ["ABBA", "BAAB"][s])) for xs, s in zip(groups, sides)]
     shift = minimum_detectable_effects(pilot, [8], 1500)[8]["mde_slowdown_pct"] / 100
     rng = random.Random(800721)
-    hits = sum(oracle_p(*traces(rng, 8, shift)) <= .05 for _ in range(3000))
+    outcomes = (oracle_test(*traces(rng, 8, shift)) for _ in range(3000))
+    hits = sum(effect > 0 and p <= ALPHA for effect, p in outcomes)
     return dict(calibration_blocks=256, validation_experiments=3000, blocks_per_experiment=8,
                 per_fork_log_noise_sd=.01, target_power=.8, mde_pct=100 * shift,
                 independent_oracle_detections=hits, observed_power=hits / 3000)
@@ -83,7 +86,8 @@ class IndependentTracesTest(unittest.TestCase):
                     groups.append(slots)
                     orientations.append(side)
                     effects.append(log_effect(slots, ["ABBA", "BAAB"][side]))
-                self.assertEqual(sign_p(effects), oracle_p(groups, orientations))
+                _, p = oracle_test(groups, orientations)
+                self.assertEqual(sign_p(effects), p)
 
     def test_single_slot_spike_survives_balancing_and_reverses_with_assignment(self):
         timings = [100, 100, 144, 100]
@@ -101,10 +105,33 @@ class IndependentTracesTest(unittest.TestCase):
         mde = minimum_detectable_effects(noise, budgets, 300)
         direct = simulate(noise, budgets, 300)
         self.assertIsNone(mde[4]["mde_slowdown_pct"])
-        for forecast in direct:
-            row = mde[forecast["blocks"]]
-            self.assertEqual(row["power_at_grid_points"], forecast["detection_probability"])
+        for n, (rates, null_rate) in direct.items():
+            row = mde[n]
+            crossing = next((i for i in range(1, len(rates)) if rates[i] >= .8), None)
+            self.assertEqual(row["power_at_grid_points"], {str(s): rates[int(10*s)] for s in SHIFTS})
+            self.assertEqual(row["mde_slowdown_pct"], None if crossing is None else crossing / 10)
+            self.assertEqual(row["estimated_power"], None if crossing is None else rates[crossing])
+            self.assertEqual(row["null_rejection_rate"], null_rate)
         self.assertGreater(mde[8]["mde_slowdown_pct"], 0)
+
+    def test_slowdown_power_excludes_speedups_and_handles_tied_blocks(self):
+        # Six blocks require all six signs to agree for a two-sided 5% rejection.
+        # At +1%, each negative draw becomes exactly zero. Above +1%, every block is positive.
+        draws = 300
+        noise = [math.log1p(.01)]
+        rng = random.Random(405811)
+        all_positive = all_negative = 0
+        for _ in range(draws):
+            sample = [rng.choice(noise) * rng.choice((-1, 1)) for _ in range(6)]
+            all_positive += min(sample) > 0
+            all_negative += max(sample) < 0
+        self.assertGreater(min(all_positive, all_negative), 0)
+        row = minimum_detectable_effects(noise, [6], draws)[6]
+        for shift in ("0", "0.5", "1"):
+            self.assertEqual(row["power_at_grid_points"][shift], all_positive / draws)
+        self.assertEqual(row["null_rejection_rate"], (all_positive + all_negative) / draws)
+        self.assertEqual(row["mde_slowdown_pct"], 1.1)
+        self.assertEqual(row["estimated_power"], 1)
 
     def test_calibrated_mde_on_new_draws_from_known_noise_model(self):
         actual = independent_mde_check()["observed_power"]
