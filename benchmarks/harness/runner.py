@@ -27,6 +27,18 @@ def utc():
     return datetime.now(timezone.utc).isoformat()
 
 
+def stage_schedule(stage, case_budgets, rng, offset):
+    """Shuffle the cases still scheduled in each round."""
+    entries = []
+    for block in range(1, max((n for _, n in case_budgets), default=0) + 1):
+        active = [case for case, n in case_budgets if n >= block]
+        rng.shuffle(active)
+        for case in active:
+            entries.append(dict(sequence=offset + len(entries) + 1, stage=stage, block=block,
+                                **case, order=rng.choice(("ABBA", "BAAB"))))
+    return entries
+
+
 def make_schedule(cases, *, seed, calibration_blocks, timing_blocks=12, profile_blocks=12, profile_calibration_blocks=0):
     """Shuffle cases per round and choose ABBA or BAAB independently per block."""
     cases = list(cases)
@@ -38,12 +50,7 @@ def make_schedule(cases, *, seed, calibration_blocks, timing_blocks=12, profile_
     plan = []
     for stage, count in (("calibration", calibration_blocks), ("timing", timing_blocks),
                          ("profile_aa", profile_calibration_blocks), ("profile", profile_blocks)):
-        for block in range(1, count + 1):
-            order = cases.copy()
-            rng.shuffle(order)
-            for case in order:
-                plan.append(dict(sequence=len(plan) + 1, stage=stage, block=block, **case,
-                                 order=rng.choice(("ABBA", "BAAB"))))
+        plan.extend(stage_schedule(stage, [(case, count) for case in cases], rng, len(plan)))
     return plan
 
 
@@ -177,6 +184,13 @@ def fork_recorder(output):
         yield record_block
 
 
+def collect_block(record_block, entry, jars, settings, benchmark, params):
+    stage = entry["stage"]
+    builds = "AAAA" if stage in ("calibration", "profile_aa") else entry["order"]
+    forks = [(build, jars[build], benchmark, params) for build in builds]
+    return record_block(entry, settings, forks, profiled=stage in ("profile_aa", "profile"))
+
+
 def run_schedule(output, plan, jars, settings, describe_case, *, profile_grid=PROFILE_SHIFTS):
     """Run the saved plan. describe_case maps each entry to a case key, JMH method and string parameters."""
     calibration = defaultdict(list)
@@ -187,9 +201,7 @@ def run_schedule(output, plan, jars, settings, describe_case, *, profile_grid=PR
         for stage, entries in itertools.groupby(plan, key=lambda e: e["stage"]):
             for entry in entries:
                 case_id, benchmark, params = describe_case(entry)
-                builds = "AAAA" if stage in ("calibration", "profile_aa") else entry["order"]
-                forks = [(build, jars[build], benchmark, params) for build in builds]
-                rows = record_block(entry, settings, forks, profiled=stage in ("profile_aa", "profile"))
+                rows = collect_block(record_block, entry, jars, settings, benchmark, params)
                 if stage == "calibration":
                     scores = [row["jmh"]["primaryMetric"]["score"] for row in rows]
                     calibration[case_id].append(abs(log_effect(scores, entry["order"])))

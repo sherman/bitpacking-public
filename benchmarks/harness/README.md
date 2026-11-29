@@ -48,6 +48,41 @@ The [plain codec collector](../results/f61c04c-plain/collect.py) is a working ex
 
 For 16-bit plain decode, use five 1 s warmup iterations and three 1 s measurement iterations in `ForkSettings` (`-f 1 -wi 5 -w 1s -i 3 -r 1s`). With the historical whole-JVM affinity and 12 timing and 12 profiling blocks, the A/A calibration forecasts 80% detection for a 4.0% slowdown or a 3.6% increase in cycles/op. [16-bit decode block-budget sweep](../results/f61c04c-duration/five-warmups-aa/block-budgets.tsv)
 
+## Select block counts from A/A
+
+Fixed runs default to 12 timing and 12 profiling A/B blocks per case. To select those counts independently from a fresh baseline pilot, save a study such as the following as `study.json`. This example asks for 80% estimated power to detect a 5% slowdown in time/op and a 5% increase in cycles/op on 16-bit decode.
+
+```json
+{
+  "seed": 92,
+  "timing": {
+    "targets": {"time": 5}, "target_power": 0.8,
+    "calibration_blocks": 8, "min_blocks": 6, "max_blocks": 20
+  },
+  "profile": {
+    "targets": {"cycles": 5}, "target_power": 0.8,
+    "calibration_blocks": 8, "min_blocks": 6, "max_blocks": 20
+  },
+  "cases": [{
+    "name": "decode-16",
+    "benchmark": "io.github.sherman.bitpacking.VectorCodecBenchmark.decompress",
+    "params": {"bits": "16", "mode": "0", "blocks": "16"}
+  }]
+}
+```
+
+```sh
+python3 -m benchmarks.harness.adaptive baseline.jar candidate.jar study.json --output results/adaptive
+```
+
+Each case inherits the stage settings. An object such as `"timing": {"max_blocks": 12}` inside a case overrides that setting. Omit the top-level `profile` policy for timing-only runs, or set `"profile": null` in one case to skip its counters. The launcher uses CPU 2, G1, five 1 s warmups and three 1 s measurements. Use `--cpu` and `--gc` to change the CPU or collector.
+
+1. The harness saves the study, seeds, JAR hashes and randomized pilot schedule in `pilot-plan.json`. It then runs the baseline JAR in all four slots of each A/A block. Timing and profiling use separate pilots.
+2. For each case and stage, it tests A/B budgets in ascending order from `min_blocks` to `max_blocks`, within the exact-test range of 1–20. Timing power counts regression calls at the requested slowdown. Profiling resamples whole counter vectors and injects one requested increase at a time. Every requested counter must individually reach the threshold under Holm correction across all three counters. Use percentages for time, cycles and instructions and B/op for `gc.alloc.rate.norm`.
+3. The smallest passing budget wins. Each budget gets 2,000 draws. If the lowest estimated power among the targets falls within two percentage points of the threshold, the harness rechecks it with 50,000 draws using the same seed. Configure these counts with top-level `draws` and `recheck_draws`. An optional stage `power_margin` adds to the selection threshold, so 0.80 target power and a 0.05 margin require 85% estimated power. More draws reduce simulation noise. The forecast still depends on how well the pilot represents future forks.
+4. Before the first A/B fork, `ab-plan.json` records every selected budget, target, power estimate, seed, fallback decision and randomized ABBA/BAAB block. If the selection threshold is unreachable within the tested range, the stage runs at its cap and records `fallback: "run_at_max"`. The full schedule runs to completion regardless of interim A/B results.
+5. Read `results.json` for the timing verdicts and counter comparisons. Each stage includes its estimated power and whether it met the requested target and margin. Each block costs four JVM forks. The pilot forks are additional.
+
 ## Read the result
 
 | Stage | Builds and measurement | Result |

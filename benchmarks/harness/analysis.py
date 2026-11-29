@@ -94,6 +94,24 @@ def timing_inference(effects, alpha=ALPHA):
                                     method=ci["method"]))
 
 
+def detects_slowdown(sample, shift):
+    shifted = [x + shift for x in sample]
+    return math.fsum(shifted) > 0 and sign_p(shifted) <= ALPHA
+
+
+def timing_power(noise, budget, target_pct, *, draws, seed):
+    """Power at the requested slowdown, including effects outside the MDE grid."""
+    if 2 / 2 ** budget > ALPHA:
+        return 0.0
+    shift = math.log1p(target_pct / 100)
+    rng = random.Random(seed)
+    hits = 0
+    for _ in range(draws):
+        sample = [rng.choice(noise) * rng.choice((-1, 1)) for _ in range(budget)]
+        hits += detects_slowdown(sample, shift)
+    return hits / draws
+
+
 def minimum_detectable_effects(noise, budgets, draws=2000):
     """Estimate the chance of a REGRESSED call at each injected timing slowdown."""
     # Grid step is 0.1 percentage point. At the upper bound every shifted block is positive.
@@ -111,12 +129,8 @@ def minimum_detectable_effects(noise, budgets, draws=2000):
 
             null_rejections += sign_p(sample) <= ALPHA
 
-            def detects_slowdown(index):
-                ds = [x + shifts[index] for x in sample]
-                return math.fsum(ds) > 0 and sign_p(ds) <= ALPHA
-
             # Once a draw rejects in the positive direction, every larger shift does too.
-            start = bisect_left(range(limit + 1), True, key=detects_slowdown)
+            start = bisect_left(shifts, True, key=lambda shift: detects_slowdown(sample, shift))
             first_detections[start] += 1
         rates = [count / draws for count in itertools.accumulate(first_detections)]
         crossing = next((i for i in range(1, len(rates)) if rates[i] >= 0.8), None)
