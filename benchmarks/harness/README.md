@@ -1,6 +1,6 @@
 # Paired JMH performance harness
 
-Use this Python harness to compare two benchmark JARs on the same logical CPU. The timing verdict uses one prespecified endpoint per benchmark case. The [plain codec experiment](../results/f61c04c-plain/README.md) includes the collection command, build inputs, published reports and raw JMH results for a complete run.
+Use this Python harness to compare single-threaded JMH benchmarks on the same logical CPU. The timing verdict uses one prespecified endpoint per benchmark case. The [plain codec experiment](../results/f61c04c-plain/README.md) includes the collection command, build inputs, published reports and raw JMH results for a complete run.
 
 ## Replay the saved experiment
 
@@ -40,15 +40,17 @@ The runner compiles a small JMH executor once per JDK per collection process. It
 
 The [plain codec collector](../results/f61c04c-plain/collect.py) is a working example. A new experiment supplies its JARs, cases and budgets to [runner.py](runner.py).
 
-1. Select a logical CPU and call `start_run(cpu)` to check its kernel governor. Fresh worker-pinned measurements require 64-bit Linux, JDK 25 with `javac` for the benchmark JARs, and permission to read hardware performance counters for profiling. Both JARs must expose the same benchmark and parameters and report time in ns/op.
+1. Select a logical CPU and call `start_run(cpu)` to check its kernel governor. Fresh worker-pinned measurements require 64-bit Linux, JDK 25 with `javac` for the benchmark JARs, and permission to read hardware performance counters for profiling. Each selected method must accept the case's parameters and report time in ns/op.
 2. Call `make_schedule` with case dictionaries, a seed and `calibration_blocks`. Each case defaults to 12 A/B timing blocks and 12 A/B profiling blocks (96 JVM forks plus calibration). Override either budget with `timing_blocks` or `profile_blocks`. Save the plan, JAR hashes, CPU, JVM and iteration settings before collection. Cases are shuffled each round. Each four-fork block draws ABBA or BAAB independently.
-3. Call `run_schedule(output, plan, jars, settings, describe_case)` in a fresh output directory. Supply JAR paths keyed by `A` and `B`, a `ForkSettings` instance, and a function mapping a plan entry to a unique case key, the fully qualified JMH method and a dictionary of string parameters. Each slot launches a fresh JVM with one pinned benchmark worker. A governor change stops the run. The output includes a JSON record per completed fork, a compressed console log and the frozen calibration forecast.
+3. Call `run_schedule(output, plan, jars, settings, describe_case)` in a fresh output directory. Supply JAR paths keyed by `A` and `B`, a `ForkSettings` instance, and a function mapping a plan entry to a unique case key, the JMH method (a shared name or an A/B pair) and a dictionary of string parameters. Each slot launches a fresh JVM with one pinned benchmark worker. A governor change stops the run. The output includes a JSON record per completed fork, a compressed console log and the frozen calibration forecast.
 4. To estimate sensitivity for the selected profiling budget, set `profile_calibration_blocks=8` in `make_schedule`. The runner profiles the baseline in both slots, then saves `profile-calibration.json` before profiling the candidate. The seeded simulation resamples whole three-counter vectors, using one random sign per vector to preserve correlation. It injects one increase at a time and estimates the probability that Holm identifies that counter in the correct direction. Supply the grid in percent for CPU counters and in B/op for allocation using `profile_grid`. This calibration supports exact-test budgets through 20 profiling blocks.
 5. Group the raw records by case, stage and four-fork block, in slot order. Use `timing_summary` on the unprofiled A/B blocks and `profile_summary` on the profiled blocks. The [timing card renderer](report_card.py) combines those summaries with the A/A forecast for the case.
 
 For 16-bit plain decode, use five 1 s warmup iterations and three 1 s measurement iterations in `ForkSettings` (`-f 1 -wi 5 -w 1s -i 3 -r 1s`). With the historical whole-JVM affinity and 12 timing and 12 profiling blocks, the A/A calibration forecasts 80% detection for a 4.0% slowdown or a 3.6% increase in cycles/op. [16-bit decode block-budget sweep](../results/f61c04c-duration/five-warmups-aa/block-budgets.tsv)
 
 ## Select block counts from A/A
+
+To compare the same method across two revisions, build `baseline.jar` from the old revision and `candidate.jar` from the new one. The CLI runs each case's `benchmark` with the same `params` in both JARs.
 
 Fixed runs default to 12 timing and 12 profiling A/B blocks per case. To select those counts independently from a fresh baseline pilot, save a study such as the following as `study.json`. This example asks for 80% estimated power to detect a 5% slowdown in time/op and a 5% increase in cycles/op on 16-bit decode.
 
@@ -93,12 +95,40 @@ python3 -m benchmarks.harness.report results/adaptive
 
 Open `results/adaptive/report/index.html` for the measured timing verdicts and the A/A power forecasts. Each case links to its timing interval, measured counters (when profiled) and estimated power at each requested effect. A capped stage shows whether it missed the target power or only the additional margin. The command uses Python and the saved `results.json`, `pilot-plan.json` and `ab-plan.json`. Running it again regenerates the HTML from those files.
 
+## Compare two methods in one JAR
+
+Suppose `benchmarks.jar` contains `EncodeBench.encodeOld` and `EncodeBench.encodeNew`, both using the same input data. Save this timing-only comparison as `study.json`. Set `benchmark.A` to the baseline method and `benchmark.B` to the candidate method. Both receive the case's `params`.
+
+```json
+{
+  "seed": 42,
+  "timing": {
+    "targets": {"time": 5}, "target_power": 0.8,
+    "calibration_blocks": 8, "min_blocks": 6, "max_blocks": 12
+  },
+  "cases": [{
+    "name": "encode-1024",
+    "benchmark": {
+      "A": "com.example.EncodeBench.encodeOld",
+      "B": "com.example.EncodeBench.encodeNew"
+    },
+    "params": {"size": "1024"}
+  }]
+}
+```
+
+```sh
+python3 -m benchmarks.harness.adaptive benchmarks.jar study.json --output results/methods
+```
+
+Passing one JAR uses it for both sides. A/A calibration runs `encodeOld` in all four forks. An A/B block scheduled as `ABBA` runs old, new, new, old. Adding a `profile` policy applies the same method selection to profiling. The HTML case card identifies the baseline and candidate methods alongside the shared parameters.
+
 ## Read the result
 
 | Stage | Builds and measurement | Result |
 | --- | --- | --- |
-| A/A calibration | Both randomized labels use the baseline JAR with the timing settings. | Smallest positive slowdown for which at least 80% of 2,000 seeded resamples call `REGRESSED`, on a 0.1-percentage-point grid. The forecast is saved before A/B starts. |
-| A/B timing | Each label runs its own JAR without a profiler. | Change in ns/op and its per-case 95% confidence interval. A wholly negative interval gives IMPROVED, a wholly positive interval gives REGRESSED, and an interval containing zero gives INCONCLUSIVE. |
+| A/A calibration | Both randomized labels run the baseline method from the baseline JAR with the timing settings. | Smallest positive slowdown for which at least 80% of 2,000 seeded resamples call `REGRESSED`, on a 0.1-percentage-point grid. The forecast is saved before A/B starts. |
+| A/B timing | Each label runs its configured method and JAR without a profiler. | Change in ns/op and its per-case 95% confidence interval. A wholly negative interval gives IMPROVED, a wholly positive interval gives REGRESSED, and an interval containing zero gives INCONCLUSIVE. |
 | A/B profiling | Separate forks run JMH `perfnorm` and `gc` together. | Relative changes in cycles/op and instructions/op, plus the candidate-minus-baseline difference in allocated heap B/op. |
 
 Timing slowdown power counts a resample when the estimated candidate time increases and the two-sided sign-flip p-value is at most 0.05. At zero injected shift, `power_at_grid_points["0"]` is the false regression rate. The separate `null_rejection_rate` counts significant calls in either direction at zero shift. Archived forecasts without `detection_verdict` counted both directions at every shift.

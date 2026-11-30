@@ -184,10 +184,21 @@ def fork_recorder(output):
         yield record_block
 
 
+def benchmark_methods(benchmark):
+    """Resolve a shared JMH method or an explicit A/B method pair."""
+    if isinstance(benchmark, str):
+        benchmark = {"A": benchmark, "B": benchmark}
+    if (not isinstance(benchmark, dict) or benchmark.keys() != {"A", "B"}
+            or not all(isinstance(method, str) and method.strip() for method in benchmark.values())):
+        raise ValueError("benchmark must be a method name or an object with method names for A and B")
+    return benchmark
+
+
 def collect_block(record_block, entry, jars, settings, benchmark, params):
     stage = entry["stage"]
     builds = "AAAA" if stage in ("calibration", "profile_aa") else entry["order"]
-    forks = [(build, jars[build], benchmark, params) for build in builds]
+    methods = benchmark_methods(benchmark)
+    forks = [(build, jars[build], methods[build], params) for build in builds]
     return record_block(entry, settings, forks, profiled=stage in ("profile_aa", "profile"))
 
 

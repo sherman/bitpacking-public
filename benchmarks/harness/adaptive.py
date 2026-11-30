@@ -11,7 +11,7 @@ import random
 
 from .analysis import COUNTERS, paired_change, profile_sensitivity, profile_summary, timing_power, timing_summary
 from .cpu_policy import start_run
-from .runner import ForkSettings, GC_OPTIONS, collect_block, fork_recorder, stage_schedule, utc
+from .runner import ForkSettings, GC_OPTIONS, benchmark_methods, collect_block, fork_recorder, stage_schedule, utc
 
 PILOT_STAGE = {"timing": "calibration", "profile": "profile_aa"}
 POWER_SEED = {"timing": 405811, "profile": 405813}
@@ -96,11 +96,12 @@ def select_budget(stage, groups, policy, *, draws=2000, recheck_draws=50000):
 def read_cases(study):
     cases, policies = {}, {}
     for case in study["cases"]:
-        name, benchmark, params = case["name"], case["benchmark"], case.get("params", {})
-        if not isinstance(name, str) or not name or name in cases or not isinstance(benchmark, str) or not benchmark:
-            raise ValueError("Every case needs a unique name and a JMH benchmark method")
+        name, benchmark, params = case["name"], case.get("benchmark"), case.get("params", {})
+        if not isinstance(name, str) or not name or name in cases:
+            raise ValueError("Every case needs a unique name")
         if not isinstance(params, dict) or not all(isinstance(v, str) and v and "," not in v for v in params.values()):
             raise ValueError("Each JMH parameter must have a single string value")
+        benchmark_methods(benchmark)  # Validate every case before starting the first pilot.
         cases[name] = dict(benchmark=benchmark, params=params)
         policies[name] = {}
         for stage in PILOT_STAGE:
@@ -191,17 +192,17 @@ def run_adaptive_schedule(output, study, jars, settings):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("baseline", type=Path)
-    parser.add_argument("candidate", type=Path)
+    parser.add_argument("baseline", type=Path, help="Baseline JMH JAR")
+    parser.add_argument("candidate", type=Path, nargs="?", help="Candidate JMH JAR (default: baseline JAR)")
     parser.add_argument("study", type=Path, help="JSON case list and budget policies")
     parser.add_argument("--output", type=Path, required=True, help="Fresh results directory")
     parser.add_argument("--cpu", type=int, default=2)
     parser.add_argument("--gc", choices=GC_OPTIONS, default="g1")
-    args = parser.parse_args()
+    args = parser.parse_intermixed_args()
     start_run(args.cpu)
     settings = ForkSettings(args.cpu, "java", ("--add-modules=jdk.incubator.vector",), 5, "1s", 3, "1s", gc=args.gc)
     run_adaptive_schedule(args.output, json.loads(args.study.read_text()),
-                          {"A": args.baseline, "B": args.candidate}, settings)
+                          {"A": args.baseline, "B": args.candidate or args.baseline}, settings)
 
 
 if __name__ == "__main__":

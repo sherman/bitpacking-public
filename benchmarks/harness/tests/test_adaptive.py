@@ -5,12 +5,14 @@ import io
 import json
 import math
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from harness.adaptive import BudgetPolicy, run_adaptive_schedule, select_budget
+from harness.adaptive import BudgetPolicy, main, read_cases, run_adaptive_schedule, select_budget
 from harness.analysis import COUNTERS
+from harness.report import generate_report
 from harness.runner import ForkSettings
 
 
@@ -104,6 +106,57 @@ class BudgetTests(unittest.TestCase):
 
 
 class AdaptiveCollectionTest(unittest.TestCase):
+    def test_cli_routes_methods_and_jars_in_timing_and_profiling(self):
+        policy = dict(calibration_blocks=1, min_blocks=1, max_blocks=1, target_power=0.8)
+        methods = {"A": "example.Encode.old", "B": "example.Encode.new"}
+        params = {"size": "1024"}
+
+        def measure(settings, jar, method, params, profiled, result_path, console, start):
+            metrics = {key: {"score": 1} for key in COUNTERS} if profiled else {}
+            return dict(jar=str(jar), jmh=dict(benchmark=method, params=params,
+                                               primaryMetric={"score": 100}, secondaryMetrics=metrics))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline, candidate = root / "old.jar", root / "new.jar"
+            baseline.write_bytes(b"baseline")
+            candidate.write_bytes(b"candidate")
+            study = root / "study.json"
+            for mode, jar_args, benchmark in (("methods", [baseline], methods),
+                                              ("revisions", [baseline, candidate], methods["A"])):
+                with self.subTest(mode=mode):
+                    out = root / mode
+                    study.write_text(json.dumps(dict(
+                        seed=92, draws=10, recheck_draws=10, timing={**policy, "targets": {"time": 5}},
+                        profile={**policy, "targets": {"cycles": 5}},
+                        cases=[dict(name="encode", benchmark=benchmark, params=params)])))
+
+                    argv = ["adaptive", *map(str, jar_args), str(study), "--output", str(out)]
+                    with patch.object(sys, "argv", argv), patch("harness.adaptive.start_run"), \
+                            patch("harness.runner.measure_fork", side_effect=measure), redirect_stdout(io.StringIO()):
+                        main()
+                    rows = [json.loads(line) for line in (out / "forks.jsonl").read_text().splitlines()]
+                    self.assertEqual(Counter(row["stage"] for row in rows),
+                                     {"calibration": 4, "profile_aa": 4, "timing": 4, "profile": 4})
+                    for row in rows:
+                        side = "A" if row["stage"] in ("calibration", "profile_aa") else row["label"]
+                        self.assertEqual(row["build"], side)
+                        self.assertEqual(row["jmh"]["benchmark"], methods[side] if mode == "methods" else benchmark)
+                        self.assertEqual(row["jmh"]["params"], params)
+                        self.assertEqual(row["jar"], str(baseline if side == "A" else jar_args[-1]))
+                    card = (generate_report(out).parent / "cards" / "case-1.html").read_text()
+                    if mode == "methods":
+                        self.assertIn(f'Baseline (A) {methods["A"]}', card)
+                        self.assertIn(f'Candidate (B) {methods["B"]}', card)
+                    else:
+                        self.assertIn(benchmark, card)
+
+    def test_rejects_incomplete_or_invalid_method_pairs(self):
+        for benchmark in ({"A": "old"}, {"B": "new"}, {"A": "old", "B": ""},
+                          {"A": "old", "B": ["new"]}, {"A": "old", "B": "new", "C": "other"}):
+            with self.subTest(benchmark=benchmark), self.assertRaisesRegex(ValueError, "benchmark"):
+                read_cases({"cases": [dict(name="encode", benchmark=benchmark)]})
+
     def test_all_budgets_are_frozen_before_ab_and_ignore_candidate_measurements(self):
         policy = dict(calibration_blocks=2, min_blocks=6, max_blocks=10, target_power=0.8)
         study = dict(seed=91, draws=200, recheck_draws=200, timing={**policy, "targets": {"time": 5}},

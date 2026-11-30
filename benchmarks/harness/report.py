@@ -51,7 +51,10 @@ def generate_report(run):
                 raise ValueError(f"Measured stages or block counts disagree with the frozen plan for {name}")
             case = cases[name]
             params = ", ".join(f"{k}={v}" for k, v in case.get("params", {}).items())
-            context = " · ".join(filter(None, (case["benchmark"], params)))
+            benchmark = case["benchmark"]
+            if isinstance(benchmark, dict):
+                benchmark = f'Baseline (A) {benchmark["A"]} · Candidate (B) {benchmark["B"]}'
+            context = " · ".join(filter(None, (benchmark, params)))
             # Case names are arbitrary study text. Keep them out of filesystem paths.
             href = f"cards/case-{number}.html"
             timing = measured["timing"]

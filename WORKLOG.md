@@ -46,6 +46,10 @@ The user owns the list of questions and will raise them one at a time. Codex exa
 
 6. **Adaptive HTML reports, implemented and verified.** Codex added `python3 -m benchmarks.harness.report RUN`. It reads the three saved JSON files and writes `RUN/report/index.html` and per-case cards. The index separates measured timing from pilot power. Each card shows counter intervals, per-target power and whether a stage fell short of the target or its extra margin. The command generated all three encode-5/6/7 cards, including the timing-only control, and rendered the earlier one-block smoke run with unbounded timing intervals. All 41 harness tests passed, and 17 files from the original plain-codec report reproduced byte for byte. [Usage](benchmarks/harness/README.md#generate-an-html-report-for-an-adaptive-run)
 
+7. **Built-in comparison modes, implemented and verified.** The user requested configuration-only support for both comparisons. Codex replaced the custom collector example with a [one-JAR JSON study](benchmarks/harness/README.md#compare-two-methods-in-one-jar). A case can name a baseline method in `benchmark.A` and a candidate in `benchmark.B`, sharing the same parameters. The existing [two-revision study](benchmarks/harness/README.md#select-block-counts-from-aa) accepts a single method name. The project README links to both.
+
+   All 43 harness tests passed. Codex checked all 16 forks of a same-JAR scalar/vector compression run and all eight timing and calibration forks of a two-revision run against their frozen plans. Each fork used the expected method, JAR and parameters. Both HTML reports rendered, and the four pages of the archived adaptive report reproduced byte for byte. The smoke runs used one block per stage to verify execution.
+
 ## Goal and ownership
 
 The user chose the protocol, the plain codec workloads and a local Git commit containing the harness and the completed experiment. Codex owns the implementation, cleanup and verification.
