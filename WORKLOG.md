@@ -50,6 +50,8 @@ The user owns the list of questions and will raise them one at a time. Codex exa
 
    All 43 harness tests passed. Codex checked all 16 forks of a same-JAR scalar/vector compression run and all eight timing and calibration forks of a two-revision run against their frozen plans. Each fork used the expected method, JAR and parameters. Both HTML reports rendered, and the four pages of the archived adaptive report reproduced byte for byte. The smoke runs used one block per stage to verify execution.
 
+   At the user's request, Codex formatted the method-pair card header with aligned rows for baseline, candidate and shared parameters. Codex regenerated the scalar/vector card from its saved results and checked it in Chrome at 814 and 375 pixels wide. Both methods fit on one line each at 814 pixels and wrap at the package boundary at 375 pixels. All 43 harness tests passed.
+
 ## Goal and ownership
 
 The user chose the protocol, the plain codec workloads and a local Git commit containing the harness and the completed experiment. Codex owns the implementation, cleanup and verification.

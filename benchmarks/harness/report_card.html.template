@@ -59,7 +59,7 @@
 <main>
   <article aria-labelledby="title" style="--accent: ${accent}; --tint: ${tint}">
     <header><h1 id="title">${title}</h1><span class="badge">${verdict}</span></header>
-    <p class="context">${context}</p>
+    ${context}
     <dl class="values">
       <div><dt>Change in time per operation</dt><dd class="estimate">${estimate}</dd></div>
       <div><dt>${confidence}% confidence interval</dt><dd class="bounds">${bounds}</dd></div>

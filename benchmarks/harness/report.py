@@ -53,8 +53,11 @@ def generate_report(run):
             params = ", ".join(f"{k}={v}" for k, v in case.get("params", {}).items())
             benchmark = case["benchmark"]
             if isinstance(benchmark, dict):
-                benchmark = f'Baseline (A) {benchmark["A"]} · Candidate (B) {benchmark["B"]}'
-            context = " · ".join(filter(None, (benchmark, params)))
+                context = {"Baseline (A)": benchmark["A"], "Candidate (B)": benchmark["B"]}
+                if params:
+                    context["Parameters"] = params
+            else:
+                context = " · ".join(filter(None, (benchmark, params)))
             # Case names are arbitrary study text. Keep them out of filesystem paths.
             href = f"cards/case-{number}.html"
             timing = measured["timing"]

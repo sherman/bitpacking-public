@@ -12,6 +12,17 @@ def signed_pct(value, digits=2):
     return f"{value:+.{digits}f}%".replace("-", "−")
 
 
+def card_context(context):
+    if isinstance(context, str):
+        return f'<p class="context">{escape(context)}</p>'
+    rows = []
+    for label, value in context.items():
+        value = escape(value).replace(".", ".<wbr>")
+        rows.append(f'<dt>{escape(label)}</dt><dd>{value}</dd>')
+    return ('<dl class="context" style="display: grid; grid-template-columns: max-content minmax(0, 1fr); '
+            f'align-items: baseline; gap: 3px 8px; overflow-wrap: anywhere">{"".join(rows)}</dl>')
+
+
 def counter_rows(profiled):
     if profiled is None:
         return '<tr><th scope="row">Not profiled</th><td colspan="4">This case ran timing forks only.</td></tr>'
@@ -99,7 +110,7 @@ def write_timing_card(timing, profiled, mde, source, destination, *, title, cont
             mde_label = f"{mde:g}% at 80% power"
         calibration_rows = f'<div class="row"><dt>A/A-calibrated slowdown MDE</dt><dd>{mde_label}</dd></div>'
     html = template.substitute(
-        title=escape(title), context=escape(context), cpu=escape(str(cpu)),
+        title=escape(title), context=card_context(context), cpu=escape(str(cpu)),
         verdict=verdict, accent=accent, tint=tint, estimate=signed_pct(effect),
         confidence=f'{100 * ci["confidence"]:g}', bounds=bounds, interval_bar=interval_bar,
         estimate_position=f"{position(effect):.6f}", left_tick=signed_pct(-limit, 0),

@@ -146,8 +146,10 @@ class AdaptiveCollectionTest(unittest.TestCase):
                         self.assertEqual(row["jar"], str(baseline if side == "A" else jar_args[-1]))
                     card = (generate_report(out).parent / "cards" / "case-1.html").read_text()
                     if mode == "methods":
-                        self.assertIn(f'Baseline (A) {methods["A"]}', card)
-                        self.assertIn(f'Candidate (B) {methods["B"]}', card)
+                        card = card.replace("<wbr>", "")
+                        self.assertIn(f'<dt>Baseline (A)</dt><dd>{methods["A"]}</dd>', card)
+                        self.assertIn(f'<dt>Candidate (B)</dt><dd>{methods["B"]}</dd>', card)
+                        self.assertIn('<dt>Parameters</dt><dd>size=1024</dd>', card)
                     else:
                         self.assertIn(benchmark, card)
 
