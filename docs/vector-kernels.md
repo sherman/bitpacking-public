@@ -72,9 +72,11 @@ not within a stream, so the predecessor of value `16k+j` is value `16k+j−1`.
 That value is in the neighbouring lane. This detail is why sorted mode needs
 cross-lane work, as the sections below show.
 
-The handwritten kernels are fully unrolled per width and per mode. There are 32 × 3 pack
-methods and 32 × 3 unpack methods, so every shift amount and mask is a
-constant.
+The handwritten kernels specialize each width and mode, keeping shift amounts
+and masks constant. Most process all eight vectors in straight-line code.
+The plain 16-bit encoder uses two iterations of four vectors. Each iteration
+packs four values per lane into two whole words, so both iterations use the
+same shifts. HotSpot 25.0.1 fully unrolled this loop in the fixed-width test.
 
 ### About the assembly snippets
 

@@ -480,23 +480,18 @@ final class Vector512Kernels {
     }
 
     private static void pack0_16(int[] in, int ip, byte[] out, int op, int initial) {
-        // Each odd vector is shifted left by 16, which already discards its upper bits.
-        IntVector v0 = IntVector.fromArray(S, in, ip).and(0xffff);
-        IntVector v1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(0xffff);
-        IntVector v3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(0xffff);
-        IntVector v5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(0xffff);
-        IntVector v7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector w0 = v0.or(v1.lanewise(LSHL, 16));
-        ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
-        IntVector w1 = v2.or(v3.lanewise(LSHL, 16));
-        ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
-        IntVector w2 = v4.or(v5.lanewise(LSHL, 16));
-        ((ByteVector) w2.reinterpretShape(B, 0)).intoArray(out, op + 128);
-        IntVector w3 = v6.or(v7.lanewise(LSHL, 16));
-        ((ByteVector) w3.reinterpretShape(B, 0)).intoArray(out, op + 192);
+        // Each group packs four values into two words per lane. C2 can unroll both groups.
+        for (int i = 0; i < 2; i++) {
+            // Each odd vector is shifted left by 16, which already discards its upper bits.
+            IntVector v0 = IntVector.fromArray(S, in, ip + i * 64).and(0xffff);
+            IntVector v1 = IntVector.fromArray(S, in, ip + i * 64 + 16);
+            IntVector v2 = IntVector.fromArray(S, in, ip + i * 64 + 32).and(0xffff);
+            IntVector v3 = IntVector.fromArray(S, in, ip + i * 64 + 48);
+            IntVector w0 = v0.or(v1.lanewise(LSHL, 16));
+            ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + i * 128 + 0);
+            IntVector w1 = v2.or(v3.lanewise(LSHL, 16));
+            ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + i * 128 + 64);
+        }
     }
 
     private static void pack0_17(int[] in, int ip, byte[] out, int op, int initial) {
