@@ -22,10 +22,10 @@ import org.junit.jupiter.api.Test;
  * edit anywhere in the class can enlarge an unchanged method by widening {@code ldc} to {@code ldc_w}.
  */
 class KernelInliningTest {
-    // Entry points, width detection, all plain decoders and the plain encoders that fit the limit.
+    // Entry points, width detection, all plain decoders and selected plain and strictly sorted encoders.
     private static final Pattern MUST_INLINE = Pattern
-        .compile("pack|unpack|numBits|numBits[0-2]|unpack0_\\d+(Part[01])?|pack0_([1-8]|16|24|32)");
-    private static final int EXPECTED_METHODS = 3 + 3 + 32 + 31 * 2 + 11;
+        .compile("pack|unpack|numBits|numBits[0-2]|unpack0_\\d+(Part[01])?|pack0_([1-8]|16|24|32)|pack2_(8|16)");
+    private static final int EXPECTED_METHODS = 3 + 3 + 32 + 31 * 2 + 11 + 2;
 
     @Test
     void hotKernelsFitTheInliningLimit() throws Exception {
