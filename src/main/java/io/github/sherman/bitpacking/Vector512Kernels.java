@@ -275,26 +275,15 @@ final class Vector512Kernels {
     }
 
     private static void pack0_8(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(255);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(255);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(255);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(255);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(255);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(255);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(255);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(255);
-        IntVector w0 = v0.or(v1.lanewise(LSHL, 8)).or(v2.lanewise(LSHL, 16)).or(v3.lanewise(LSHL, 24));
-        ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
-        IntVector w1 = v4.or(v5.lanewise(LSHL, 8)).or(v6.lanewise(LSHL, 16)).or(v7.lanewise(LSHL, 24));
-        ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
+        // Each group packs four 8-bit values into one word per lane.
+        for (int i = 0; i < 2; i++) {
+            IntVector v0 = IntVector.fromArray(S, in, ip + i * 64 + 0).and(255);
+            IntVector v1 = IntVector.fromArray(S, in, ip + i * 64 + 16).and(255);
+            IntVector v2 = IntVector.fromArray(S, in, ip + i * 64 + 32).and(255);
+            IntVector v3 = IntVector.fromArray(S, in, ip + i * 64 + 48).and(255);
+            IntVector w0 = v0.or(v1.lanewise(LSHL, 8)).or(v2.lanewise(LSHL, 16)).or(v3.lanewise(LSHL, 24));
+            ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + i * 64 + 0);
+        }
     }
 
     private static void pack0_9(int[] in, int ip, byte[] out, int op, int initial) {

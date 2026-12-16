@@ -74,10 +74,10 @@ cross-lane work, as the sections below show.
 
 The handwritten kernels specialize each width and mode, keeping shift amounts
 and masks constant. Most process all eight vectors in straight-line code.
-The plain 16-bit and 24-bit encoders each use two iterations of four vectors.
-Four values per lane fill exactly two words at 16 bits or three words at
-24 bits. Both iterations therefore use the same shifts. HotSpot 25.0.1
-fully unrolled both loops in the fixed-width tests.
+The plain 8-bit, 16-bit and 24-bit encoders each use two iterations of four
+vectors. Four values per lane fill exactly one word at 8 bits, two words at
+16 bits or three words at 24 bits. Both iterations use the same shifts.
+HotSpot 25.0.1 fully unrolled all three loops in the fixed-width tests.
 
 ### About the assembly snippets
 
