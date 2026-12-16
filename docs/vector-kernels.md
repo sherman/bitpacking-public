@@ -74,9 +74,10 @@ cross-lane work, as the sections below show.
 
 The handwritten kernels specialize each width and mode, keeping shift amounts
 and masks constant. Most process all eight vectors in straight-line code.
-The plain 16-bit encoder uses two iterations of four vectors. Each iteration
-packs four values per lane into two whole words, so both iterations use the
-same shifts. HotSpot 25.0.1 fully unrolled this loop in the fixed-width test.
+The plain 16-bit and 24-bit encoders each use two iterations of four vectors.
+Four values per lane fill exactly two words at 16 bits or three words at
+24 bits. Both iterations therefore use the same shifts. HotSpot 25.0.1
+fully unrolled both loops in the fixed-width tests.
 
 ### About the assembly snippets
 
@@ -538,7 +539,7 @@ Plain detection (`numBits0`) is unchanged.
 
 The same limit applies to every kernel that C2 should inline: the entry
 points, width detection, all plain decoders and the plain encoders at widths
-1–8, 16 and 32. An edit anywhere in the class can push an unchanged method
+1–8, 16, 24 and 32. An edit anywhere in the class can push an unchanged method
 over the limit, because a larger constant pool turns 2-byte `ldc` loads into
 3-byte `ldc_w`. That happened to the 16-bit encoder (325 → 333 bytecodes).
 `KernelInliningTest` reads the compiled class and fails the build if any of
