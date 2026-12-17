@@ -74,11 +74,11 @@ cross-lane work, as the sections below show.
 
 The handwritten kernels specialize each width and mode, keeping shift amounts
 and masks constant. Most process all eight vectors in straight-line code.
-The plain encoders at 8, 16 and 24 bits and the strictly sorted encoders at
-8 and 16 bits each use two iterations of four vectors. Four values per lane
-fill exactly one word at 8 bits, two words at 16 bits or three words at
-24 bits. Both iterations use the same shifts. HotSpot 25.0.1 fully unrolled
-these loops in the fixed-width tests.
+At 8 and 16 bits, all three encoders use two iterations of four vectors.
+The plain 24-bit encoder does the same. Four values per lane fill exactly
+one word at 8 bits, two words at 16 bits or three words at 24 bits.
+Both iterations use the same shifts. HotSpot 25.0.1 fully unrolled these
+loops in the fixed-width tests.
 
 ### About the assembly snippets
 
@@ -276,8 +276,8 @@ Sorted pack is plain pack applied to deltas. The only new step is building the
 
 So "previous" is the 32-lane concatenation `[prev | cur]` shifted by one lane.
 
-The strictly sorted 8-bit and 16-bit loops carry the last input vector of
-the first group into the second. Lane 15 holds `in[ip + 63]`, the predecessor
+At 8 and 16 bits, both sorted modes carry the last input vector from the
+first group into the second. Lane 15 holds `in[ip + 63]`, the predecessor
 of `in[ip + 64]` at the group boundary.
 
 ![Building the previous-value vector with one two-source permute](images/05-delta-pack.svg)
