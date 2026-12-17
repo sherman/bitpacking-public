@@ -126,7 +126,15 @@ For width `b`, with `mask = (1 << b) − 1`:
 3. Store each full word vector as 64 bytes. The last partial word is the tail;
    store only its low `b mod 4` bytes per lane.
 
-Width 13, verbatim from the kernel except for the tail:
+At widths 9–15, each encoder writes complete word vectors before calling
+a helper for the remaining output. Both methods fit the 325-byte hot
+inlining limit on HotSpot 25.0.1. They read one input vector in common
+because its fields cross the split. In the fixed-width runs with 16 blocks
+per operation, C2 inlined both methods and kept eight vector loads per block.
+
+At width 13, `pack0_13` writes `w0` and `w1`. Its helper `pack0_13Rest`
+writes `w2` and the tail. They share `v4`, which starts at bit 52 of each
+stream and ends at bit 64 inclusive. The combined operations are shown below.
 
 ```java
 IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(8191);
@@ -141,8 +149,8 @@ IntVector w3 = v7.lanewise(LSHR, 5);                     // 8 bits left → 1-by
 // tail store: see §4
 ```
 
-There are no shuffles at all: 8 loads, then only ANDs, shifts and ORs, and
-one store per output word.
+Packing these words uses ANDs, shifts and ORs without shuffles. Each output
+word takes one store.
 
 ## 3. Plain unpack
 

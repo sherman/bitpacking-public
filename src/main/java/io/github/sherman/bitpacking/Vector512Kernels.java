@@ -287,24 +287,21 @@ final class Vector512Kernels {
     }
 
     private static void pack0_9(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(511);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(511);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(511);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(511);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(511);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(511);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(511);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(511);
+        IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(511);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(511);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(511);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(511);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 9)).or(v2.lanewise(LSHL, 18)).or(v3.lanewise(LSHL, 27));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
+        pack0_9Rest(in, ip, out, op);
+    }
+
+    private static void pack0_9Rest(int[] in, int ip, byte[] out, int op) {
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(511);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(511);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(511);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(511);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112).and(511);
         IntVector w1 = v3.lanewise(LSHR, 5).or(v4.lanewise(LSHL, 4)).or(v5.lanewise(LSHL, 13)).or(v6.lanewise(LSHL, 22))
             .or(v7.lanewise(LSHL, 31));
         ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
@@ -313,24 +310,21 @@ final class Vector512Kernels {
     }
 
     private static void pack0_10(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(1023);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(1023);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(1023);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(1023);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(1023);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(1023);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(1023);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(1023);
+        IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(1023);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(1023);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(1023);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(1023);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 10)).or(v2.lanewise(LSHL, 20)).or(v3.lanewise(LSHL, 30));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
+        pack0_10Rest(in, ip, out, op);
+    }
+
+    private static void pack0_10Rest(int[] in, int ip, byte[] out, int op) {
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(1023);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(1023);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(1023);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(1023);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112).and(1023);
         IntVector w1 = v3.lanewise(LSHR, 2).or(v4.lanewise(LSHL, 8)).or(v5.lanewise(LSHL, 18)).or(v6.lanewise(LSHL, 28));
         ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
         IntVector w2 = v6.lanewise(LSHR, 4).or(v7.lanewise(LSHL, 6));
@@ -338,24 +332,21 @@ final class Vector512Kernels {
     }
 
     private static void pack0_11(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(2047);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(2047);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(2047);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(2047);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(2047);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(2047);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(2047);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(2047);
+        IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(2047);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(2047);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(2047);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 11)).or(v2.lanewise(LSHL, 22));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
+        pack0_11Rest(in, ip, out, op);
+    }
+
+    private static void pack0_11Rest(int[] in, int ip, byte[] out, int op) {
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(2047);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(2047);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(2047);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(2047);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(2047);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112).and(2047);
         IntVector w1 = v2.lanewise(LSHR, 10).or(v3.lanewise(LSHL, 1)).or(v4.lanewise(LSHL, 12)).or(v5.lanewise(LSHL, 23));
         ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
         IntVector w2 = v5.lanewise(LSHR, 9).or(v6.lanewise(LSHL, 2)).or(v7.lanewise(LSHL, 13));
@@ -363,51 +354,45 @@ final class Vector512Kernels {
     }
 
     private static void pack0_12(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(4095);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(4095);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(4095);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(4095);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(4095);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(4095);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(4095);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(4095);
+        IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(4095);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(4095);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(4095);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(4095);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(4095);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(4095);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 12)).or(v2.lanewise(LSHL, 24));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
         IntVector w1 = v2.lanewise(LSHR, 8).or(v3.lanewise(LSHL, 4)).or(v4.lanewise(LSHL, 16)).or(v5.lanewise(LSHL, 28));
         ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
+        pack0_12Rest(in, ip, out, op);
+    }
+
+    private static void pack0_12Rest(int[] in, int ip, byte[] out, int op) {
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(4095);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(4095);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112).and(4095);
         IntVector w2 = v5.lanewise(LSHR, 4).or(v6.lanewise(LSHL, 8)).or(v7.lanewise(LSHL, 20));
         ((ByteVector) w2.reinterpretShape(B, 0)).intoArray(out, op + 128);
     }
 
     private static void pack0_13(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(8191);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(8191);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(8191);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(8191);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(8191);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(8191);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(8191);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(8191);
+        IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(8191);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(8191);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(8191);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(8191);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(8191);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 13)).or(v2.lanewise(LSHL, 26));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
         IntVector w1 = v2.lanewise(LSHR, 6).or(v3.lanewise(LSHL, 7)).or(v4.lanewise(LSHL, 20));
         ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
+        pack0_13Rest(in, ip, out, op);
+    }
+
+    private static void pack0_13Rest(int[] in, int ip, byte[] out, int op) {
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(8191);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(8191);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(8191);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112).and(8191);
         IntVector w2 = v4.lanewise(LSHR, 12).or(v5.lanewise(LSHL, 1)).or(v6.lanewise(LSHL, 14)).or(v7.lanewise(LSHL, 27));
         ((ByteVector) w2.reinterpretShape(B, 0)).intoArray(out, op + 128);
         IntVector w3 = v7.lanewise(LSHR, 5);
@@ -415,26 +400,23 @@ final class Vector512Kernels {
     }
 
     private static void pack0_14(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(16383);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(16383);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(16383);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(16383);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(16383);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(16383);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(16383);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(16383);
+        IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(16383);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(16383);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(16383);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(16383);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(16383);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 14)).or(v2.lanewise(LSHL, 28));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
         IntVector w1 = v2.lanewise(LSHR, 4).or(v3.lanewise(LSHL, 10)).or(v4.lanewise(LSHL, 24));
         ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
+        pack0_14Rest(in, ip, out, op);
+    }
+
+    private static void pack0_14Rest(int[] in, int ip, byte[] out, int op) {
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(16383);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(16383);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(16383);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112).and(16383);
         IntVector w2 = v4.lanewise(LSHR, 8).or(v5.lanewise(LSHL, 6)).or(v6.lanewise(LSHL, 20));
         ((ByteVector) w2.reinterpretShape(B, 0)).intoArray(out, op + 128);
         IntVector w3 = v6.lanewise(LSHR, 12).or(v7.lanewise(LSHL, 2));
@@ -442,26 +424,23 @@ final class Vector512Kernels {
     }
 
     private static void pack0_15(int[] in, int ip, byte[] out, int op, int initial) {
-        IntVector raw0 = IntVector.fromArray(S, in, ip + 0);
-        IntVector v0 = raw0.and(32767);
-        IntVector raw1 = IntVector.fromArray(S, in, ip + 16);
-        IntVector v1 = raw1.and(32767);
-        IntVector raw2 = IntVector.fromArray(S, in, ip + 32);
-        IntVector v2 = raw2.and(32767);
-        IntVector raw3 = IntVector.fromArray(S, in, ip + 48);
-        IntVector v3 = raw3.and(32767);
-        IntVector raw4 = IntVector.fromArray(S, in, ip + 64);
-        IntVector v4 = raw4.and(32767);
-        IntVector raw5 = IntVector.fromArray(S, in, ip + 80);
-        IntVector v5 = raw5.and(32767);
-        IntVector raw6 = IntVector.fromArray(S, in, ip + 96);
-        IntVector v6 = raw6.and(32767);
-        IntVector raw7 = IntVector.fromArray(S, in, ip + 112);
-        IntVector v7 = raw7.and(32767);
+        IntVector v0 = IntVector.fromArray(S, in, ip + 0).and(32767);
+        IntVector v1 = IntVector.fromArray(S, in, ip + 16).and(32767);
+        IntVector v2 = IntVector.fromArray(S, in, ip + 32).and(32767);
+        IntVector v3 = IntVector.fromArray(S, in, ip + 48).and(32767);
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(32767);
         IntVector w0 = v0.or(v1.lanewise(LSHL, 15)).or(v2.lanewise(LSHL, 30));
         ((ByteVector) w0.reinterpretShape(B, 0)).intoArray(out, op + 0);
         IntVector w1 = v2.lanewise(LSHR, 2).or(v3.lanewise(LSHL, 13)).or(v4.lanewise(LSHL, 28));
         ((ByteVector) w1.reinterpretShape(B, 0)).intoArray(out, op + 64);
+        pack0_15Rest(in, ip, out, op);
+    }
+
+    private static void pack0_15Rest(int[] in, int ip, byte[] out, int op) {
+        IntVector v4 = IntVector.fromArray(S, in, ip + 64).and(32767);
+        IntVector v5 = IntVector.fromArray(S, in, ip + 80).and(32767);
+        IntVector v6 = IntVector.fromArray(S, in, ip + 96).and(32767);
+        IntVector v7 = IntVector.fromArray(S, in, ip + 112).and(32767);
         IntVector w2 = v4.lanewise(LSHR, 4).or(v5.lanewise(LSHL, 11)).or(v6.lanewise(LSHL, 26));
         ((ByteVector) w2.reinterpretShape(B, 0)).intoArray(out, op + 128);
         IntVector w3 = v6.lanewise(LSHR, 6).or(v7.lanewise(LSHL, 9));

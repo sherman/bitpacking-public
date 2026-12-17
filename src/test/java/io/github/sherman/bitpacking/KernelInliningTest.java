@@ -24,8 +24,8 @@ import org.junit.jupiter.api.Test;
 class KernelInliningTest {
     // Entry points, width detection, all plain decoders and selected encoders in all three modes.
     private static final Pattern MUST_INLINE = Pattern
-        .compile("pack|unpack|numBits|numBits[0-2]|unpack0_\\d+(Part[01])?|pack0_([1-8]|16|24|32)|pack[12]_(8|16)");
-    private static final int EXPECTED_METHODS = 3 + 3 + 32 + 31 * 2 + 11 + 2 * 2;
+        .compile("pack|unpack|numBits|numBits[0-2]|unpack0_\\d+(Part[01])?|pack0_([1-8]|16|24|32)|pack0_(9|1[0-5])(Rest)?|pack[12]_(8|16)");
+    private static final int EXPECTED_METHODS = 3 + 3 + 32 + 31 * 2 + 11 + 7 * 2 + 2 * 2;
 
     @Test
     void hotKernelsFitTheInliningLimit() throws Exception {
@@ -44,7 +44,6 @@ class KernelInliningTest {
                 method.findAttribute(Attributes.code()).ifPresent(code -> sizes.put(name, code.codeLength()));
             }
         }
-        assertEquals(EXPECTED_METHODS, sizes.size(), "methods covered by the guard: " + sizes.keySet());
 
         List<String> tooLarge = new ArrayList<>();
         sizes.forEach((name, size) -> {
@@ -53,5 +52,6 @@ class KernelInliningTest {
             }
         });
         assertTrue(tooLarge.isEmpty(), "above FreqInlineSize=" + limit + ", so C2 will not inline: " + tooLarge);
+        assertEquals(EXPECTED_METHODS, sizes.size(), "methods covered by the guard: " + sizes.keySet());
     }
 }
