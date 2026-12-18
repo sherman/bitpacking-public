@@ -174,3 +174,15 @@ All seven widths improved after Holm adjustment across the seven tests. Time fel
 In 14 separate diagnostic JVMs, HotSpot 25.0.1 inlined both parts of the candidate at all seven fixed widths and kept eight input reads per block. C2 main code shrank by 168–200 bytes per width while the Java class grew by 95 bytes. No material allocation increase was observed. Both builds passed 43 Java tests, 262,144 randomized reference blocks and 1,040,384 shared fields. All 43 harness tests and the candidate scalar suite passed. The audit reproduced all results.
 
 The user accepted the fixed-width 16-block gains for a local commit. Codex applied the measured seven encoders, extended the bytecode guard to cover both parts of each and updated the kernel notes. The new guard rejected all seven original methods. All 43 Java tests passed on each backend, all 43 harness tests passed and the reference checks matched the candidate. All 1,713 compiled benchmark classes matched the measured JAR. The benchmark artifacts stay outside the commit.
+
+## Plain 17–23-bit and 25–31-bit encoder confirmations
+
+The user requested fixed-width confirmations at 16 blocks per operation, then approved two separate local commits. Codex measured the two groups in isolated builds starting from `1c3e7f7`. The two patches split plain encoders at complete output words. No single-block or mixed-width workloads were timed. The results and patches stay local under `benchmarks/results/1c3e7f7-plain-split/`.
+
+Codex froze both schedules and the decision rule before timing. The rule required all seven 17–23-bit widths to qualify before that build could serve as the 25–31-bit baseline. The three prepared builds passed 43 Java tests and 262,144 randomized reference blocks each. All 43 harness tests passed. A sandbox socket failure produced no observations. A subsequent SIGTERM interrupted the first round after 22 of 560 JVMs, leaving an empty console archive. Codex kept both aborted attempts separately and restarted the full study with the same schedule, settings and binaries.
+
+The 17–23-bit study passed at all seven widths. In width order, time per block fell by 13.02%, 12.08%, 7.18%, 10.26%, 13.34%, 12.65% and 8.57%. The candidate was faster in 140 of 140 four-JVM groups. All 560 timed JVMs are included. Every estimate remained favorable when any single group was omitted.
+
+In 14 separate diagnostic JVMs, HotSpot inlined both parts of each candidate, kept eight input reads per block and reduced C2 main code by 176–232 bytes per width. The class file grew by 84 bytes. Allocation stayed below 0.002 bytes per block on both builds. Each build passed 57,344 bit-position checks. The candidate passed all 43 scalar tests.
+
+Codex applied the measured 17–23-bit split, extended the bytecode test to cover both parts at each width and updated the kernel notes. The test rejected all seven original methods. All 43 Java tests passed on each backend, all 43 harness tests passed and the reference and bit-position checks matched. The rebuilt benchmark JAR matched every entry of the measured candidate, including all 1,713 classes.

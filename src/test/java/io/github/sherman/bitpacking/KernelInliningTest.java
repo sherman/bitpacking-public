@@ -24,8 +24,8 @@ import org.junit.jupiter.api.Test;
 class KernelInliningTest {
     // Entry points, width detection, all plain decoders and selected encoders in all three modes.
     private static final Pattern MUST_INLINE = Pattern
-        .compile("pack|unpack|numBits|numBits[0-2]|unpack0_\\d+(Part[01])?|pack0_([1-8]|16|24|32)|pack0_(9|1[0-5])(Rest)?|pack[12]_(8|16)");
-    private static final int EXPECTED_METHODS = 3 + 3 + 32 + 31 * 2 + 11 + 7 * 2 + 2 * 2;
+        .compile("pack|unpack|numBits|numBits[0-2]|unpack0_\\d+(Part[01])?|pack0_([1-9]|1\\d|2[0-4]|32)(Rest)?|pack[12]_(8|16)");
+    private static final int EXPECTED_METHODS = 3 + 3 + 32 + 31 * 2 + 25 + 14 + 2 * 2;
 
     @Test
     void hotKernelsFitTheInliningLimit() throws Exception {

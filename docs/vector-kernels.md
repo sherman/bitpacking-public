@@ -126,8 +126,8 @@ For width `b`, with `mask = (1 << b) − 1`:
 3. Store each full word vector as 64 bytes. The last partial word is the tail;
    store only its low `b mod 4` bytes per lane.
 
-At widths 9–15, each encoder writes complete word vectors before calling
-a helper for the remaining output. Both methods fit the 325-byte hot
+At widths 9–15 and 17–23, each encoder writes complete word vectors before
+calling a helper for the remaining output. Both methods fit the 325-byte hot
 inlining limit on HotSpot 25.0.1. They read one input vector in common
 because its fields cross the split. In the fixed-width runs with 16 blocks
 per operation, C2 inlined both methods and kept eight vector loads per block.
@@ -550,13 +550,14 @@ strict detection got about 40% *slower* at every width. Both detection methods
 are therefore kept as loops (88 and 98 bytecodes), with a comment saying why.
 Plain detection (`numBits0`) is unchanged.
 
-The same limit applies to every kernel that C2 should inline: the entry
-points, width detection, all plain decoders and the plain encoders at widths
-1–8, 16, 24 and 32. An edit anywhere in the class can push an unchanged method
-over the limit, because a larger constant pool turns 2-byte `ldc` loads into
-3-byte `ldc_w`. That happened to the 16-bit encoder (325 → 333 bytecodes).
-`KernelInliningTest` reads the compiled class and fails the build if any of
-these methods exceeds the running JVM's `FreqInlineSize`.
+`KernelInliningTest` checks the entry points, width detection, all plain
+decoders, plain encoders at widths 1–24 and 32, and the 8- and 16-bit
+encoders in both sorted modes. It checks the helpers separately. The test
+fails if any of these methods exceeds the running JVM's `FreqInlineSize`.
+
+An edit anywhere in the class can push an unchanged method over the limit
+because a larger constant pool turns 2-byte `ldc` loads into 3-byte `ldc_w`.
+That happened to the 16-bit encoder (325 → 333 bytecodes).
 
 ---
 
