@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 bits · How Plain256 packs 16 streams</title>
+<style>
+:root{color-scheme:light;--text:#142f3e;--muted:#4b6170;--blue:#2452aa;--teal:#026655;--line:#d5dfe6;--tint:#e4f3ef;--gold:#ffdf8a;--mono:ui-monospace,"DejaVu Sans Mono",monospace;font:16px/1.53 system-ui,sans-serif;color:var(--text);background:#f5f7f8}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1130px;margin:auto;padding:36px 26px 26px}
+header{margin-bottom:25px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4.2vw,47px);letter-spacing:-.043em;font-weight:710;line-height:1.12;margin:9px 0 13px}
+h2{font-size:22px;letter-spacing:-.025em;font-weight:680;line-height:1.2}
+h3{font-size:17px;font-weight:650}
+p{color:var(--muted);max-width:100ch;margin-top:8px;font-size:15px}
+header p{font-size:17px;max-width:86ch}
+b,strong{color:var(--text)}
+.tag{font:600 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.card{padding:22px;background:white;border-radius:16px;border:1px solid var(--line);margin:16px 0}
+code{font: .94em var(--mono)}
+.flex,.actions,.tools,.opts{display:flex;align-items:center;gap:10px 15px;flex-wrap:wrap}
+.flex{justify-content:space-between}
+.tools{margin:12px 0 2px;gap:12px 30px}
+.tools label{display:flex;align-items:center;gap:8px;font-size:14px}
+.slider{flex:1;min-width:190px;max-width:465px}
+input{min-width:64px;accent-color:var(--teal);width:100%;cursor:pointer}
+.num{font:600 14px var(--mono);min-width:33px;text-align:right;color:var(--teal)}
+button,select{cursor:pointer;background:white;font:600 14px system-ui;color:var(--text);border:1px solid #c7d2dc;border-radius:8px;padding:7px 10px}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ed922d;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--text);border-color:var(--text)}
+button[aria-pressed=true]:hover{color:var(--gold)}
+.opts{gap:4px}
+select{font-family:var(--mono)}
+.inputs{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:17px 0 14px}
+.inputs button{display:flex;flex-direction:column;align-items:center;padding:8px 0;font:14px var(--mono);background:#f3f6f9;border-color:transparent}
+.inputs button.numset{background:#dce9ff;color:#133f92}
+.inputs button[aria-pressed=true]{background:var(--gold);color:#4d3500;border-color:#dea426}
+.inputs button:hover{border-color:var(--text)}
+.inputs b{color:inherit;line-height:1.5;font-size:16px}
+.inputs small{font-size:11px}
+.example{border-radius:8px;background:#f2f6fa;font-size:14px;padding:12px 15px;margin-top:16px;line-height:1.6}
+.example p{font-size:14px;margin-top:4px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.panel{padding:16px;border-radius:11px;border:1px solid var(--line);min-width:0}
+.panel p{font-size:14px}
+.pair{--tone:var(--blue);--pale:#e5edfc}
+.native{--tone:var(--teal);--pale:var(--tint)}
+.panel h3{color:var(--tone)}
+.diagram{margin-top:16px}
+.desc{margin:5px 0 0;color:var(--muted);font-size:13px}
+.word{display:flex;align-items:center;gap:10px;margin-top:9px}
+.word:first-child{margin-top:0}
+.word>span{width:53px;flex:0 0 53px;font:12px var(--mono);color:var(--muted)}
+.track{flex:1;display:grid;grid-template-columns:repeat(32,minmax(0,1fr))}
+.byte{margin-right:3px;grid-column:span 8;text-align:center;min-width:0;display:grid;grid-template-columns:repeat(8,1fr);background:#f5f7f9;border-radius:6px;overflow:hidden;padding:0 0 5px 0}
+.byte:last-child{margin-right:0}
+.byte .offset,.byte .hex{grid-column:span 8;font:11px/1.4 var(--mono);color:var(--muted)}
+.byte .offset{padding:5px 0 4px}
+.byte .hex{font-weight:bold;font-size:13px;color:var(--tone);padding-top:4px}
+.bit{color:#59707a;background:var(--pale);font:11px/2.1 var(--mono)}
+.bit.one{color:white;background:var(--tone)}
+.bit.hit{color:#563e09;background:var(--gold);font-weight:bold}
+.bit.hit.one{color:#211800;background:#ffb92c}
+.legend{display:flex;flex-wrap:wrap;gap:7px 18px;font-size:13px;margin:10px 0 14px;color:var(--muted)}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;background:var(--gold);border-radius:3px;margin-right:6px}
+.legend span+span:before{background:#dce9ff}
+.guide,.formula{font-size:13px;color:#425568;margin-top:14px;overflow-wrap:anywhere}
+.formula{font:12px/1.7 var(--mono);background:var(--pale);border-radius:6px;color:var(--tone);padding:7px 9px;margin:10px 0 0}
+.formula b{font-weight:600}
+.panel .sub{font:600 13px var(--mono);color:var(--tone);margin:8px 0 6px}
+pre{margin:12px 0 0;padding:13px;background:#142b36;color:#f0f7f9;border-radius:8px;overflow-x:auto;font:12px/1.85 var(--mono)}
+pre b{color:#fdd578}
+details{margin-top:15px}
+summary{cursor:pointer;font-weight:650;font-size:15px}
+.opcodes{margin-top:16px}
+.foot{margin-top:15px}
+.opcodes h3{margin-bottom:7px}
+.tablewrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:550;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;padding-left:1px}
+td:nth-child(4){color:var(--teal);font-weight:650}
+footer{font-size:13px;color:var(--muted)}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px}
+.unit{border-radius:6px;background:#e6f4f1;color:var(--teal);padding:3px 7px;font:600 13px var(--mono)}
+@media(max-width:940px){
+.cols{grid-template-columns:1fr}
+.inputs{grid-template-columns:repeat(8,minmax(0,1fr))}
+.word{max-width:580px}}
+@media(max-width:600px){
+main{padding:22px 10px}
+.card{padding:14px;border-radius:12px}
+header{margin:0 6px 21px}
+.panel{padding:11px}
+.word{gap:5px}
+.word>span{font-size:10px;flex-basis:39px}
+.bit{font-size:clamp(8px,2.52vw,10px)}
+.byte{margin-right:2px}
+.byte .offset{font-size:10px}
+.byte .hex{font-size:12px}
+h2{font-size:20px}
+p,header p{font-size:14px}
+.tools{gap:9px}
+.slider{min-width:100%}
+.inputs button{padding:5px 0}
+.inputs{gap:3px}
+.actions{gap:7px}
+pre{font-size:11px;padding:9px}
+.cols{gap:10px}
+.example{padding:10px}
+.foot{font-size:13px}
+th,td{padding:6px}
+table{font-size:13px}
+.tag{font-size:11px}
+.opts button{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="tag">BitPacking Java · AVX-512 · Plain integers</div>
+<h1>What changes at 7 bits?</h1>
+<p>Both codecs use 16 parallel streams. Two 128-value calls leave <b>two 24-bit tails</b> per stream. Plain256 keeps going after the eighth value and finishes with <b>one 16-bit tail</b>. Both write 224 bytes.</p>
+</header>
+<section class="card">
+<div class="flex"><h2>Follow one stream</h2><div class="actions"><button id="reset">Reset example</button><button id="clear">Zero all</button></div></div>
+<p>A 512-bit register holds 16 integers. Pick a row and adjust its value with the slider. Row <code>v9</code> holds inputs 144–159. In stream 0, select <code>v9</code> to see where input 144 lands. All unshown streams contain zeros in this example.</p>
+<div id="inputs" class="inputs" role="group" aria-label="Select a value in the stream"></div>
+<div class="tools">
+<label>Stream <select id="lane" aria-label="Stream number"></select></label>
+<label class="slider"><b id="field">v9</b><input min="0" max="127" type="range" id="value" aria-label="Integer value"><output for="value" class="num" id="number"></output></label>
+<span id="binary" class="unit"></span>
+</div>
+<div class="example" aria-live="polite"><b id="index"></b><p id="explain"></p></div>
+</section>
+<section class="card">
+<div class="flex"><h2>Where the seven bits land</h2><span class="tag">Per stream · 112 bits</span></div>
+<p>Each row shows one word from this stream. Each word is stored for all 16 streams before the next word begins. Byte offsets are zero-based. Each byte shows its bits from <b>7 down to 0</b> and its hex value underneath.</p>
+<div class="legend"><span>Selected field</span><span>Other fields</span></div>
+<div class="cols" id="layouts"></div>
+<p class="foot">For the default values in stream 0, bytes <code>D5</code> and <code>2D</code> sit together at offsets 112–113 in the pair. Plain256 puts them at offsets 67 and 128. A decoder needs the block format as well as the bit width.</p>
+</section>
+<section class="card">
+<div class="flex"><h2>What HotSpot emitted</h2><div class="opts" id="ops"><button data-op="encode" aria-pressed="true">Encode</button><button data-op="decode" aria-pressed="false">Decode</button></div></div>
+<p>Selected instructions from the 16-block C2 captures. The registers and immediate values match the capture. The snippets omit intervening work. The memory operands include a 16-byte Java array header.</p>
+<div class="cols opcodes" id="asm"></div>
+<p id="insight" class="foot"></p>
+<p>Each pair goes through the width dispatcher twice. C2 inlined the 7-bit work into that dispatcher. In Plain256 the dispatcher is inlined into the caller, which makes one call to the complete 7-bit method. The Plain256 methods have 587 bytes of Java bytecode for encoding and 475 for decoding.</p>
+<details id="detail"><summary id="detailTitle"></summary><p id="detailText"></p><pre id="detailCode"></pre></details>
+</section>
+<section class="card">
+<h2>Measured time per 256 integers</h2>
+<p>One block means 256 integers. The 16-block workload processes 4,096 integers per operation. Both use a fixed width of seven bits.</p>
+<div class="tablewrap"><table><thead><tr><th>Workload</th><th>2 × 128 ns</th><th>256 ns</th><th>Time change</th><th>C2 bytes, pair → 256</th></tr></thead><tbody id="results"></tbody></table></div>
+<p>Plain256 won all 20 groups of four fresh JVMs for each row. Each group used ABBA or BAAB order. Times are geometric means. C2 sizes include the benchmark loop and each reachable compiled codec method once, including cold paths. Sizes measure stored code. The paired caller executes the same 128-value kernel twice.</p>
+<p>When only 48 bytes remain, the paired decoder checks that the mask disables the last 16 positions of the 64-byte load. This happens once per operation, so the cost per block can be higher at one block. The experiment measured the entire change and cannot assign a separate speedup to any individual instruction.</p>
+</section>
+<footer>Ryzen 9 9900X3D · HotSpot 25.0.1 · JMH 1.37 · 7-bit fixed width · baseline e9f5e94. The diagrams match all 1,792 single-bit positions of each measured codec and 512 random blocks. The assembly comes from separate diagnostic JVMs.
+<div class="links">
+  <a href="../README.md#plain-blocks-of-256-integers">Usage</a>
+  <a href="../src/main/java/io/github/sherman/bitpacking/Plain256Kernels.java">Plain256 source</a>
+  <a href="../src/main/java/io/github/sherman/bitpacking/Vector512Kernels.java">128-value source</a>
+  <a href="../src/jmh/java/io/github/sherman/bitpacking/Plain256Benchmark.java">JMH benchmark</a>
+</div></footer>
+</main>
+<script>
+'use strict';
+// Map each of the 1,792 source bits to its physical bit in the payload.
+// The pair restarts every eight rows. Plain256 continues through all 16.
+function bitPositions(rows) {
+  return Array.from({length: 256 * 7}, (_, source) => {
+    const index = Math.floor(source / 7);
+    const lane = index % 16;
+    const row = Math.floor(index / 16);
+    const block = Math.floor(row / rows);
+    const position = (row % rows) * 7 + source % 7;
+    const word = Math.floor(position / 32);
+    const stride = Math.min(32, rows * 7 - word * 32);
+    return block * rows * 16 * 7 + word * 512 + lane * stride + position % 32;
+  });
+}
+const maps = [bitPositions(8), bitPositions(16)];
+const asm = {
+  "encode-7-16-A": [
+    "vmovdqu32 ZMMWORD PTR [rcx+r8*1+0x10],zmm2",
+    "vpermb zmm3,zmm0,zmm1",
+    "vpmovb2m k7,zmm0",
+    "vmovdqu8 ZMMWORD PTR [rcx+r9*1+0x10]{k7},zmm3"
+  ],
+  "encode-7-16-B": [
+    "vmovdqu32 ZMMWORD PTR [rcx+r10*1+0x10],zmm7",
+    "vmovdqu32 ZMMWORD PTR [rcx+r10*1+0x50],zmm0",
+    "vmovdqu32 ZMMWORD PTR [rcx+r10*1+0x90],zmm7",
+    "vpmovdw ymm0,zmm1",
+    "vmovdqu YMMWORD PTR [rcx+r10*1+0xd0],ymm0"
+  ],
+  "decode-7-16-A": [
+    "vmovdqu32 zmm2,ZMMWORD PTR [r13+rsi*1+0x10]",
+    "vmovdqu32 zmm3,ZMMWORD PTR [r13+rsi*1+0x10]",
+    "vpmovb2m k7,zmm2",
+    "vmovdqu8 zmm5{k7}{z},ZMMWORD PTR [r13+rdi*1+0x10]",
+    "vpmovb2m k7,zmm4",
+    "vpermb zmm5{k7}{z},zmm1,zmm5"
+  ],
+  "decode-7-16-B": [
+    "vmovdqu32 zmm9,ZMMWORD PTR [rax+rsi*1+0x10]",
+    "vmovdqu32 zmm12,ZMMWORD PTR [rax+rsi*1+0x90]",
+    "vmovdqu32 zmm0,ZMMWORD PTR [rax+rsi*1+0x50]",
+    "vmovdqu ymm0,YMMWORD PTR [rax+rsi*1+0xd0]",
+    "vpmovzxwd zmm0,ymm0"
+  ],
+  "field9pack": [
+    "vpslld zmm5,zmm8,0x1f",
+    "vpslld zmm0,zmm0,0x18",
+    "vpternlogd zmm2,zmm0,zmm5,0xfe",
+    "vpord  zmm0,zmm6,zmm2",
+    "vmovdqu32 ZMMWORD PTR [rcx+r10*1+0x50],zmm0",
+    "vpsrld zmm7,zmm8,0x1",
+    "vpternlogd zmm7,zmm1,zmm4,0xfe",
+    "vmovdqu32 ZMMWORD PTR [rcx+r10*1+0x90],zmm7"
+  ],
+  "field9unpack": [
+    "vpsrld zmm1,zmm0,0x1f",
+    "vpslld zmm5,zmm12,0x1",
+    "vmovdqu64 zmm6,zmm11",
+    "vpternlogd zmm6,zmm1,zmm5,0xe0",
+    "vmovdqu32 ZMMWORD PTR [rcx+rbx*4+0x250],zmm6"
+  ]
+};
+const results = {
+  "decode-7-16": [7.933277888721713, 5.896634541989335, -25.672154376789912, 20, 0.000244140625, 2360, 2384],
+  "encode-7-16": [8.770703107007748, 6.2585018503945475, -28.64309994264841, 20, 0.000244140625, 2144, 2288],
+  "decode-7-1": [11.318973159546807, 5.746148902465779, -49.234362327122575, 20, 0.000244140625, 2376, 2376],
+  "encode-7-1": [9.6880257972092, 6.648991455109816, -31.368974502264734, 20, 0.000244140625, 2152, 2288]
+};
+const get=id=>document.getElementById(id);
+const words=[
+  [[0,4,'A0'],[64,3,'A1'],[112,4,'B0'],[176,3,'B1']],
+  [[0,4,'W0'],[64,4,'W1'],[128,4,'W2'],[192,2,'W3']]
+];
+const vals=Array(16).fill(0);
+let lane=0,row=9,op='encode';
+const hex=v=>v.toString(16).toUpperCase().padStart(2,'0');
+const reverse=maps.map(m=>{const r=[];m.forEach((v,i)=>r[v]=i);return r;});
+function payload(side){
+  const out=new Uint8Array(224);
+  for(let i=0;i<16;i++){
+    for(let b=0;b<7;b++){
+      const target=maps[side][(i*16+lane)*7+b];
+      out[target>>3]|=((vals[i]>>b)&1)<<(target%8);
+    }
+  }
+  return out;
+}
+function locate(side){
+  let start=(side?row:row%8)*7;
+  const word=Math.floor(start/32)+(side?0:row>=8?2:0), shift=start%32;
+  const low=Math.min(32-shift,7), high=7-low, name=words[side][word][2];
+  const next=high?words[side][word+1][2]:'';
+  const expr=high?'('+name+' >>> '+shift+') | ('+next+' << '+low+')':shift?name+' >>> '+shift:name;
+  return {word,shift,low,high,name,next,expr};
+}
+function at(side){
+  const h=locate(side);
+  if(!h.high)return 'all seven bits in '+h.name+' at bits '+h.shift+'–'+(h.shift+6);
+  return h.low+' low '+(h.low===1?'bit':'bits')+' in '+h.name+' and '+h.high+' high '+(h.high===1?'bit':'bits')+' in '+h.next;
+}
+function renderPanel(side){
+  const out=payload(side);
+  const title=side?'Plain256 · one call':'2 × 128 · two calls';
+  const spec=side?'32 + 32 + 32 + 16 bits':'(32 + 24) + (32 + 24) bits';
+  const info=side?'W0–W3 form a continuous stream.':'A covers rows 0–7. B restarts at row 8.';
+  const indices=[];
+  const h=locate(side);
+  const diagram=words[side].map(([base,n,name])=>{
+    let line='<div class="word"><span>'+name+'<br>'+n*8+' bits</span><div class="track">';
+    for(let i=0;i<n;i++){
+      const idx=base+lane*n+i;
+      const str='out['+idx+']';
+      line+='<div class="byte" data-byte="'+idx+'"><span class="offset" title="'+str+'">['+idx+']</span>';
+      for(let j=7;j>=0;j--){
+        const src=reverse[side][idx*8+j];
+        const selected=Math.floor(src/7)===16*row+lane;
+        if(selected&&!indices.includes(idx))indices.push(idx);
+        const value=(out[idx]>>j)&1;
+        const tip='input['+Math.floor(src/7)+'] bit '+src%7+' → '+str+' bit '+j;
+        line+='<span class="bit'+(selected?' hit':'')+(value?' one':'')+'" title="'+tip+'">'+value+'</span>';
+      }
+      line+='<span class="hex">'+hex(out[idx])+'</span></div>';
+    }
+    return line+'</div></div>';
+  }).join('');
+  const address=indices.map(i=>'out['+i+'] = 0x'+hex(out[i])).join('  ·  ');
+  return '<div class="panel '+(side?'native':'pair')+'"><h3>'+title+'</h3><div class="sub">'+spec+'</div><div class="desc">'+info+
+    '</div><div class="diagram">'+diagram+'</div><p class="guide"><b>'+address+'</b></p><div class="formula">v'+row+' = ('+h.expr+') &amp; 127</div></div>';
+}
+function update(){
+  get('value').value=vals[row];
+  get('number').textContent=vals[row];
+  get('field').textContent='v'+row;
+  get('binary').textContent=vals[row].toString(2).padStart(7,'0')+'₂';
+  for(let i=0;i<16;i++){
+    const b=get('inputs').children[i];
+    b.classList.toggle('numset',vals[i]!==0);
+    b.setAttribute('aria-pressed',String(i===row));
+    b.setAttribute('aria-label','Row '+i+', input '+(16*i+lane)+', value '+vals[i]);
+    b.lastChild.textContent=vals[i];
+  }
+  get('index').textContent='input['+(16*row+lane)+'] = '+vals[row]+'     ·     Row '+row+' in stream '+lane;
+  get('explain').textContent='The pair puts '+at(0)+'. Plain256 puts '+at(1)+'.';
+  get('layouts').innerHTML=renderPanel(0)+renderPanel(1);
+}
+function preset(clear=false){
+  vals.fill(0);
+  if(!clear){vals[8]=85;vals[9]=91;row=9;lane=0;get('lane').value='0';}
+  update();
+}
+function syntax(lines){
+  return lines.map(line=>line.replace(/^(\w+)/,'<b>$1</b>')).join('\n');
+}
+function machine(){
+  const enc=op==='encode';
+  for(const b of get('ops').children)b.setAttribute('aria-pressed',String(b.dataset.op===op));
+  const pair=enc?'Each call writes 64 bytes and a 48-byte tail. VPERMB removes the fourth byte of each 32-bit lane. Mask k7 enables only the first 48 bytes of the store.':
+    'Both helpers read the same first 64 bytes, even after inlining. A masked load reads the last 48. VPERMB places each three-byte group in a four-byte lane with a zero high byte.';
+  const native=enc?'Three ZMM stores write 192 bytes. VPMOVDW keeps the low 16 bits from each of 16 lanes. One YMM store writes the last 32 bytes.':
+    'Three ZMM loads read the 32-bit words. One YMM load reads all 16 short values. VPMOVZXWD zero-extends each one to a 32-bit lane.';
+  get('asm').innerHTML=[0,1].map(side=>{
+    const key=op+'-7-16-'+(side?'B':'A');
+    const fn=enc?(side?'pack7':'pack0'):(side?'unpack7':'unpack0');
+    return '<div class="panel '+(side?'native':'pair')+'"><h3>'+fn+' · '+(side?'once':'twice')+' per block</h3><p>'+(side?native:pair)+'</p><pre>'+syntax(asm[key])+'</pre></div>';
+  }).join('');
+  get('insight').textContent=enc?
+    'Both versions shift and combine fields in parallel. The pair uses 16 vector shifts per 256 inputs. Plain256 uses 18. It avoids both byte permutations and masked tail stores.':
+    'Across two calls, the pair reads each full word twice and each 48-byte tail once. Plain256 has four payload loads and the pair has six. These are instructions in the captured code. They do not measure traffic to main memory.';
+  get('detailTitle').textContent=enc?'Trace the two shifts that split v9':'Trace the two shifts that recover v9';
+  get('detailText').textContent=enc?
+    'Row 9 starts at bit 63. ZMM8 holds v9. The shift by 0x1f puts its lowest bit at bit 31 of W1. A right shift by one puts its other six bits at the start of W2. VPTERNLOGD with 0xfe combines three values with OR.':
+    'The code computes ((W1 >>> 31) | (W2 << 1)) & 127. ZMM0 holds W1 and ZMM12 holds W2. ZMM11 supplies the mask 127. VPTERNLOGD with 0xe0 combines the two shifted parts and applies the mask.';
+  get('detailCode').innerHTML=syntax(asm[enc?'field9pack':'field9unpack']);
+}
+for(let i=0;i<16;i++){
+  const b=document.createElement('button');
+  b.innerHTML='<small>v'+i+'</small><b></b>';
+  b.onclick=()=>{row=i;update();};
+  get('inputs').append(b);
+  get('lane').add(new Option(i,i));
+}
+get('lane').onchange=e=>{lane=Number(e.target.value);update();};
+get('value').oninput=e=>{vals[row]=Number(e.target.value);update();};
+get('reset').onclick=()=>preset();
+get('clear').onclick=()=>preset(true);
+for(const b of get('ops').children)b.onclick=()=>{op=b.dataset.op;machine();};
+for(const batch of [16,1]){
+  for(const a of ['encode','decode']){
+    const [old,now,delta,groups,p,left,right]=results[a+'-7-'+batch];
+    const label=(a==='encode'?'Encode':'Decode')+' · '+batch+(batch===1?' block':' blocks');
+    get('results').insertAdjacentHTML('beforeend','<tr><td>'+label+'</td><td>'+old.toFixed(3)+'</td><td>'+now.toFixed(3)+'</td><td>−'+Math.abs(delta).toFixed(2)+'%</td><td>'+left+' → '+right+'</td></tr>');
+  }
+}
+preset();
+machine();
+</script>
+</body></html>

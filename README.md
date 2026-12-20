@@ -1,8 +1,9 @@
 # BitPacking Java
 
-BitPacking Java provides a static API to compress blocks of 128 unsigned 32-bit
-integers. It uses a sixteen-stream format with bit widths from 1 to 32. Each
-block takes `16 * bits` bytes.
+`BitPacker16x` compresses blocks of 128 unsigned 32-bit integers. It uses a
+sixteen-stream format with bit widths from 1 to 32. Each block takes
+`16 * bits` bytes. For plain blocks of 256 integers, use
+[`Plain256`](#plain-blocks-of-256-integers).
 
 Use JDK 25 and launch your application with `--add-modules=jdk.incubator.vector`.
 
@@ -47,6 +48,33 @@ vector kernels when the JVM's preferred integer vector size is at least 512
 bits and scalar kernels otherwise. Set `-Dbitpacking.scalar=true` at startup
 to force the scalar backend. Both backends produce identical bytes.
 
+## Plain blocks of 256 integers
+
+`io.github.sherman.bitpacking.Plain256` provides plain encoding and decoding
+for 256 integers at widths 1–32. It targets AVX-512 with 16 parallel streams.
+The `bitpacking.scalar` switch applies only to `BitPacker16x`.
+
+```java
+int bits = Plain256.numBits(values, 0);
+byte[] packed = new byte[Plain256.compressedBlockSize(bits)];
+Plain256.compress(values, 0, packed, 0, bits);
+
+int[] decoded = new int[Plain256.BLOCK_LEN];
+Plain256.decompress(packed, 0, decoded, 0, bits);
+```
+
+Encoding writes exactly `32 * bits` bytes. Decoding reads the same number.
+Both methods return the byte count. A zero block uses one bit per value.
+Compression keeps the low
+`bits` of each input. Store both the block size and width with the payload.
+
+Stream `s` holds values `s, s + 16, …, s + 240`, packed least significant
+bit first. Each group contains one little-endian 32-bit word per stream.
+Odd widths end with one 16-bit word per stream. The layout matches two
+consecutive `BitPacker16x` plain blocks at the same width **only when the
+width is divisible by four**. Open the [interactive 7-bit example](docs/plain256-7bit.html)
+locally to follow the bits through both layouts and inspect the assembly.
+
 ## Build and test
 
 ```sh
@@ -54,6 +82,9 @@ mvn verify
 mvn -Dbitpacking.scalar=true test
 mvn -Pbenchmarks verify
 ```
+
+The build uses the checked-in `Plain256Kernels.java`. To regenerate it, run
+`python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
 
 ## Benchmarks
 
@@ -82,8 +113,8 @@ Throughput is `128 × 10⁹ / average ns/op`.
 | Compress | 5.559481 | 23.023732 |
 | Decompress | 9.379898 | 13.646203 |
 
-All suites call kernels directly with range checks and support `detect`,
-`compress`, `decompress`, and `detectAndCompress`.
+The two 128-value suites call kernels directly with range checks and support
+`detect`, `compress`, `decompress`, and `detectAndCompress`.
 
 | Suite | Backend |
 |---|---|
@@ -103,6 +134,18 @@ JAR=target/bitpacking-java-0.1.0-SNAPSHOT-benchmarks.jar
 java --add-modules=jdk.incubator.vector -jar "$JAR" \
   'VectorCodecBenchmark.(compress|decompress)$' \
   -p bits=1,3,8,13,16,24,31 -p mode=0,1 -p blocks=1 -f 10
+```
+
+### Plain256 comparison
+
+`Plain256Benchmark` compares one `Plain256` call with two existing AVX-512
+kernel calls at the same fixed width. Both sides check the input and output
+ranges once per 256 integers. One operation processes either 1 or 16 such
+blocks. Divide JMH's ns/op by `blocks` to get ns per 256 integers.
+
+```sh
+java --add-modules=jdk.incubator.vector -jar "$JAR" \
+  'Plain256Benchmark.(encode|decode)(Pair|Native)$' -p bits=7 -p blocks=1,16
 ```
 
 The benchmark harness supports [worker-only CPU affinity and configurable GC](benchmarks/harness/README.md#worker-affinity-and-garbage-collection).

@@ -1,0 +1,61 @@
+package io.github.sherman.bitpacking;
+
+import java.util.Objects;
+import jdk.incubator.vector.IntVector;
+import jdk.incubator.vector.VectorOperators;
+
+/**
+ * Independent plain codec for one block of 256 unsigned integers in 16 parallel
+ * streams. The SIMD kernels use the 512-bit species of the Java Vector API.
+ *
+ * <p>Stream s holds entries s, s+16, ..., s+240. Each field is packed low bit
+ * first. Each group stores a little-endian 32-bit word from each stream in
+ * order. At odd widths, the final group uses one little-endian 16-bit word per
+ * stream. Store the width separately. No padding or overreads are required.
+ *
+ * <p>Both offsets count elements in their respective arrays. Each operation
+ * validates the width and both ranges before writing any output. Callers must
+ * choose a width large enough for lossless compression.
+ */
+public final class Plain256 {
+    public static final int BLOCK_LEN = 256;
+    public static final int MAX_COMPRESSED_BYTES = 1024;
+
+    private Plain256() {}
+
+    /** Exact byte count for a width in [1, 32]. */
+    public static int compressedBlockSize(int bits) {
+        if (bits < 1 || bits > 32) {
+            throw new IllegalArgumentException("Expected 1 to 32 bits");
+        }
+        return bits * 32;
+    }
+
+    /** Unsigned width of a block. All-zero input uses one bit. */
+    public static int numBits(int[] input, int offset) {
+        Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
+        IntVector union = IntVector.zero(IntVector.SPECIES_512);
+        for (int i = 0; i < BLOCK_LEN; i += 16) {
+            union = union.or(IntVector.fromArray(IntVector.SPECIES_512, input, offset + i));
+        }
+        return 32 - Integer.numberOfLeadingZeros(union.reduceLanes(VectorOperators.OR) | 1);
+    }
+
+    /** Writes the low bits of each integer and returns the number of bytes written. */
+    public static int compress(int[] input, int offset, byte[] output, int dest, int bits) {
+        int bytes = compressedBlockSize(bits);
+        Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
+        Objects.checkFromIndexSize(dest, bytes, output.length);
+        Plain256Kernels.pack(input, offset, output, dest, bits);
+        return bytes;
+    }
+
+    /** Decodes exactly 256 integers and returns the number of bytes consumed. */
+    public static int decompress(byte[] input, int offset, int[] output, int dest, int bits) {
+        int bytes = compressedBlockSize(bits);
+        Objects.checkFromIndexSize(offset, bytes, input.length);
+        Objects.checkFromIndexSize(dest, BLOCK_LEN, output.length);
+        Plain256Kernels.unpack(input, offset, output, dest, bits);
+        return bytes;
+    }
+}
