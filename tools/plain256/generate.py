@@ -1,9 +1,9 @@
-"""Regenerate Plain256Kernels.java, then run mvn spotless:apply from the repository root."""
+"""Regenerate both 256-value codecs, then run mvn spotless:apply from the repository root."""
 
 from pathlib import Path
 
 
-TARGET = Path(__file__).resolve().parents[2] / "src/main/java/io/github/sherman/bitpacking/Plain256Kernels.java"
+PACKAGE = Path(__file__).resolve().parents[2] / "src/main/java/io/github/sherman/bitpacking"
 
 # A shorter group repeats only at a whole-word boundary. Each row represents 16 integers.
 ROWS = {
@@ -32,7 +32,7 @@ def needs_mask(row, bits, rows):
     return (row + 1) * bits % 32 != 0 and row + 1 != rows
 
 
-def pack(bits, rows):
+def pack(bits, rows, sorted_mode):
     loaded = set()
     for start in range(0, rows * bits, 32):
         stop = min(start + 32, rows * bits)
@@ -42,6 +42,10 @@ def pack(bits, rows):
         for row in range(start // bits, (stop - 1) // bits + 1):
             if row not in loaded:
                 value = f"IntVector.fromArray(S, in, ip + {16 * row})"
+                if sorted_mode:
+                    yield f"IntVector x{row} = {value};"
+                    prior = f"x{row - 1}" if row else "previous"
+                    value = f"x{row}.sub(PREVIOUS_INDEX.selectFrom({prior}, x{row}))"
                 if needs_mask(row, bits, rows):
                     value += f".and({(1 << bits) - 1})"
                 yield f"IntVector v{row} = {value};"
@@ -52,9 +56,24 @@ def pack(bits, rows):
         if stop - start == 16:
             value = f"((ShortVector) {value}.convertShape(I2S, SHORTS, 0))"
         yield f"{value}.reinterpretAsBytes().intoArray(out, op + {64 * word});"
+    if sorted_mode and rows != 16:
+        yield f"previous = x{rows - 1};"
 
 
-def unpack(bits, rows):
+def prefix_sums(rows):
+    # Keep the independent prefix sums separate from the carry dependency between rows.
+    for row in range(rows):
+        v = f"v{row}"
+        yield f"{v} = {v}.add({v}.reinterpretAsLongs().lanewise(LSHL, 32).reinterpretAsInts());"
+        for distance in (1, 2, 4):
+            yield f"{v} = {v}.add(INDEX{distance}.selectFrom({v}, ZERO));"
+    for row in range(rows):
+        yield f"v{row}.add(carry).intoArray(out, op + {16 * row});"
+        if row + 1 < rows:
+            yield f"carry = carry.add(END.selectFrom(v{row}));"
+
+
+def unpack(bits, rows, sorted_mode):
     loaded = set()
     for row in range(rows):
         first, offset = divmod(row * bits, 32)
@@ -74,29 +93,40 @@ def unpack(bits, rows):
             value += f".or({shift(f'w{last}', 32 - offset)})"
         if needs_mask(row, bits, rows):
             value += f".and({(1 << bits) - 1})"
-        yield f"{value}.intoArray(out, op + {16 * row});"
+        if sorted_mode:
+            yield f"IntVector v{row} = {value};"
+        else:
+            yield f"{value}.intoArray(out, op + {16 * row});"
+    if sorted_mode:
+        yield from prefix_sums(rows)
 
 
-def methods(direction, args, kernel):
-    call = "(in, ip, out, op, bits);"
-    yield f"static void {direction}({args}, int bits) {{"
+def methods(direction, args, kernel, sorted_mode):
+    initial = ", int initial" if sorted_mode else ""
+    extra = ", initial" if sorted_mode else ""
+    call = f"(in, ip, out, op, bits{extra});"
+    yield f"static void {direction}({args}, int bits{initial}) {{"
     yield f"if (bits <= 16) {{ {direction}Low{call} }} else {{ {direction}High{call} }}"
     yield "}"
     for suffix, start in (("Low", 1), ("High", 17)):
-        yield f"private static void {direction}{suffix}({args}, int bits) {{"
+        yield f"private static void {direction}{suffix}({args}, int bits{initial}) {{"
         yield "switch (bits) {"
         for bits in range(start, start + 16):
-            yield f"case {bits} -> {direction}{bits}(in, ip, out, op);"
+            yield f"case {bits} -> {direction}{bits}(in, ip, out, op{extra});"
         yield 'default -> throw new IllegalArgumentException("Invalid width");'
         yield "}"
         yield "}"
     for bits in range(1, 33):
-        rows = ROWS[direction].get(bits, 16)
-        yield f"private static void {direction}{bits}({args}) {{"
+        # Sorted decoding scans all 16 rows before propagating the carry.
+        rows = 16 if sorted_mode and direction == "unpack" else ROWS[direction].get(bits, 16)
+        yield f"private static void {direction}{bits}({args}{initial}) {{"
+        if sorted_mode:
+            state = "previous" if direction == "pack" else "carry"
+            yield f"IntVector {state} = IntVector.broadcast(S, initial);"
         if rows != 16:
             assert 16 % rows == 0 and rows * bits % 32 == 0
             yield f"for (int group = 0; group < {16 // rows}; group++) {{"
-        yield from kernel(bits, rows)
+        yield from kernel(bits, rows, sorted_mode)
         if rows != 16:
             values, size = 16 * rows, 2 * rows * bits
             src, dst = (values, size) if direction == "pack" else (size, values)
@@ -106,20 +136,39 @@ def methods(direction, args, kernel):
         yield "}"
 
 
-if __name__ == "__main__":
-    header = """package io.github.sherman.bitpacking;
+def sorted_constants():
+    yield "// Select previous[15] followed by current[0..14] for adjacent differences."
+    yield "static final IntVector PREVIOUS_INDEX = IntVector.zero(S).addIndex(1).add(15);"
+    yield "private static final IntVector END = IntVector.broadcast(S, 15);"
+    yield "private static final IntVector ZERO = IntVector.zero(S);"
+    yield "// After summing lane pairs, add the sum 1, 2 or 4 pairs back. Index 16 selects ZERO[0]."
+    for distance in (1, 2, 4):
+        indices = [2 * (i // 2 - distance) + 1 if i >= 2 * distance else 16 for i in range(16)]
+        values = ", ".join(map(str, indices))
+        yield f"private static final IntVector INDEX{distance} = IntVector.fromArray(S, new int[]{{{values}}}, 0);"
+
+
+def generate(sorted_mode):
+    name = "Sorted256Kernels" if sorted_mode else "Plain256Kernels"
+    header = f"""package io.github.sherman.bitpacking;
 
 import static jdk.incubator.vector.VectorOperators.*;
 
 import jdk.incubator.vector.*;
 
 // Generated by generate.py. One logical block is 16 rows of 16 integers.
-final class Plain256Kernels {
+final class {name} {{
     private static final VectorSpecies<Integer> S = IntVector.SPECIES_512;
     private static final VectorSpecies<Byte> B = ByteVector.SPECIES_512;
     private static final VectorSpecies<Byte> HALF = ByteVector.SPECIES_256;
-    private static final VectorSpecies<Short> SHORTS = ShortVector.SPECIES_256;
-    private Plain256Kernels() {}"""
-    encoding = methods("pack", "int[] in, int ip, byte[] out, int op", pack)
-    decoding = methods("unpack", "byte[] in, int ip, int[] out, int op", unpack)
-    TARGET.write_text("\n".join([header, *encoding, *decoding, "}", ""]), encoding="utf-8")
+    private static final VectorSpecies<Short> SHORTS = ShortVector.SPECIES_256;"""
+    constants = sorted_constants() if sorted_mode else ()
+    encoding = methods("pack", "int[] in, int ip, byte[] out, int op", pack, sorted_mode)
+    decoding = methods("unpack", "byte[] in, int ip, int[] out, int op", unpack, sorted_mode)
+    lines = [header, *constants, f"private {name}() {{}}", *encoding, *decoding, "}", ""]
+    (PACKAGE / f"{name}.java").write_text("\n".join(lines), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    generate(sorted_mode=False)
+    generate(sorted_mode=True)

@@ -1,0 +1,76 @@
+package io.github.sherman.bitpacking;
+
+import java.util.Objects;
+import jdk.incubator.vector.IntVector;
+import jdk.incubator.vector.VectorOperators;
+
+/**
+ * Encodes one block of 256 unsigned nondecreasing integers using 512-bit vectors.
+ * The payload is exactly the {@link Plain256} encoding of the 256 adjacent
+ * differences, computed modulo 2^32. Repeated values have zero difference.
+ *
+ * <p>The first difference uses the supplied initial value, which defaults to zero.
+ * When chaining blocks, pass the preceding block's last value to all three operations.
+ * Store the width and any initial value separately.
+ *
+ * <p>Offsets count elements in their respective arrays. The codec checks widths
+ * and ranges before writing. Callers are responsible for the input order and for
+ * choosing a width large enough to preserve every difference.
+ */
+public final class Sorted256 {
+    public static final int BLOCK_LEN = Plain256.BLOCK_LEN;
+    public static final int MAX_COMPRESSED_BYTES = Plain256.MAX_COMPRESSED_BYTES;
+
+    private Sorted256() {}
+
+    /** Exact byte count for a width in [1, 32]. */
+    public static int compressedBlockSize(int bits) {
+        return Plain256.compressedBlockSize(bits);
+    }
+
+    /** Unsigned width of the largest difference. All-zero differences use one bit. */
+    public static int numBits(int initial, int[] input, int offset) {
+        Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
+        IntVector union = IntVector.zero(IntVector.SPECIES_512);
+        IntVector previous = IntVector.broadcast(IntVector.SPECIES_512, initial);
+        for (int i = 0; i < BLOCK_LEN; i += 16) {
+            IntVector current = IntVector.fromArray(IntVector.SPECIES_512, input, offset + i);
+            union = union.or(current.sub(Sorted256Kernels.PREVIOUS_INDEX.selectFrom(previous, current)));
+            previous = current;
+        }
+        return 32 - Integer.numberOfLeadingZeros(union.reduceLanes(VectorOperators.OR) | 1);
+    }
+
+    /** Determines the width with an initial value of zero. */
+    public static int numBits(int[] input, int offset) {
+        return numBits(0, input, offset);
+    }
+
+    /** Writes the low bits of each difference and returns the number of bytes written. */
+    public static int compress(int initial, int[] input, int offset, byte[] output, int dest, int bits) {
+        int bytes = compressedBlockSize(bits);
+        Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
+        Objects.checkFromIndexSize(dest, bytes, output.length);
+        Sorted256Kernels.pack(input, offset, output, dest, bits, initial);
+        return bytes;
+    }
+
+    /** Encodes with an initial value of zero. */
+    public static int compress(int[] input, int offset, byte[] output, int dest, int bits) {
+        return compress(0, input, offset, output, dest, bits);
+    }
+
+    /** Adds the decoded differences to the initial value and returns the number of bytes consumed. */
+    public static int decompress(int initial, byte[] input, int offset, int[] output, int dest, int bits) {
+        int bytes = compressedBlockSize(bits);
+        Objects.checkFromIndexSize(offset, bytes, input.length);
+        Objects.checkFromIndexSize(dest, BLOCK_LEN, output.length);
+        Sorted256Kernels.unpack(input, offset, output, dest, bits, initial);
+        return bytes;
+    }
+
+    /** Decodes with an initial value of zero. */
+    public static int decompress(byte[] input, int offset, int[] output, int dest, int bits) {
+        return decompress(0, input, offset, output, dest, bits);
+    }
+}

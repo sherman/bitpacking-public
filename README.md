@@ -2,8 +2,9 @@
 
 `BitPacker16x` compresses blocks of 128 unsigned 32-bit integers. It uses a
 sixteen-stream format with bit widths from 1 to 32. Each block takes
-`16 * bits` bytes. For plain blocks of 256 integers, use
-[`Plain256`](#plain-blocks-of-256-integers).
+`16 * bits` bytes. For blocks of 256 integers, use
+[`Plain256`](#plain-blocks-of-256-integers) or
+[`Sorted256`](#sorted-blocks-of-256-integers).
 
 Use JDK 25 and launch your application with `--add-modules=jdk.incubator.vector`.
 
@@ -75,6 +76,33 @@ consecutive `BitPacker16x` plain blocks at the same width **only when the
 width is divisible by four**. Open the [interactive 7-bit example](docs/plain256-7bit.html)
 locally to follow the bits through both layouts and inspect the assembly.
 
+## Sorted blocks of 256 integers
+
+`io.github.sherman.bitpacking.Sorted256` encodes 256 unsigned nondecreasing
+integers using 16 AVX-512 streams. Repeats are allowed. Each difference is
+relative to the preceding integer in input order, including across rows.
+The first difference uses `initial`. Omit that argument to start from zero.
+
+```java
+int initial = 0;
+int bits = Sorted256.numBits(initial, values, 0);
+byte[] packed = new byte[Sorted256.compressedBlockSize(bits)];
+Sorted256.compress(initial, values, 0, packed, 0, bits);
+
+int[] decoded = new int[Sorted256.BLOCK_LEN];
+Sorted256.decompress(initial, packed, 0, decoded, 0, bits);
+```
+
+For the next block, use the last value of this block as `initial` for all
+three calls. Store the width and any starting value needed to decode the
+block independently. The caller is responsible for input order.
+
+The payload is exactly the `Plain256` encoding of the 256 differences.
+Widths range from 1 to 32, with one bit for all-zero differences. Compression
+keeps the low `bits` of each difference. Both codec calls return the exact
+byte count, `32 * bits`. Two chained 128-value sorted blocks at the same
+width share this layout only when the width is divisible by four.
+
 ## Build and test
 
 ```sh
@@ -83,7 +111,8 @@ mvn -Dbitpacking.scalar=true test
 mvn -Pbenchmarks verify
 ```
 
-The build uses the checked-in `Plain256Kernels.java`. To regenerate it, run
+The build uses the checked-in `Plain256Kernels.java` and
+`Sorted256Kernels.java`. To regenerate both, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
 
 ## Benchmarks
@@ -146,6 +175,18 @@ blocks. Divide JMH's ns/op by `blocks` to get ns per 256 integers.
 ```sh
 java --add-modules=jdk.incubator.vector -jar "$JAR" \
   'Plain256Benchmark.(encode|decode)(Pair|Native)$' -p bits=7 -p blocks=1,16
+```
+
+### Sorted256 comparison
+
+`Sorted256Benchmark` compares width detection, encoding and decoding with
+two chained 128-value AVX-512 kernels. Both sides use one width per 256
+integers and check the ranges once. The pair takes the maximum of the two
+detected widths. Divide ns/op by `blocks` to get ns per 256 integers.
+
+```sh
+java --add-modules=jdk.incubator.vector -jar "$JAR" \
+  'Sorted256Benchmark.(detect|encode|decode)(Pair|Native)$' -p bits=13 -p blocks=1,16
 ```
 
 The benchmark harness supports [worker-only CPU affinity and configurable GC](benchmarks/harness/README.md#worker-affinity-and-garbage-collection).
