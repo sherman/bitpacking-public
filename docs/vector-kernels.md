@@ -164,24 +164,29 @@ v[k] = ((w[lo] >>> off) | (w[lo+1] << (32 − off))) & mask
 The second term appears only when the field crosses into the next word. Width 13:
 
 ```java
-IntVector w0 = (IntVector) ByteVector.fromArray(B, in, ip + 0).reinterpretShape(S, 0);
-IntVector w1 = (IntVector) ByteVector.fromArray(B, in, ip + 64).reinterpretShape(S, 0);
+IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
+IntVector w1 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
 IntVector v0 = w0.and(8191);                                   v0.intoArray(out, op + 0);
 IntVector v1 = w0.lanewise(LSHR, 13).and(8191);                v1.intoArray(out, op + 16);
 IntVector v2 = w0.lanewise(LSHR, 26).or(w1.lanewise(LSHL, 6)).and(8191);
 ...
 ```
 
-Each `v[k]` is stored straight to `out[16k … 16k+15]`, again without shuffles.
+All three decode modes use `reinterpretAsInts()` to view the same 512 bits as
+16 little-endian 32-bit words. The return type is already `IntVector`. Omitting
+the explicit species, part index and cast saves seven bytes of Java bytecode
+per read with javac 25.0.1. Narrow one- and two-byte tails still need zero
+extension (see §4).
 
-Plain unpack uses `unpack0_<b>Part0` (fields 0–3) and
-`Part1` (fields 4–7). The two halves don't depend on each other, so the split
-costs nothing here. It was left alone.
+Plain unpack stores each `v[k]` directly to `out[16k … 16k+15]`. Widths 1–31
+use `unpack0_<b>Part0` (fields 0–3) and `Part1` (fields 4–7) to keep each
+helper small enough for HotSpot to inline at a hot call site. Width 32
+copies the word rows directly.
 
 ## 4. Tails: before and after (change 3)
 
-The only part of plain mode that changed is how the 1- and 2-byte tails move
-between memory and the 16 int lanes.
+The tail optimization changes how the 1- and 2-byte tails move between
+memory and the 16 int lanes.
 
 ![Old and new tail load/store pipelines](images/04-tails.svg)
 
