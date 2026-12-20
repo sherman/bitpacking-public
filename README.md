@@ -3,8 +3,9 @@
 `BitPacker16x` compresses blocks of 128 unsigned 32-bit integers. It uses a
 sixteen-stream format with bit widths from 1 to 32. Each block takes
 `16 * bits` bytes. For blocks of 256 integers, use
-[`Plain256`](#plain-blocks-of-256-integers) or
-[`Sorted256`](#sorted-blocks-of-256-integers).
+[`Plain256`](#plain-blocks-of-256-integers),
+[`Sorted256`](#sorted-blocks-of-256-integers) or
+[`StrictlySorted256`](#strictly-sorted-blocks-of-256-integers).
 
 Use JDK 25 and launch your application with `--add-modules=jdk.incubator.vector`.
 
@@ -103,6 +104,32 @@ keeps the low `bits` of each difference. Both codec calls return the exact
 byte count, `32 * bits`. Two chained 128-value sorted blocks at the same
 width share this layout only when the width is divisible by four.
 
+## Strictly sorted blocks of 256 integers
+
+`io.github.sherman.bitpacking.StrictlySorted256` encodes 256 strictly increasing
+unsigned integers using 16 AVX-512 streams. Each field stores
+`value - previous - 1`. For example, with a predecessor of 10, the values
+11, 12, 15, 16 store 0, 0, 2, 0. The default predecessor is `-1`, so a block
+containing 0 through 255 fits in 32 bytes at width 1.
+
+```java
+int bits = StrictlySorted256.numBits(values, 0);
+byte[] packed = new byte[StrictlySorted256.compressedBlockSize(bits)];
+StrictlySorted256.compress(values, 0, packed, 0, bits);
+
+int[] decoded = new int[StrictlySorted256.BLOCK_LEN];
+StrictlySorted256.decompress(packed, 0, decoded, 0, bits);
+```
+
+For subsequent blocks, pass the preceding block's last value as the first
+argument to all three operations. The caller supplies strictly increasing
+input and stores the block size, width and any initial value separately.
+
+The payload is the `Plain256` encoding of the 256 adjusted gaps at widths
+1–32. Both codec calls return `32 * bits` bytes. Two chained 128-value strictly
+sorted blocks at the same width share this layout only when the width is
+divisible by four.
+
 ## Build and test
 
 ```sh
@@ -111,8 +138,8 @@ mvn -Dbitpacking.scalar=true test
 mvn -Pbenchmarks verify
 ```
 
-The build uses the checked-in `Plain256Kernels.java` and
-`Sorted256Kernels.java`. To regenerate both, run
+The build uses the checked-in `Plain256Kernels.java`, `Sorted256Kernels.java`
+and `StrictlySorted256Kernels.java`. To regenerate all three, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
 
 ## Benchmarks
@@ -179,14 +206,17 @@ java --add-modules=jdk.incubator.vector -jar "$JAR" \
 
 ### Sorted256 comparison
 
-`Sorted256Benchmark` compares width detection, encoding and decoding with
-two chained 128-value AVX-512 kernels. Both sides use one width per 256
-integers and check the ranges once. The pair takes the maximum of the two
-detected widths. Divide ns/op by `blocks` to get ns per 256 integers.
+`Sorted256Benchmark` and `StrictlySorted256Benchmark` compare width detection,
+encoding and decoding with two chained 128-value AVX-512 kernels in the
+corresponding mode. Both sides use one width per 256 integers and check the
+ranges once. The pair takes the maximum of the two detected widths. Divide
+ns/op by `blocks` to get ns per 256 integers.
 
 ```sh
 java --add-modules=jdk.incubator.vector -jar "$JAR" \
-  'Sorted256Benchmark.(detect|encode|decode)(Pair|Native)$' -p bits=13 -p blocks=1,16
+  '\.Sorted256Benchmark\.(detect|encode|decode)(Pair|Native)$' -p bits=13 -p blocks=1,16
+java --add-modules=jdk.incubator.vector -jar "$JAR" \
+  '\.StrictlySorted256Benchmark\.(detect|encode|decode)(Pair|Native)$' -p bits=13 -p blocks=1,16
 ```
 
 The benchmark harness supports [worker-only CPU affinity and configurable GC](benchmarks/harness/README.md#worker-affinity-and-garbage-collection).

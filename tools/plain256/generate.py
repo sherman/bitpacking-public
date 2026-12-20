@@ -1,9 +1,12 @@
-"""Regenerate both 256-value codecs, then run mvn spotless:apply from the repository root."""
+"""Regenerate the 256-value kernels, then run mvn spotless:apply from the repository root."""
 
 from pathlib import Path
 
 
 PACKAGE = Path(__file__).resolve().parents[2] / "src/main/java/io/github/sherman/bitpacking"
+PLAIN = "Plain"
+SORTED = "Sorted"
+STRICTLY_SORTED = "StrictlySorted"
 
 # A shorter group repeats only at a whole-word boundary. Each row represents 16 integers.
 ROWS = {
@@ -32,7 +35,7 @@ def needs_mask(row, bits, rows):
     return (row + 1) * bits % 32 != 0 and row + 1 != rows
 
 
-def pack(bits, rows, sorted_mode):
+def pack(bits, rows, mode):
     loaded = set()
     for start in range(0, rows * bits, 32):
         stop = min(start + 32, rows * bits)
@@ -42,10 +45,12 @@ def pack(bits, rows, sorted_mode):
         for row in range(start // bits, (stop - 1) // bits + 1):
             if row not in loaded:
                 value = f"IntVector.fromArray(S, in, ip + {16 * row})"
-                if sorted_mode:
+                if mode != PLAIN:
                     yield f"IntVector x{row} = {value};"
                     prior = f"x{row - 1}" if row else "previous"
                     value = f"x{row}.sub(PREVIOUS_INDEX.selectFrom({prior}, x{row}))"
+                    if mode == STRICTLY_SORTED:
+                        value += ".sub(ONE)"
                 if needs_mask(row, bits, rows):
                     value += f".and({(1 << bits) - 1})"
                 yield f"IntVector v{row} = {value};"
@@ -56,7 +61,7 @@ def pack(bits, rows, sorted_mode):
         if stop - start == 16:
             value = f"((ShortVector) {value}.convertShape(I2S, SHORTS, 0))"
         yield f"{value}.reinterpretAsBytes().intoArray(out, op + {64 * word});"
-    if sorted_mode and rows != 16:
+    if mode != PLAIN and rows != 16:
         yield f"previous = x{rows - 1};"
 
 
@@ -73,7 +78,7 @@ def prefix_sums(rows):
             yield f"carry = carry.add(END.selectFrom(v{row}));"
 
 
-def unpack(bits, rows, sorted_mode):
+def unpack(bits, rows, mode):
     loaded = set()
     for row in range(rows):
         first, offset = divmod(row * bits, 32)
@@ -93,15 +98,19 @@ def unpack(bits, rows, sorted_mode):
             value += f".or({shift(f'w{last}', 32 - offset)})"
         if needs_mask(row, bits, rows):
             value += f".and({(1 << bits) - 1})"
-        if sorted_mode:
+        if mode == STRICTLY_SORTED:
+            # Restore the mandatory increment after extracting the field, before the scan.
+            value += ".add(ONE)"
+        if mode != PLAIN:
             yield f"IntVector v{row} = {value};"
         else:
             yield f"{value}.intoArray(out, op + {16 * row});"
-    if sorted_mode:
+    if mode != PLAIN:
         yield from prefix_sums(rows)
 
 
-def methods(direction, args, kernel, sorted_mode):
+def methods(direction, args, kernel, mode):
+    sorted_mode = mode != PLAIN
     initial = ", int initial" if sorted_mode else ""
     extra = ", initial" if sorted_mode else ""
     call = f"(in, ip, out, op, bits{extra});"
@@ -126,7 +135,7 @@ def methods(direction, args, kernel, sorted_mode):
         if rows != 16:
             assert 16 % rows == 0 and rows * bits % 32 == 0
             yield f"for (int group = 0; group < {16 // rows}; group++) {{"
-        yield from kernel(bits, rows, sorted_mode)
+        yield from kernel(bits, rows, mode)
         if rows != 16:
             values, size = 16 * rows, 2 * rows * bits
             src, dst = (values, size) if direction == "pack" else (size, values)
@@ -136,7 +145,9 @@ def methods(direction, args, kernel, sorted_mode):
         yield "}"
 
 
-def sorted_constants():
+def sorted_constants(mode):
+    if mode == STRICTLY_SORTED:
+        yield "private static final IntVector ONE = IntVector.broadcast(S, 1);"
     yield "// Select previous[15] followed by current[0..14] for adjacent differences."
     yield "static final IntVector PREVIOUS_INDEX = IntVector.zero(S).addIndex(1).add(15);"
     yield "private static final IntVector END = IntVector.broadcast(S, 15);"
@@ -148,8 +159,8 @@ def sorted_constants():
         yield f"private static final IntVector INDEX{distance} = IntVector.fromArray(S, new int[]{{{values}}}, 0);"
 
 
-def generate(sorted_mode):
-    name = "Sorted256Kernels" if sorted_mode else "Plain256Kernels"
+def generate(mode):
+    name = f"{mode}256Kernels"
     header = f"""package io.github.sherman.bitpacking;
 
 import static jdk.incubator.vector.VectorOperators.*;
@@ -162,13 +173,13 @@ final class {name} {{
     private static final VectorSpecies<Byte> B = ByteVector.SPECIES_512;
     private static final VectorSpecies<Byte> HALF = ByteVector.SPECIES_256;
     private static final VectorSpecies<Short> SHORTS = ShortVector.SPECIES_256;"""
-    constants = sorted_constants() if sorted_mode else ()
-    encoding = methods("pack", "int[] in, int ip, byte[] out, int op", pack, sorted_mode)
-    decoding = methods("unpack", "byte[] in, int ip, int[] out, int op", unpack, sorted_mode)
+    constants = sorted_constants(mode) if mode != PLAIN else ()
+    encoding = methods("pack", "int[] in, int ip, byte[] out, int op", pack, mode)
+    decoding = methods("unpack", "byte[] in, int ip, int[] out, int op", unpack, mode)
     lines = [header, *constants, f"private {name}() {{}}", *encoding, *decoding, "}", ""]
     (PACKAGE / f"{name}.java").write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    generate(sorted_mode=False)
-    generate(sorted_mode=True)
+    for mode in (PLAIN, SORTED, STRICTLY_SORTED):
+        generate(mode)
