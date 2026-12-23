@@ -1,14 +1,18 @@
 package io.github.sherman.bitpacking;
 
-import static io.github.sherman.bitpacking.KernelConfig.*;
-import static jdk.incubator.vector.VectorOperators.*;
+import jdk.incubator.vector.*;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
-import jdk.incubator.vector.*;
 
-/** Processes adjacent streams of a 256-value block at the JVM's preferred width. */
+import static io.github.sherman.bitpacking.KernelConfig.PLAIN;
+import static jdk.incubator.vector.VectorOperators.*;
+
+/**
+ * Fallback for adjacent streams of a 256-value block using JVM's preferred width.
+ * Modes are 0 (plain), 1 (sorted), and 2 (strictly sorted).
+ */
 final class Fallback256 {
     private static final VectorSpecies<Integer> S = IntVector.SPECIES_PREFERRED;
     private static final VectorSpecies<Byte> B = ByteVector.SPECIES_PREFERRED;
