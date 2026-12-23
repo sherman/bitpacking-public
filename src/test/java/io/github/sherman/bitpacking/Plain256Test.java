@@ -36,7 +36,7 @@ class Plain256Test {
         var random = new SplittableRandom(0x5711ab56L + bits);
         int size = 32 * bits;
         int mask = (int) ((1L << bits) - 1);
-        assertEquals(size, Plain256.compressedBlockSize(bits));
+        assertEquals(size, BitPacker256.compressedBlockSize(bits));
         for (int trial = 0; trial < 12; trial++) {
             int ip = trial % 5, bp = trial % 7, op = trial % 3, extra = trial % 2 * 11;
             int[] input = random.ints(ip + 256 + extra).toArray();
@@ -51,10 +51,10 @@ class Plain256Test {
             Arrays.fill(reference, (byte) 0xca);
             byte[] packed = reference.clone();
             System.arraycopy(packReference(input, ip, bits), 0, reference, bp, size);
-            assertEquals(size, Plain256.compress(input, ip, packed, bp, bits));
+            assertEquals(size, BitPacker256.compress(input, ip, packed, bp, bits));
             assertArrayEquals(original, input);
             assertArrayEquals(reference, packed);
-            assertEquals(size, Plain256.decompress(packed, bp, decoded, op, bits));
+            assertEquals(size, BitPacker256.decompress(packed, bp, decoded, op, bits));
             assertArrayEquals(reference, packed);
             assertArrayEquals(expected, decoded);
         }
@@ -65,15 +65,15 @@ class Plain256Test {
     void detectsUnsignedWidthAndChecksTheBoundaryBetweenHalves(int bits) {
         int[] values = new int[258];
         values[0] = values[257] = -1;
-        assertEquals(1, Plain256.numBits(values, 1));
+        assertEquals(1, BitPacker256.numBits(values, 1));
         values[256] = 1 << (bits - 1);
-        assertEquals(bits, Plain256.numBits(values, 1));
+        assertEquals(bits, BitPacker256.numBits(values, 1));
         values[129] = 1;
         byte[] nativeBlock = new byte[32 * bits];
         byte[] pair = new byte[nativeBlock.length];
-        Plain256.compress(values, 1, nativeBlock, 0, bits);
-        BitPacker16x.compress(values, 1, pair, 0, bits);
-        BitPacker16x.compress(values, 129, pair, 16 * bits, bits);
+        BitPacker256.compress(values, 1, nativeBlock, 0, bits);
+        BitPacker128.compress(values, 1, pair, 0, bits);
+        BitPacker128.compress(values, 129, pair, 16 * bits, bits);
         assertEquals(bits % 4 == 0, Arrays.equals(nativeBlock, pair));
     }
 
@@ -86,33 +86,33 @@ class Plain256Test {
         expected[67] = (byte) 0xd5;
         expected[128] = 0x2d;
         byte[] packed = new byte[224];
-        Plain256.compress(input, 0, packed, 0, 7);
+        BitPacker256.compress(input, 0, packed, 0, 7);
         assertArrayEquals(expected, packed);
         int[] decoded = new int[256];
-        Plain256.decompress(expected, 0, decoded, 0, 7);
+        BitPacker256.decompress(expected, 0, decoded, 0, 7);
         assertArrayEquals(input, decoded);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {Integer.MIN_VALUE, -1, 0, 33, Integer.MAX_VALUE})
     void rejectsInvalidWidthsBeforeAccessingArrays(int bits) {
-        assertThrows(IllegalArgumentException.class, () -> Plain256.compressedBlockSize(bits));
-        assertThrows(IllegalArgumentException.class, () -> Plain256.compress(null, 0, null, 0, bits));
-        assertThrows(IllegalArgumentException.class, () -> Plain256.decompress(null, 0, null, 0, bits));
+        assertThrows(IllegalArgumentException.class, () -> BitPacker256.compressedBlockSize(bits));
+        assertThrows(IllegalArgumentException.class, () -> BitPacker256.compress(null, 0, null, 0, bits));
+        assertThrows(IllegalArgumentException.class, () -> BitPacker256.decompress(null, 0, null, 0, bits));
     }
 
     @ParameterizedTest
     @ValueSource(ints = {Integer.MIN_VALUE, -1, 1, Integer.MAX_VALUE})
     void rejectsInvalidRangesBeforeWriting(int offset) {
-        int[] values = new int[Plain256.BLOCK_LEN];
-        byte[] packed = new byte[Plain256.MAX_COMPRESSED_BYTES];
+        int[] values = new int[BitPacker256.BLOCK_LEN];
+        byte[] packed = new byte[BitPacker256.MAX_COMPRESSED_BYTES];
         Arrays.fill(values, -1);
         int[] original = values.clone();
-        assertThrows(IndexOutOfBoundsException.class, () -> Plain256.numBits(values, offset));
-        assertThrows(IndexOutOfBoundsException.class, () -> Plain256.compress(values, offset, packed, 0, 32));
-        assertThrows(IndexOutOfBoundsException.class, () -> Plain256.compress(values, 0, packed, offset, 32));
-        assertThrows(IndexOutOfBoundsException.class, () -> Plain256.decompress(packed, offset, values, 0, 32));
-        assertThrows(IndexOutOfBoundsException.class, () -> Plain256.decompress(packed, 0, values, offset, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.numBits(values, offset));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.compress(values, offset, packed, 0, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.compress(values, 0, packed, offset, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompress(packed, offset, values, 0, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompress(packed, 0, values, offset, 32));
         assertArrayEquals(original, values);
         assertArrayEquals(new byte[1024], packed);
     }

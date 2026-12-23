@@ -20,7 +20,7 @@ class StrictlySorted256Test {
     void matchesPlainEncodingOfGapsMinusOne(int bits) {
         var random = new SplittableRandom(0x5711ab58L + bits);
         int size = 32 * bits;
-        assertEquals(size, StrictlySorted256.compressedBlockSize(bits));
+        assertEquals(size, BitPacker256.compressedBlockSize(bits));
         // Move the only field requiring this width across vector, loop and half-block boundaries.
         int[] positions = {0, 1, 14, 15, 16, 31, 32, 63, 64, 127, 128, 255};
         for (int trial = 0; trial < positions.length; trial++) {
@@ -40,9 +40,9 @@ class StrictlySorted256Test {
             byte[] expected = new byte[bp + size + extra];
             Arrays.fill(expected, (byte) 0xca);
             byte[] packed = expected.clone();
-            Plain256.compress(fields, 0, expected, bp, bits);
-            assertEquals(bits, StrictlySorted256.numBits(initial, input, ip));
-            assertEquals(size, StrictlySorted256.compress(initial, input, ip, packed, bp, bits));
+            BitPacker256.compress(fields, 0, expected, bp, bits);
+            assertEquals(bits, BitPacker256.numBitsStrictlySorted(initial, input, ip));
+            assertEquals(size, BitPacker256.compressStrictlySorted(initial, input, ip, packed, bp, bits));
             assertArrayEquals(original, input);
             assertArrayEquals(expected, packed);
 
@@ -50,7 +50,7 @@ class StrictlySorted256Test {
             Arrays.fill(values, 0x73511379);
             int[] decoded = values.clone();
             System.arraycopy(original, ip, values, op, 256);
-            assertEquals(size, StrictlySorted256.decompress(initial, packed, bp, decoded, op, bits));
+            assertEquals(size, BitPacker256.decompressStrictlySorted(initial, packed, bp, decoded, op, bits));
             assertArrayEquals(expected, packed);
             assertArrayEquals(values, decoded);
         }
@@ -59,27 +59,27 @@ class StrictlySorted256Test {
     @Test
     void consecutiveValuesStartingAtZeroStoreAllZeros() {
         int[] values = IntStream.range(0, 256).toArray();
-        assertEquals(1, StrictlySorted256.numBits(values, 0));
+        assertEquals(1, BitPacker256.numBitsStrictlySorted(values, 0));
         byte[] packed = new byte[32];
         Arrays.fill(packed, (byte) 0xff);
-        assertEquals(32, StrictlySorted256.compress(values, 0, packed, 0, 1));
+        assertEquals(32, BitPacker256.compressStrictlySorted(values, 0, packed, 0, 1));
         assertArrayEquals(new byte[32], packed);
         int[] decoded = new int[256];
-        assertEquals(32, StrictlySorted256.decompress(packed, 0, decoded, 0, 1));
+        assertEquals(32, BitPacker256.decompressStrictlySorted(packed, 0, decoded, 0, 1));
         assertArrayEquals(values, decoded);
     }
 
     @Test
     void chainsBlocksAcrossTheUnsignedSignBoundary() {
         int[] values = IntStream.range(0, 512).map(i -> Integer.MAX_VALUE - 255 + i).toArray();
-        assertEquals(31, StrictlySorted256.numBits(values, 0));
-        assertEquals(1, StrictlySorted256.numBits(values[255], values, 256));
+        assertEquals(31, BitPacker256.numBitsStrictlySorted(values, 0));
+        assertEquals(1, BitPacker256.numBitsStrictlySorted(values[255], values, 256));
         byte[] packed = new byte[32 * (31 + 1)];
-        int pos = StrictlySorted256.compress(values, 0, packed, 0, 31);
-        assertEquals(packed.length, pos + StrictlySorted256.compress(values[255], values, 256, packed, pos, 1));
+        int pos = BitPacker256.compressStrictlySorted(values, 0, packed, 0, 31);
+        assertEquals(packed.length, pos + BitPacker256.compressStrictlySorted(values[255], values, 256, packed, pos, 1));
         int[] decoded = new int[512];
-        assertEquals(pos, StrictlySorted256.decompress(packed, 0, decoded, 0, 31));
-        assertEquals(32, StrictlySorted256.decompress(decoded[255], packed, pos, decoded, 256, 1));
+        assertEquals(pos, BitPacker256.decompressStrictlySorted(packed, 0, decoded, 0, 31));
+        assertEquals(32, BitPacker256.decompressStrictlySorted(decoded[255], packed, pos, decoded, 256, 1));
         assertArrayEquals(values, decoded);
     }
 
@@ -90,9 +90,9 @@ class StrictlySorted256Test {
         int[] values = IntStream.range(0, 256).map(i -> i < 128 ? i : i + field).toArray();
         byte[] block = new byte[32 * bits];
         byte[] pair = new byte[block.length];
-        StrictlySorted256.compress(values, 0, block, 0, bits);
-        BitPacker16x.compressStrictlySorted(values, 0, pair, 0, bits);
-        BitPacker16x.compressStrictlySorted(values[127], values, 128, pair, 16 * bits, bits);
+        BitPacker256.compressStrictlySorted(values, 0, block, 0, bits);
+        BitPacker128.compressStrictlySorted(values, 0, pair, 0, bits);
+        BitPacker128.compressStrictlySorted(values[127], values, 128, pair, 16 * bits, bits);
         assertEquals(bits % 4 == 0, Arrays.equals(block, pair));
     }
 
@@ -103,35 +103,35 @@ class StrictlySorted256Test {
         int mask = (int) ((1L << bits) - 1);
         int[] values = IntStream.range(0, 256).map(i -> i < 15 ? i : i + field).toArray();
         int[] expected = IntStream.range(0, 256).map(i -> i < 15 ? i : i + (field & mask)).toArray();
-        assertEquals(32, StrictlySorted256.numBits(values, 0));
+        assertEquals(32, BitPacker256.numBitsStrictlySorted(values, 0));
         byte[] packed = new byte[32 * bits];
-        StrictlySorted256.compress(values, 0, packed, 0, bits);
+        BitPacker256.compressStrictlySorted(values, 0, packed, 0, bits);
         int[] decoded = new int[256];
-        StrictlySorted256.decompress(packed, 0, decoded, 0, bits);
+        BitPacker256.decompressStrictlySorted(packed, 0, decoded, 0, bits);
         assertArrayEquals(expected, decoded);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {Integer.MIN_VALUE, -1, 0, 33, Integer.MAX_VALUE})
     void rejectsInvalidWidthsBeforeAccessingArrays(int bits) {
-        assertThrows(IllegalArgumentException.class, () -> StrictlySorted256.compressedBlockSize(bits));
-        assertThrows(IllegalArgumentException.class, () -> StrictlySorted256.compress(null, 0, null, 0, bits));
-        assertThrows(IllegalArgumentException.class, () -> StrictlySorted256.decompress(null, 0, null, 0, bits));
+        assertThrows(IllegalArgumentException.class, () -> BitPacker256.compressedBlockSize(bits));
+        assertThrows(IllegalArgumentException.class, () -> BitPacker256.compressStrictlySorted(null, 0, null, 0, bits));
+        assertThrows(IllegalArgumentException.class, () -> BitPacker256.decompressStrictlySorted(null, 0, null, 0, bits));
     }
 
     @ParameterizedTest
     @ValueSource(ints = {Integer.MIN_VALUE, -1, 1, Integer.MAX_VALUE})
     void rejectsInvalidRangesBeforeWriting(int offset) {
-        int[] values = IntStream.range(0, StrictlySorted256.BLOCK_LEN).toArray();
+        int[] values = IntStream.range(0, BitPacker256.BLOCK_LEN).toArray();
         int[] original = values.clone();
-        byte[] packed = new byte[StrictlySorted256.MAX_COMPRESSED_BYTES];
+        byte[] packed = new byte[BitPacker256.MAX_COMPRESSED_BYTES];
         Arrays.fill(packed, (byte) 0xca);
         byte[] untouched = packed.clone();
-        assertThrows(IndexOutOfBoundsException.class, () -> StrictlySorted256.numBits(values, offset));
-        assertThrows(IndexOutOfBoundsException.class, () -> StrictlySorted256.compress(values, offset, packed, 0, 32));
-        assertThrows(IndexOutOfBoundsException.class, () -> StrictlySorted256.compress(values, 0, packed, offset, 32));
-        assertThrows(IndexOutOfBoundsException.class, () -> StrictlySorted256.decompress(packed, offset, values, 0, 32));
-        assertThrows(IndexOutOfBoundsException.class, () -> StrictlySorted256.decompress(packed, 0, values, offset, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.numBitsStrictlySorted(values, offset));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.compressStrictlySorted(values, offset, packed, 0, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.compressStrictlySorted(values, 0, packed, offset, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompressStrictlySorted(packed, offset, values, 0, 32));
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompressStrictlySorted(packed, 0, values, offset, 32));
         assertArrayEquals(original, values);
         assertArrayEquals(untouched, packed);
     }

@@ -75,7 +75,7 @@ public class Plain256Benchmark {
     }
 
     static void encode128(int[] in, int ip, byte[] out, int op, int b) {
-        int bytes = Plain256.compressedBlockSize(b);
+        int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, 256, in.length);
         Objects.checkFromIndexSize(op, bytes, out.length);
         Vector512Kernels.pack(in, ip, out, op, b, 0, 0);
@@ -83,7 +83,7 @@ public class Plain256Benchmark {
     }
 
     static void decode128(byte[] in, int ip, int[] out, int op, int b) {
-        int bytes = Plain256.compressedBlockSize(b);
+        int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, bytes, in.length);
         Objects.checkFromIndexSize(op, 256, out.length);
         Vector512Kernels.unpack(in, ip, out, op, b, 0, 0);
@@ -108,8 +108,8 @@ public class Plain256Benchmark {
                 encode128(values, off, packed, pos, bits);
                 decode128(packed, pos, decoded, off, bits);
             } else {
-                Plain256.compress(values, off, packed, pos, bits);
-                Plain256.decompress(packed, pos, decoded, off, bits);
+                BitPacker256.compress(values, off, packed, pos, bits);
+                BitPacker256.decompress(packed, pos, decoded, off, bits);
             }
         }
         if (!Arrays.equals(expected, packed) || !Arrays.equals(decoded, values))
@@ -152,7 +152,7 @@ public class Plain256Benchmark {
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void detectNative(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
-            widths[i] = Plain256.numBits(values, i * 256);
+            widths[i] = BitPacker256.numBits(values, i * 256);
         bh.consume(widths);
     }
 
@@ -168,7 +168,7 @@ public class Plain256Benchmark {
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void encodeNative(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
-            Plain256.compress(values, i * 256, packed, starts[i], widths[i]);
+            BitPacker256.compress(values, i * 256, packed, starts[i], widths[i]);
         bh.consume(packed);
     }
 
@@ -184,7 +184,7 @@ public class Plain256Benchmark {
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void decodeNative(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
-            Plain256.decompress(packed, starts[i], decoded, i * 256, widths[i]);
+            BitPacker256.decompress(packed, starts[i], decoded, i * 256, widths[i]);
         bh.consume(decoded);
     }
 }

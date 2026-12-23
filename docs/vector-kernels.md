@@ -102,7 +102,7 @@ library path):
 java --add-modules=jdk.incubator.vector -XX:+UnlockDiagnosticVMOptions -XX:-TieredCompilation \
      -XX:PrintAssemblyOptions=intel \
      -XX:CompileCommand=print,io.github.sherman.bitpacking.Vector512Kernels::unpack1_13 \
-     -cp <classes> <a main that calls BitPacker16x.decompressSorted(…, 13, …) in a loop>
+     -cp <classes> <a main that calls BitPacker128.decompressSorted(…, 13, …) in a loop>
 ```
 
 ---

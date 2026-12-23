@@ -368,3 +368,23 @@ The user confirmed that backward compatibility with the scalar flag is unnecessa
 **Complete.** Codex applied Spotless to the two files that failed the check on the unchanged branch, `KernelConfig.java` and `Fallback256.java`. All 334 tests passed in both `mvn -o verify` and `mvn -o -Dbitpacking.fallback=true test`. Seven fresh JVMs round-tripped plain blocks of both sizes. Class initialization logs confirmed that the old property had no effect, the new property forced fallback, and preferred widths of 256 and 128 bits selected fallback automatically.
 
 **Local commit.** At the user's request, Codex grouped the selector change, documentation, formatting fixes and this worklog in one commit. Benchmark archives and the IDE project file remain untracked.
+
+## BitPacker16x backend selection
+
+The user asked whether caching an implementation object would make the 128-value API faster. Codex compared the existing flag, a direct call to the chosen backend and a cached interface implementation in temporary builds of `732e707`. No codec changes were requested.
+
+**Complete.** On HotSpot 25.0.1, the three builds passed round trips in all modes with 13- and 14-bit payloads. In both tiered and C2-only runs with `-Xbatch`, all nine compiled callers of the current API matched their direct-call counterparts after address normalization on AVX-512, with `UseAVX=2` and with forced fallback. Some separately compiled helpers differed in register allocation or instruction selection. C2 eliminated the backend test. The cached object had no remaining backend branch to save. Keep the current flag for speed. This was an assembly comparison and did not measure throughput or startup time.
+
+## Public API for 128 and 256 values
+
+The user approved one public entry point per block size and asked to retain the algorithms. Codex added `BitPacker256` with package-private delegates and verified all 289 tests for 256 values before renaming `BitPacker16x` to `BitPacker128`. Both classes have the same 16 method signatures. This changes the source and binary API for callers. Existing payloads must stay compatible.
+
+The user also requested the internal rename from `FallbackKernels` to `Fallback128` for symmetry with `Fallback256`. Codex updated the public examples, tests and JMH callers and preserved the benchmark names. Existing users should update imports, add the appropriate method suffix for sorted 256-value blocks and recompile.
+
+**Complete.** Against `732e707`, the 12 existing library classes have matching bytecode instructions and descriptors after accounting for the class names and access changes. Both generators reproduced the sources. The public Javadoc passed doclint, and all four README examples compiled and ran externally. All 334 tests passed in the default and benchmark builds, forced fallback, AVX2, AVX disabled and the 64-bit vector limit. An external caller matched all 5,120 blocks per configuration with automatic selection, forced fallback, AVX2 and AVX disabled. This covered both block sizes, all widths and both default and explicit initial values. The previous build also decoded the new payloads.
+
+The 3,072 JMH smoke cases passed. HotSpot 25.0.1 inlined all 16 forwarding methods in separate callers with AVX-512, AVX2 and forced fallback. These checks did not measure throughput.
+
+**Diagnostic limit.** With `-XX:UseAVX=0 -XX:MaxVectorSize=8`, the additional mixed-size stress check crashed HotSpot C2 compiling `VectorSupport.convert` on both `732e707` and the renamed build. Both passed with C1. At that limit with ordinary tiered compilation, the isolated 256-value check passed all 2,560 blocks. Another 768 width checks confirmed that `Fallback256` used `Fallback128` across both halves of each block. No kernel changes were made to work around the existing JVM issue.
+
+**Local commit.** At the user's request, Codex verified the source tree against the tested build and grouped the public API, fallback rename, tests, benchmarks and documentation into one commit. The benchmark archives and IDE file stay untracked.

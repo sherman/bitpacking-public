@@ -19,7 +19,7 @@ import jdk.incubator.vector.VectorOperators;
  * validates the width and both ranges before writing any output. Callers must
  * choose a width large enough for lossless compression.
  */
-public final class Plain256 {
+final class Plain256 {
     public static final int BLOCK_LEN = 256;
     public static final int MAX_COMPRESSED_BYTES = 1024;
 

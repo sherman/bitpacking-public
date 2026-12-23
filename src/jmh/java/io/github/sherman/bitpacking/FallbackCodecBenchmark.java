@@ -48,9 +48,9 @@ public class FallbackCodecBenchmark {
         if (!Boolean.parseBoolean(System.getProperty("bitpacking.benchmark.codec16", "true"))) {
             throw new IllegalArgumentException("Four-stream benchmarks were removed; use their archived JARs");
         }
-        values = new int[blocks * BitPacker16x.BLOCK_LEN];
+        values = new int[blocks * BitPacker128.BLOCK_LEN];
         decoded = new int[values.length];
-        compressed = new byte[blocks * BitPacker16x.MAX_COMPRESSED_BYTES];
+        compressed = new byte[blocks * BitPacker128.MAX_COMPRESSED_BYTES];
         widths = new int[blocks];
         offsets = new int[blocks];
         random = new SplittableRandom(0x12345678L);
@@ -66,7 +66,7 @@ public class FallbackCodecBenchmark {
             offsets[block] = offset;
             int mask = (int) ((1L << b) - 1);
             int previous = 0;
-            for (int i = 0; i < BitPacker16x.BLOCK_LEN; i++) {
+            for (int i = 0; i < BitPacker128.BLOCK_LEN; i++) {
                 int d = mode == 0 ? random.nextInt(mask) + 1 : random.nextInt() & mask;
                 if (mode != 0) {
                     d = i == 0 ? (1 << (b - 1)) : d & 1023;
@@ -75,7 +75,7 @@ public class FallbackCodecBenchmark {
                     d = mask;
                 }
                 int value = mode == 0 ? d : previous + d + (mode == 2 ? 1 : 0);
-                values[block * BitPacker16x.BLOCK_LEN + i] = value;
+                values[block * BitPacker128.BLOCK_LEN + i] = value;
                 previous = value;
             }
             compressBlock(block, b);
@@ -83,12 +83,12 @@ public class FallbackCodecBenchmark {
             if (width(block) != b) {
                 throw new AssertionError("Invalid benchmark bit width");
             }
-            for (int i = 0; i < BitPacker16x.BLOCK_LEN; i++) {
-                if (values[block * BitPacker16x.BLOCK_LEN + i] != decoded[block * BitPacker16x.BLOCK_LEN + i]) {
+            for (int i = 0; i < BitPacker128.BLOCK_LEN; i++) {
+                if (values[block * BitPacker128.BLOCK_LEN + i] != decoded[block * BitPacker128.BLOCK_LEN + i]) {
                     throw new AssertionError("Invalid benchmark data");
                 }
             }
-            offset += BitPacker16x.compressedBlockSize(b);
+            offset += BitPacker128.compressedBlockSize(b);
         }
     }
 
@@ -126,26 +126,26 @@ public class FallbackCodecBenchmark {
     }
 
     private int width(int block) {
-        int offset = block * BitPacker16x.BLOCK_LEN;
-        Objects.checkFromIndexSize(offset, BitPacker16x.BLOCK_LEN, values.length);
-        return FallbackKernels.numBits(values, offset, mode, 0);
+        int offset = block * BitPacker128.BLOCK_LEN;
+        Objects.checkFromIndexSize(offset, BitPacker128.BLOCK_LEN, values.length);
+        return Fallback128.numBits(values, offset, mode, 0);
     }
 
     private void compressBlock(int block, int bits) {
-        int offset = block * BitPacker16x.BLOCK_LEN;
+        int offset = block * BitPacker128.BLOCK_LEN;
         int dest = offsets[block];
-        int size = BitPacker16x.compressedBlockSize(bits);
-        Objects.checkFromIndexSize(offset, BitPacker16x.BLOCK_LEN, values.length);
+        int size = BitPacker128.compressedBlockSize(bits);
+        Objects.checkFromIndexSize(offset, BitPacker128.BLOCK_LEN, values.length);
         Objects.checkFromIndexSize(dest, size, compressed.length);
-        FallbackKernels.pack(values, offset, compressed, dest, bits, mode, 0);
+        Fallback128.pack(values, offset, compressed, dest, bits, mode, 0);
     }
 
     private void decompressBlock(int block, int bits) {
         int offset = offsets[block];
-        int dest = block * BitPacker16x.BLOCK_LEN;
-        int size = BitPacker16x.compressedBlockSize(bits);
+        int dest = block * BitPacker128.BLOCK_LEN;
+        int size = BitPacker128.compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, size, compressed.length);
-        Objects.checkFromIndexSize(dest, BitPacker16x.BLOCK_LEN, decoded.length);
-        FallbackKernels.unpack(compressed, offset, decoded, dest, bits, mode, 0);
+        Objects.checkFromIndexSize(dest, BitPacker128.BLOCK_LEN, decoded.length);
+        Fallback128.unpack(compressed, offset, decoded, dest, bits, mode, 0);
     }
 }

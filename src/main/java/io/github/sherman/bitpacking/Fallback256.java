@@ -30,7 +30,7 @@ final class Fallback256 {
 
     static int numBits(int[] in, int ip, int mode, int initial) {
         if (!USE_PREFERRED) {
-            return Math.max(FallbackKernels.numBits(in, ip, mode, initial), FallbackKernels.numBits(in, ip + 128, mode, in[ip + 127]));
+            return Math.max(Fallback128.numBits(in, ip, mode, initial), Fallback128.numBits(in, ip + 128, mode, in[ip + 127]));
         }
         // The first vector starts at the input boundary. All other vectors can load
         // their predecessors directly, including across rows and vector groups.

@@ -6,8 +6,8 @@ import java.util.Arrays;
  * Fallback for 128 integers. Detection and packing are scalar. Decoding uses the preferred vector width.
  * Modes are 0 (plain), 1 (sorted), and 2 (strictly sorted).
  */
-final class FallbackKernels {
-    private FallbackKernels() {}
+final class Fallback128 {
+    private Fallback128() {}
 
     static int numBits(int[] input, int offset, int mode, int initial) {
         int union = 0;
@@ -47,7 +47,7 @@ final class FallbackKernels {
             unpackStreams(in, ip, out, op, bits);
         }
         if (mode != 0) {
-            PreferredUnpack.restore(out, op, initial, mode == 2 ? 1 : 0, BitPacker16x.BLOCK_LEN);
+            PreferredUnpack.restore(out, op, initial, mode == 2 ? 1 : 0, BitPacker128.BLOCK_LEN);
         }
     }
 

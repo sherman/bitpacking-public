@@ -31,7 +31,7 @@ import java.util.Objects;
  * kernels are available.
  * Launch with {@code --add-modules=jdk.incubator.vector}.
  */
-public final class BitPacker16x {
+public final class BitPacker128 {
     /**
      * Number of integers in one block.
      */
@@ -42,7 +42,7 @@ public final class BitPacker16x {
      */
     public static final int MAX_COMPRESSED_BYTES = 512;
 
-    private BitPacker16x() {}
+    private BitPacker128() {}
 
     /**
      * Returns the encoded block size in bytes.
@@ -272,9 +272,7 @@ public final class BitPacker16x {
 
     private static int detectWidth(int[] input, int offset, int mode, int initial) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
-        return USE_VECTOR_512
-            ? Vector512Kernels.numBits(input, offset, mode, initial)
-            : FallbackKernels.numBits(input, offset, mode, initial);
+        return USE_VECTOR_512 ? Vector512Kernels.numBits(input, offset, mode, initial) : Fallback128.numBits(input, offset, mode, initial);
     }
 
     private static int pack(int[] input, int inOffset, byte[] output, int outOffset, int bits, int mode, int initial) {
@@ -284,7 +282,7 @@ public final class BitPacker16x {
         if (USE_VECTOR_512) {
             Vector512Kernels.pack(input, inOffset, output, outOffset, bits, mode, initial);
         } else {
-            FallbackKernels.pack(input, inOffset, output, outOffset, bits, mode, initial);
+            Fallback128.pack(input, inOffset, output, outOffset, bits, mode, initial);
         }
         return size;
     }
@@ -296,7 +294,7 @@ public final class BitPacker16x {
         if (USE_VECTOR_512) {
             Vector512Kernels.unpack(input, inOffset, output, outOffset, bits, mode, initial);
         } else {
-            FallbackKernels.unpack(input, inOffset, output, outOffset, bits, mode, initial);
+            Fallback128.unpack(input, inOffset, output, outOffset, bits, mode, initial);
         }
         return size;
     }

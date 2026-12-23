@@ -1,27 +1,28 @@
 # BitPacking Java
 
-`BitPacker16x` compresses blocks of 128 unsigned 32-bit integers. It uses a
-sixteen-stream format with bit widths from 1 to 32. Each block takes
-`16 * bits` bytes. For blocks of 256 integers, use
-[`Plain256`](#plain-blocks-of-256-integers),
-[`Sorted256`](#sorted-blocks-of-256-integers) or
-[`StrictlySorted256`](#strictly-sorted-blocks-of-256-integers).
+`BitPacker128` and `BitPacker256` compress blocks of 128 and 256 unsigned
+32-bit integers. Both classes expose the same methods for
+[plain](#plain-blocks-of-256-integers), [sorted](#sorted-blocks-of-256-integers)
+and [strictly sorted](#strictly-sorted-blocks-of-256-integers) values.
+Each uses 16 streams and a bit width from 1 to 32. A block takes
+`16 * bits` bytes for 128 integers or `32 * bits` for 256.
 
 Use JDK 25 and launch your application with `--add-modules=jdk.incubator.vector`.
 
 ```java
-int bits = BitPacker16x.numBits(values, 0);
-byte[] packed = new byte[BitPacker16x.compressedBlockSize(bits)];
-BitPacker16x.compress(values, 0, packed, 0, bits);
+int bits = BitPacker128.numBits(values, 0);
+byte[] packed = new byte[BitPacker128.compressedBlockSize(bits)];
+BitPacker128.compress(values, 0, packed, 0, bits);
 
-int[] decoded = new int[BitPacker16x.BLOCK_LEN];
-BitPacker16x.decompress(packed, 0, decoded, 0, bits);
+int[] decoded = new int[BitPacker128.BLOCK_LEN];
+BitPacker128.decompress(packed, 0, decoded, 0, bits);
 ```
 
-Import `io.github.sherman.bitpacking.BitPacker16x` to use the example above.
+Import `io.github.sherman.bitpacking.BitPacker128` to use the example above.
+For 256 integers, use `io.github.sherman.bitpacking.BitPacker256` in the same way.
 Offsets count elements in the corresponding array. Compression returns the
 number of bytes written, and decompression returns the number of bytes read.
-Store the bit width and any initial value separately.
+Store the block size, bit width and any initial value separately.
 
 ## Operation families
 
@@ -37,11 +38,11 @@ wraps modulo 2^32. The API checks the width and buffer ranges before writing.
 The caller must ensure the values or deltas fit that width and the input is in
 the required order.
 
-`numBits*` always returns at least `1`, so a block of zeros takes 16 bytes.
-Constant sorted values also take 16 bytes when the initial value equals the
-first value. Consecutive strictly sorted values take 16 bytes when the initial
-value immediately precedes the first. Passing width `0` throws
-`IllegalArgumentException`.
+`numBits*` always returns at least `1`. A block of zeros takes 16 bytes for
+128 integers or 32 bytes for 256. The same minimum applies to constant sorted
+values when the initial value equals the first value, and to consecutive
+strictly sorted values when the initial value immediately precedes the first.
+Passing width `0` throws `IllegalArgumentException`.
 
 ## Backend selection
 
@@ -70,52 +71,50 @@ on supported machines.
 
 ## Plain blocks of 256 integers
 
-`io.github.sherman.bitpacking.Plain256` provides plain encoding and decoding
-for 256 integers in 16 parallel streams at widths 1–32.
+Use the plain methods on `BitPacker256` for arbitrary unsigned values.
 
 ```java
-int bits = Plain256.numBits(values, 0);
-byte[] packed = new byte[Plain256.compressedBlockSize(bits)];
-Plain256.compress(values, 0, packed, 0, bits);
+int bits = BitPacker256.numBits(values, 0);
+byte[] packed = new byte[BitPacker256.compressedBlockSize(bits)];
+BitPacker256.compress(values, 0, packed, 0, bits);
 
-int[] decoded = new int[Plain256.BLOCK_LEN];
-Plain256.decompress(packed, 0, decoded, 0, bits);
+int[] decoded = new int[BitPacker256.BLOCK_LEN];
+BitPacker256.decompress(packed, 0, decoded, 0, bits);
 ```
 
 Encoding writes exactly `32 * bits` bytes. Decoding reads the same number.
 Both methods return the byte count. A zero block uses one bit per value.
-Compression keeps the low
-`bits` of each input. Store both the block size and width with the payload.
+Compression keeps the low `bits` of each input.
 
 Stream `s` holds values `s, s + 16, …, s + 240`, packed least significant
 bit first. Each group contains one little-endian 32-bit word per stream.
 Odd widths end with one 16-bit word per stream. The layout matches two
-consecutive `BitPacker16x` plain blocks at the same width **only when the
+consecutive `BitPacker128` plain blocks at the same width **only when the
 width is divisible by four**. Open the [interactive 7-bit example](docs/plain256-7bit.html)
 locally to follow the bits through both layouts and inspect the assembly.
 
 ## Sorted blocks of 256 integers
 
-`io.github.sherman.bitpacking.Sorted256` encodes 256 unsigned nondecreasing
-integers using 16 parallel streams. Repeats are allowed. Each difference is
-relative to the preceding integer in input order, including across rows.
+`BitPacker256.compressSorted` encodes 256 unsigned nondecreasing integers.
+Repeats are allowed. Each difference is relative to the preceding integer
+in input order, including across rows.
 The first difference uses `initial`. Omit that argument to start from zero.
 
 ```java
 int initial = 0;
-int bits = Sorted256.numBits(initial, values, 0);
-byte[] packed = new byte[Sorted256.compressedBlockSize(bits)];
-Sorted256.compress(initial, values, 0, packed, 0, bits);
+int bits = BitPacker256.numBitsSorted(initial, values, 0);
+byte[] packed = new byte[BitPacker256.compressedBlockSize(bits)];
+BitPacker256.compressSorted(initial, values, 0, packed, 0, bits);
 
-int[] decoded = new int[Sorted256.BLOCK_LEN];
-Sorted256.decompress(initial, packed, 0, decoded, 0, bits);
+int[] decoded = new int[BitPacker256.BLOCK_LEN];
+BitPacker256.decompressSorted(initial, packed, 0, decoded, 0, bits);
 ```
 
 For the next block, use the last value of this block as `initial` for all
 three calls. Store the width and any starting value needed to decode the
 block independently. The caller is responsible for input order.
 
-The payload is exactly the `Plain256` encoding of the 256 differences.
+The payload is exactly the plain encoding of the 256 differences.
 Widths range from 1 to 32, with one bit for all-zero differences. Compression
 keeps the low `bits` of each difference. Both codec calls return the exact
 byte count, `32 * bits`. Two chained 128-value sorted blocks at the same
@@ -123,26 +122,26 @@ width share this layout only when the width is divisible by four.
 
 ## Strictly sorted blocks of 256 integers
 
-`io.github.sherman.bitpacking.StrictlySorted256` encodes 256 strictly increasing
-unsigned integers using 16 parallel streams. Each field stores
-`value - previous - 1`. For example, with a predecessor of 10, the values
+`BitPacker256.compressStrictlySorted` encodes 256 strictly increasing
+unsigned integers. Each field stores `value - previous - 1`.
+For example, with a predecessor of 10, the values
 11, 12, 15, 16 store 0, 0, 2, 0. The default predecessor is `-1`, so a block
 containing 0 through 255 fits in 32 bytes at width 1.
 
 ```java
-int bits = StrictlySorted256.numBits(values, 0);
-byte[] packed = new byte[StrictlySorted256.compressedBlockSize(bits)];
-StrictlySorted256.compress(values, 0, packed, 0, bits);
+int bits = BitPacker256.numBitsStrictlySorted(values, 0);
+byte[] packed = new byte[BitPacker256.compressedBlockSize(bits)];
+BitPacker256.compressStrictlySorted(values, 0, packed, 0, bits);
 
-int[] decoded = new int[StrictlySorted256.BLOCK_LEN];
-StrictlySorted256.decompress(packed, 0, decoded, 0, bits);
+int[] decoded = new int[BitPacker256.BLOCK_LEN];
+BitPacker256.decompressStrictlySorted(packed, 0, decoded, 0, bits);
 ```
 
 For subsequent blocks, pass the preceding block's last value as the first
 argument to all three operations. The caller supplies strictly increasing
 input and stores the block size, width and any initial value separately.
 
-The payload is the `Plain256` encoding of the 256 adjusted gaps at widths
+The payload is the plain encoding of the 256 adjusted gaps at widths
 1–32. Both codec calls return `32 * bits` bytes. Two chained 128-value strictly
 sorted blocks at the same width share this layout only when the width is
 divisible by four.
@@ -200,7 +199,7 @@ The two 128-value suites call kernels directly with range checks and support
 
 | Suite | Backend |
 |---|---|
-| `FallbackCodecBenchmark` | Always `FallbackKernels`, including preferred-width decoding |
+| `FallbackCodecBenchmark` | Always `Fallback128`, including preferred-width decoding |
 | `VectorCodecBenchmark` | Always `Vector512Kernels`; requires preferred vector size ≥512 bits |
 
 | Parameter | Meaning |
@@ -232,10 +231,10 @@ with `VectorCodecBenchmark`.
 
 ### 256-value fallback
 
-The `Native` benchmarks call the public 256-value codecs and follow the same
+The `Native` benchmarks call `BitPacker256` and follow the same
 backend selection as your application. The `Pair` benchmarks call two 128-value
 AVX-512 kernels directly and require 512-bit vectors. To measure all three
-256-value codecs with the JVM limited to AVX2, run
+256-value modes with the JVM limited to AVX2, run
 
 ```sh
 java --add-modules=jdk.incubator.vector -XX:UseAVX=2 -jar "$JAR" \
@@ -244,8 +243,8 @@ java --add-modules=jdk.incubator.vector -XX:UseAVX=2 -jar "$JAR" \
 
 ### Plain256 comparison
 
-`Plain256Benchmark` compares one `Plain256` call with two 128-value AVX-512
-kernel calls. For width detection, the pair takes the maximum of the two
+`Plain256Benchmark` compares one plain `BitPacker256` call with two 128-value
+AVX-512 kernel calls. For width detection, the pair takes the maximum of the two
 widths. For encoding and decoding, both halves use the same fixed width.
 Both sides check each buffer range once per 256 integers. Divide JMH's ns/op
 by `blocks` to get ns per 256 integers.

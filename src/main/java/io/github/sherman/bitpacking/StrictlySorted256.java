@@ -20,7 +20,7 @@ import jdk.incubator.vector.VectorOperators;
  * and ranges before writing. Callers are responsible for the input order and for
  * choosing a width large enough to preserve every stored field.
  */
-public final class StrictlySorted256 {
+final class StrictlySorted256 {
     public static final int BLOCK_LEN = Plain256.BLOCK_LEN;
     public static final int MAX_COMPRESSED_BYTES = Plain256.MAX_COMPRESSED_BYTES;
 

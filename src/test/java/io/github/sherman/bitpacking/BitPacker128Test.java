@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class BitPacker16xTest {
+class BitPacker128Test {
     private static final int CANARY = 0x76543210;
 
     @ParameterizedTest
@@ -50,12 +50,12 @@ class BitPacker16xTest {
                     assertEquals(CANARY, decoded[i]);
                 }
                 byte[] fallback = new byte[expected.length];
-                FallbackKernels.pack(values, ip, fallback, 0, bits, kernelMode, initial);
+                Fallback128.pack(values, ip, fallback, 0, bits, kernelMode, initial);
                 assertArrayEquals(expected, fallback);
                 int[] fallbackOutput = new int[128];
-                FallbackKernels.unpack(packed, bp, fallbackOutput, 0, bits, kernelMode, initial);
+                Fallback128.unpack(packed, bp, fallbackOutput, 0, bits, kernelMode, initial);
                 assertArrayEquals(Arrays.copyOfRange(values, ip, values.length), fallbackOutput);
-                FallbackKernels.unpackStreams(packed, bp, fallbackOutput, 0, bits);
+                Fallback128.unpackStreams(packed, bp, fallbackOutput, 0, bits);
                 assertArrayEquals(deltas, fallbackOutput);
                 assertArrayEquals(saved, values);
 
@@ -94,10 +94,10 @@ class BitPacker16xTest {
                         int index = 16 * (position / bits) + lane;
                         expected[index] = 1 << (position % bits);
                         packed[offset + bit / 8] = (byte) (1 << (bit % 8));
-                        FallbackKernels.unpack(packed, 0, actual, 0, bits, 0, 0);
+                        Fallback128.unpack(packed, 0, actual, 0, bits, 0, 0);
                         assertArrayEquals(expected, actual);
                         Arrays.fill(actual, CANARY);
-                        FallbackKernels.unpackStreams(packed, 0, actual, 0, bits);
+                        Fallback128.unpackStreams(packed, 0, actual, 0, bits);
                         assertArrayEquals(expected, actual);
                         packed[offset + bit / 8] = 0;
                         expected[index] = 0;
@@ -129,7 +129,7 @@ class BitPacker16xTest {
                 Arrays.fill(packed, (byte) 0x5a);
                 System.arraycopy(streamReference(fields, bits), 0, packed, 5, 16 * bits);
                 byte[] saved = packed.clone();
-                FallbackKernels.unpack(packed, 5, actual, 7, bits, mode, initial);
+                Fallback128.unpack(packed, 5, actual, 7, bits, mode, initial);
                 assertArrayEquals(expected, actual);
                 assertArrayEquals(saved, packed);
                 initial = actual[7 + 127];
@@ -151,7 +151,7 @@ class BitPacker16xTest {
                 };
             }
             assertEquals(1, width(mode, initial, input, 0));
-            assertEquals(16, BitPacker16x.compressedBlockSize(1));
+            assertEquals(16, BitPacker128.compressedBlockSize(1));
             byte[] packed = new byte[16];
             Arrays.fill(packed, (byte) 0x5a);
             assertEquals(16, pack(mode, initial, input, 0, packed, 0, 1));
@@ -165,7 +165,7 @@ class BitPacker16xTest {
 
     @Test
     void rejectsZeroWidthBeforeAccessingBuffers() {
-        assertThrows(IllegalArgumentException.class, () -> BitPacker16x.compressedBlockSize(0));
+        assertThrows(IllegalArgumentException.class, () -> BitPacker128.compressedBlockSize(0));
         for (int mode = 0; mode < 5; mode++) {
             int m = mode;
             assertThrows(IllegalArgumentException.class, () -> pack(m, 0, null, 0, null, 0, 0));
@@ -180,12 +180,12 @@ class BitPacker16xTest {
             for (int position = 0; position < 128; position++) {
                 input[position] = 1 << bit;
                 int bits = bit + 1;
-                assertEquals(bits, BitPacker16x.numBits(input, 0));
+                assertEquals(bits, BitPacker128.numBits(input, 0));
                 byte[] compressed = new byte[16 * bits];
-                BitPacker16x.compress(input, 0, compressed, 0, bits);
+                BitPacker128.compress(input, 0, compressed, 0, bits);
                 assertArrayEquals(streamReference(input, bits), compressed);
                 int[] decoded = new int[128];
-                BitPacker16x.decompress(compressed, 0, decoded, 0, bits);
+                BitPacker128.decompress(compressed, 0, decoded, 0, bits);
                 assertArrayEquals(input, decoded);
                 input[position] = 0;
             }
@@ -198,14 +198,14 @@ class BitPacker16xTest {
         for (int i = 0; i < input.length; i++) {
             input[i] = i;
         }
-        assertEquals(1, BitPacker16x.numBitsStrictlySorted(input, 0));
-        assertEquals(1, BitPacker16x.numBitsStrictlySorted(127, input, 128));
+        assertEquals(1, BitPacker128.numBitsStrictlySorted(input, 0));
+        assertEquals(1, BitPacker128.numBitsStrictlySorted(127, input, 128));
         byte[] packed = new byte[32];
-        assertEquals(16, BitPacker16x.compressStrictlySorted(input, 0, packed, 0, 1));
-        assertEquals(16, BitPacker16x.compressStrictlySorted(127, input, 128, packed, 16, 1));
+        assertEquals(16, BitPacker128.compressStrictlySorted(input, 0, packed, 0, 1));
+        assertEquals(16, BitPacker128.compressStrictlySorted(127, input, 128, packed, 16, 1));
         int[] result = new int[256];
-        assertEquals(16, BitPacker16x.decompressStrictlySorted(packed, 0, result, 0, 1));
-        assertEquals(16, BitPacker16x.decompressStrictlySorted(result[127], packed, 16, result, 128, 1));
+        assertEquals(16, BitPacker128.decompressStrictlySorted(packed, 0, result, 0, 1));
+        assertEquals(16, BitPacker128.decompressStrictlySorted(result[127], packed, 16, result, 128, 1));
         assertArrayEquals(input, result);
     }
 
@@ -215,19 +215,19 @@ class BitPacker16xTest {
         for (int i = 0; i < 128; i++) {
             values[i] = i * 8192;
         }
-        int bits = BitPacker16x.numBitsStrictlySorted(values, 0);
+        int bits = BitPacker128.numBitsStrictlySorted(values, 0);
         assertEquals(13, bits);
-        byte[] packed = new byte[BitPacker16x.compressedBlockSize(bits)];
-        BitPacker16x.compressStrictlySorted(values, 0, packed, 0, bits);
+        byte[] packed = new byte[BitPacker128.compressedBlockSize(bits)];
+        BitPacker128.compressStrictlySorted(values, 0, packed, 0, bits);
         int[] decoded = new int[128];
-        BitPacker16x.decompressStrictlySorted(packed, 0, decoded, 0, bits);
+        BitPacker128.decompressStrictlySorted(packed, 0, decoded, 0, bits);
         assertArrayEquals(values, decoded);
         for (int i = 0; i < 128; i++) {
             values[i] = Integer.MAX_VALUE - 63 + i;
         }
-        assertEquals(1, BitPacker16x.numBitsStrictlySorted(values[0] - 1, values, 0));
-        assertEquals(1, BitPacker16x.numBitsSorted(values[0] - 1, values, 0));
-        assertEquals(32, BitPacker16x.numBits(values, 0));
+        assertEquals(1, BitPacker128.numBitsStrictlySorted(values[0] - 1, values, 0));
+        assertEquals(1, BitPacker128.numBitsSorted(values[0] - 1, values, 0));
+        assertEquals(32, BitPacker128.numBits(values, 0));
     }
 
     @Test
@@ -286,22 +286,22 @@ class BitPacker16xTest {
 
     private static int pack(int mode, int initial, int[] in, int ip, byte[] out, int op, int bits) {
         return switch (mode) {
-            case 0 -> BitPacker16x.compress(in, ip, out, op, bits);
-            case 1 -> BitPacker16x.compressSorted(initial, in, ip, out, op, bits);
-            case 2 -> BitPacker16x.compressStrictlySorted(initial, in, ip, out, op, bits);
-            case 3 -> BitPacker16x.compressStrictlySorted(in, ip, out, op, bits);
-            case 4 -> BitPacker16x.compressSorted(in, ip, out, op, bits);
+            case 0 -> BitPacker128.compress(in, ip, out, op, bits);
+            case 1 -> BitPacker128.compressSorted(initial, in, ip, out, op, bits);
+            case 2 -> BitPacker128.compressStrictlySorted(initial, in, ip, out, op, bits);
+            case 3 -> BitPacker128.compressStrictlySorted(in, ip, out, op, bits);
+            case 4 -> BitPacker128.compressSorted(in, ip, out, op, bits);
             default -> throw new AssertionError();
         };
     }
 
     private static int unpack(int mode, int initial, byte[] in, int ip, int[] out, int op, int bits) {
         return switch (mode) {
-            case 0 -> BitPacker16x.decompress(in, ip, out, op, bits);
-            case 1 -> BitPacker16x.decompressSorted(initial, in, ip, out, op, bits);
-            case 2 -> BitPacker16x.decompressStrictlySorted(initial, in, ip, out, op, bits);
-            case 3 -> BitPacker16x.decompressStrictlySorted(in, ip, out, op, bits);
-            case 4 -> BitPacker16x.decompressSorted(in, ip, out, op, bits);
+            case 0 -> BitPacker128.decompress(in, ip, out, op, bits);
+            case 1 -> BitPacker128.decompressSorted(initial, in, ip, out, op, bits);
+            case 2 -> BitPacker128.decompressStrictlySorted(initial, in, ip, out, op, bits);
+            case 3 -> BitPacker128.decompressStrictlySorted(in, ip, out, op, bits);
+            case 4 -> BitPacker128.decompressSorted(in, ip, out, op, bits);
             default -> throw new AssertionError();
         };
     }
@@ -328,7 +328,7 @@ class BitPacker16xTest {
                 int[] saved = input.clone();
                 assertEquals(bits, width(mode, initial, input, 3));
                 byte[] expected = streamReference(deltas, bits);
-                assertEquals(expected.length, BitPacker16x.compressedBlockSize(bits));
+                assertEquals(expected.length, BitPacker128.compressedBlockSize(bits));
                 byte[] packed = new byte[5 + expected.length];
                 Arrays.fill(packed, (byte) 0x5a);
                 assertEquals(expected.length, pack(mode, initial, input, 3, packed, 5, bits));
@@ -353,7 +353,7 @@ class BitPacker16xTest {
     @Test
     void chainedBlocksPreserveInitialValues() {
         int blocks = 4;
-        int[] input = new int[blocks * BitPacker16x.BLOCK_LEN];
+        int[] input = new int[blocks * BitPacker128.BLOCK_LEN];
         int value = 0;
         for (int i = 0; i < input.length; i++) {
             if (i != 0) {
@@ -363,21 +363,21 @@ class BitPacker16xTest {
         }
         int[] widths = new int[blocks];
         int[] offsets = new int[blocks];
-        byte[] packed = new byte[blocks * BitPacker16x.MAX_COMPRESSED_BYTES];
+        byte[] packed = new byte[blocks * BitPacker128.MAX_COMPRESSED_BYTES];
         int position = 0;
         for (int block = 0; block < blocks; block++) {
-            int start = block * BitPacker16x.BLOCK_LEN;
+            int start = block * BitPacker128.BLOCK_LEN;
             int initial = block == 0 ? -1 : input[start - 1];
-            widths[block] = BitPacker16x.numBitsStrictlySorted(initial, input, start);
+            widths[block] = BitPacker128.numBitsStrictlySorted(initial, input, start);
             offsets[block] = position;
-            position += BitPacker16x.compressStrictlySorted(initial, input, start, packed, position, widths[block]);
+            position += BitPacker128.compressStrictlySorted(initial, input, start, packed, position, widths[block]);
         }
         int[] output = new int[input.length];
         for (int block = 0; block < blocks; block++) {
-            int start = block * BitPacker16x.BLOCK_LEN;
+            int start = block * BitPacker128.BLOCK_LEN;
             int initial = block == 0 ? -1 : output[start - 1];
-            assertEquals(BitPacker16x.compressedBlockSize(widths[block]),
-                BitPacker16x.decompressStrictlySorted(initial, packed, offsets[block], output, start, widths[block]));
+            assertEquals(BitPacker128.compressedBlockSize(widths[block]),
+                BitPacker128.decompressStrictlySorted(initial, packed, offsets[block], output, start, widths[block]));
         }
         assertArrayEquals(input, output);
     }
@@ -411,11 +411,11 @@ class BitPacker16xTest {
 
     private static int width(int mode, int initial, int[] input, int offset) {
         return switch (mode) {
-            case 0 -> BitPacker16x.numBits(input, offset);
-            case 1 -> BitPacker16x.numBitsSorted(initial, input, offset);
-            case 2 -> BitPacker16x.numBitsStrictlySorted(initial, input, offset);
-            case 3 -> BitPacker16x.numBitsStrictlySorted(input, offset);
-            case 4 -> BitPacker16x.numBitsSorted(input, offset);
+            case 0 -> BitPacker128.numBits(input, offset);
+            case 1 -> BitPacker128.numBitsSorted(initial, input, offset);
+            case 2 -> BitPacker128.numBitsStrictlySorted(initial, input, offset);
+            case 3 -> BitPacker128.numBitsStrictlySorted(input, offset);
+            case 4 -> BitPacker128.numBitsSorted(input, offset);
             default -> throw new AssertionError();
         };
     }
@@ -434,7 +434,7 @@ class BitPacker16xTest {
                     int initial = random.nextInt();
                     byte[] fallback = new byte[bits * 16];
                     byte[] vector = new byte[bits * 16];
-                    FallbackKernels.pack(values, 0, fallback, 0, bits, mode, initial);
+                    Fallback128.pack(values, 0, fallback, 0, bits, mode, initial);
                     Vector512Kernels.pack(values, 0, vector, 0, bits, mode, initial);
                     assertArrayEquals(fallback, vector, "bits=" + bits + ", mode=" + mode + ", trial=" + trial);
                 }

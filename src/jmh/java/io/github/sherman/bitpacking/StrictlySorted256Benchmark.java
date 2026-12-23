@@ -9,7 +9,7 @@ import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.BenchmarkParams;
 import org.openjdk.jmh.infra.Blackhole;
 
-/** Compares StrictlySorted256 with two chained 128-value vector kernels at one common width. */
+/** Compares strictly sorted 256-value blocks with two chained 128-value vector kernels at one common width. */
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
@@ -41,7 +41,7 @@ public class StrictlySorted256Benchmark {
             throw new IllegalStateException("The 128-value pair benchmarks require 512-bit vectors");
         values = new int[blocks * 256];
         decoded = new int[values.length];
-        expected = new byte[blocks * StrictlySorted256.compressedBlockSize(bits)];
+        expected = new byte[blocks * BitPacker256.compressedBlockSize(bits)];
         packed = new byte[expected.length];
         initial = new int[blocks];
         starts = new int[blocks];
@@ -103,7 +103,7 @@ public class StrictlySorted256Benchmark {
     }
 
     private static void encode128(int initial, int[] in, int ip, byte[] out, int op, int b) {
-        int bytes = StrictlySorted256.compressedBlockSize(b);
+        int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, 256, in.length);
         Objects.checkFromIndexSize(op, bytes, out.length);
         Vector512Kernels.pack(in, ip, out, op, b, 2, initial);
@@ -111,7 +111,7 @@ public class StrictlySorted256Benchmark {
     }
 
     private static void decode128(int initial, byte[] in, int ip, int[] out, int op, int b) {
-        int bytes = StrictlySorted256.compressedBlockSize(b);
+        int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, bytes, in.length);
         Objects.checkFromIndexSize(op, 256, out.length);
         Vector512Kernels.unpack(in, ip, out, op, b, 2, initial);
@@ -130,7 +130,7 @@ public class StrictlySorted256Benchmark {
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void detectNative(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
-            widths[i] = StrictlySorted256.numBits(initial[i], values, i * 256);
+            widths[i] = BitPacker256.numBitsStrictlySorted(initial[i], values, i * 256);
         bh.consume(widths);
     }
 
@@ -146,7 +146,7 @@ public class StrictlySorted256Benchmark {
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void encodeNative(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
-            StrictlySorted256.compress(initial[i], values, i * 256, packed, starts[i], widths[i]);
+            BitPacker256.compressStrictlySorted(initial[i], values, i * 256, packed, starts[i], widths[i]);
         bh.consume(packed);
     }
 
@@ -162,7 +162,7 @@ public class StrictlySorted256Benchmark {
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void decodeNative(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
-            StrictlySorted256.decompress(initial[i], packed, starts[i], decoded, i * 256, widths[i]);
+            BitPacker256.decompressStrictlySorted(initial[i], packed, starts[i], decoded, i * 256, widths[i]);
         bh.consume(decoded);
     }
 }
