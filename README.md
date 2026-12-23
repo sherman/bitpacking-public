@@ -65,8 +65,7 @@ Sorted decoding restores prefix sums in the output array. Neither block size
 requires padding or a scratch buffer.
 
 Set `-Dbitpacking.fallback=true` to force the fallback for both block sizes.
-The original `-Dbitpacking.scalar=true` flag also works. Either flag allows
-the fallback to use the JVM's preferred vectors, including 512-bit vectors
+The fallback still uses the JVM's preferred vector width, including 512 bits
 on supported machines.
 
 ## Plain blocks of 256 integers

@@ -28,7 +28,7 @@ import java.util.Objects;
  *
  * <p>The fallback uses scalar detection and packing and preferred-width vectors for decoding.
  * Set {@code -Dbitpacking.fallback=true} to force it even when the specialized 512-bit
- * kernels are available. The original {@code -Dbitpacking.scalar=true} flag also works.
+ * kernels are available.
  * Launch with {@code --add-modules=jdk.incubator.vector}.
  */
 public final class BitPacker16x {

@@ -360,3 +360,11 @@ A diagnostic run forcing the fallback with 512-bit vectors, synchronous C2 compi
 Codex independently checked all 132 displayed timing values in the local report against the raw data. The saved source patch recreates the Java, generator and README changes on top of 75d7b51. No tests or benchmark runs are outstanding.
 
 **Local commit.** The user requested a commit of the 256-value fallback. Codex verified that all 15 implementation, generator, test, benchmark and README files match the tested snapshot. The commit includes these files and this worklog. Local benchmark archives and editor files stay untracked. No push was requested.
+
+## Single fallback override
+
+The user confirmed that backward compatibility with the scalar flag is unnecessary. This supersedes the earlier decision to keep both spellings. Codex removed the old alias from the shared selector, Javadoc and README. Both block sizes now use `-Dbitpacking.fallback=true` as the sole override. Launchers that previously set `bitpacking.scalar` alone now get automatic selection.
+
+**Complete.** Codex applied Spotless to the two files that failed the check on the unchanged branch, `KernelConfig.java` and `Fallback256.java`. All 334 tests passed in both `mvn -o verify` and `mvn -o -Dbitpacking.fallback=true test`. Seven fresh JVMs round-tripped plain blocks of both sizes. Class initialization logs confirmed that the old property had no effect, the new property forced fallback, and preferred widths of 256 and 128 bits selected fallback automatically.
+
+**Local commit.** At the user's request, Codex grouped the selector change, documentation, formatting fixes and this worklog in one commit. Benchmark archives and the IDE project file remain untracked.

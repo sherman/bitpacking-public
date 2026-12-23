@@ -1,13 +1,12 @@
 package io.github.sherman.bitpacking;
 
-import jdk.incubator.vector.*;
+import static io.github.sherman.bitpacking.KernelConfig.PLAIN;
+import static jdk.incubator.vector.VectorOperators.*;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
-
-import static io.github.sherman.bitpacking.KernelConfig.PLAIN;
-import static jdk.incubator.vector.VectorOperators.*;
+import jdk.incubator.vector.*;
 
 /**
  * Fallback for adjacent streams of a 256-value block using JVM's preferred width.
