@@ -35,7 +35,22 @@ def needs_mask(row, bits, rows):
     return (row + 1) * bits % 32 != 0 and row + 1 != rows
 
 
-def pack(bits, rows, mode):
+def preferred_tail_store(value, word):
+    # The last group occupies half a vector. Masked byte stores allocate on narrow
+    # x86 vectors, so store the compacted 8 or 16 bytes with little-endian writes.
+    dest = f"dst + {64 * word} + 2 * lane" if word else "dst + 2 * lane"
+    yield f"int tail = {dest};"
+    yield f"ByteVector bytes = {value}.reinterpretAsBytes().rearrange(SHORTS);"
+    yield "if (LANES == 16) {"
+    yield "bytes.intoArray(out, tail, LOW_HALF);"
+    yield "} else {"
+    yield "LongVector halves = bytes.reinterpretAsLongs();"
+    yield "LONG.set(out, tail, halves.lane(0));"
+    yield "if (LANES == 8) { LONG.set(out, tail + 8, halves.lane(1)); }"
+    yield "}"
+
+
+def pack(bits, rows, mode, preferred=False):
     loaded = set()
     for start in range(0, rows * bits, 32):
         stop = min(start + 32, rows * bits)
@@ -45,7 +60,18 @@ def pack(bits, rows, mode):
         for row in range(start // bits, (stop - 1) // bits + 1):
             if row not in loaded:
                 value = f"IntVector.fromArray(S, in, ip + {16 * row})"
-                if mode != PLAIN:
+                if preferred:
+                    # Vector-returning calls near the end of a 16-row kernel can exceed C2's
+                    # inlining budget. Keep these loads in the generated method.
+                    yield f"IntVector x{row} = {value};"
+                    if row:
+                        previous = f"IntVector.fromArray(S, in, ip + {16 * row - 1})"
+                    else:
+                        previous = ("lane == 0 ? x0.rearrange(PREVIOUS).withLane(0, initial)"
+                                    " : IntVector.fromArray(S, in, ip - 1)")
+                    # The step is zero for sorted (mode 1), one for strictly sorted (mode 2).
+                    value = f"(mode == PLAIN ? x{row} : x{row}.sub({previous}).sub(mode - 1))"
+                elif mode != PLAIN:
                     yield f"IntVector x{row} = {value};"
                     prior = f"x{row - 1}" if row else "previous"
                     value = f"x{row}.sub(PREVIOUS_INDEX.selectFrom({prior}, x{row}))"
@@ -59,6 +85,9 @@ def pack(bits, rows, mode):
         yield f"IntVector w{word} = {combine(terms)};"
         value = f"w{word}"
         if stop - start == 16:
+            if preferred:
+                yield from preferred_tail_store(value, word)
+                continue
             value = f"((ShortVector) {value}.convertShape(I2S, SHORTS, 0))"
         yield f"{value}.reinterpretAsBytes().intoArray(out, op + {64 * word});"
     if mode != PLAIN and rows != 16:
@@ -78,8 +107,18 @@ def prefix_sums(rows):
             yield f"carry = carry.add(END.selectFrom(v{row}));"
 
 
-def unpack(bits, rows, mode):
+def unpack(bits, rows, mode, preferred=False):
     loaded = set()
+    if preferred and bits % 2:
+        # Load the short group first, while C2 can still inline the shuffle helper.
+        word = bits // 2
+        if word:
+            yield f"IntVector w{word} = PreferredUnpack.tail2(in, src + {64 * word} + 2 * (lane + LANES));"
+        else:
+            # Width one has no full word before the tail and may be shorter than a vector.
+            yield ("IntVector w0 = lane == 0 ? PreferredUnpack.head2(in, src)"
+                   " : PreferredUnpack.tail2(in, src + 2 * (lane + LANES));")
+        loaded.add(word)
     for row in range(rows):
         first, offset = divmod(row * bits, 32)
         last = ((row + 1) * bits - 1) // 32
@@ -180,6 +219,46 @@ final class {name} {{
     (PACKAGE / f"{name}.java").write_text("\n".join(lines), encoding="utf-8")
 
 
+def preferred_methods(direction, kernel):
+    # One set of shifts for all modes. Deltas are computed on load and restored after extraction.
+    packing = direction == "pack"
+    arrays = "int[] in, int src, byte[] out, int dst" if packing else "byte[] in, int src, int[] out, int dst"
+    params = ", int mode, int initial" if packing else ""
+    extra = ", mode, initial" if packing else ""
+    yield f"private static void {direction}Preferred({arrays}, int bits{params}) {{"
+    yield "switch (bits) {"
+    for bits in range(1, 33):
+        yield f"case {bits} -> {direction}{bits}(in, src, out, dst{extra});"
+    yield 'default -> throw new IllegalArgumentException("Invalid width");'
+    yield "}"
+    yield "}"
+    for bits in range(1, 33):
+        yield f"private static void {direction}{bits}({arrays}{params}) {{"
+        yield "for (int lane = 0; lane < 16; lane += LANES) {"
+        if packing:
+            yield "int ip = src + lane;"
+            if bits > 1:
+                yield "int op = dst + 4 * lane;"
+        else:
+            if bits > 1:
+                yield "int ip = src + 4 * lane;"
+            yield "int op = dst + lane;"
+        yield from kernel(bits, 16, PLAIN, preferred=True)
+        yield "}"
+        yield "}"
+
+
+def generate_fallback():
+    source = PACKAGE / "Fallback256.java"
+    marker = "    // Generated by tools/plain256/generate.py from here to the end of the class.\n"
+    header, separator, _ = source.read_text(encoding="utf-8").partition(marker)
+    if not separator:
+        raise ValueError(f"Missing generation marker in {source}")
+    lines = [*preferred_methods("pack", pack), *preferred_methods("unpack", unpack), "}", ""]
+    source.write_text(header + marker + "\n".join(lines), encoding="utf-8")
+
+
 if __name__ == "__main__":
     for mode in (PLAIN, SORTED, STRICTLY_SORTED):
         generate(mode)
+    generate_fallback()

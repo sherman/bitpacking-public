@@ -1,0 +1,89 @@
+package io.github.sherman.bitpacking;
+
+import static io.github.sherman.bitpacking.KernelConfig.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Arrays;
+import java.util.SplittableRandom;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+class Fallback256Test {
+    private static IntStream widths() {
+        return IntStream.rangeClosed(1, 32);
+    }
+
+    @ParameterizedTest
+    @MethodSource("widths")
+    void matchesIndependentFieldsForAllModesAndPreservesGuards(int bits) {
+        var random = new SplittableRandom(0x71e256L + bits);
+        int[] fields = new int[256];
+        int mask = -1 >>> (32 - bits);
+        for (int i = 0; i < fields.length; i++) {
+            // Exercise carry at vector, row and half-block boundaries, including 32-bit wraparound.
+            fields[i] = (i & 3) == 3 ? mask : random.nextInt() & mask;
+        }
+        byte[] expected = new byte[5 + 32 * bits + 3];
+        Arrays.fill(expected, (byte) 0xca);
+        System.arraycopy(Plain256Test.packReference(fields, 0, bits), 0, expected, 5, 32 * bits);
+        for (int mode : new int[]{PLAIN, SORTED, STRICTLY_SORTED}) {
+            int initial = random.nextInt();
+            int previous = initial;
+            int[] values = new int[7 + 256 + 2];
+            Arrays.fill(values, 0x73511379);
+            for (int i = 0; i < fields.length; i++) {
+                previous = mode == PLAIN ? fields[i] : previous + fields[i] + (mode == STRICTLY_SORTED ? 1 : 0);
+                values[7 + i] = previous;
+            }
+            int[] original = values.clone();
+            byte[] packed = new byte[expected.length];
+            Arrays.fill(packed, (byte) 0xca);
+            assertEquals(bits, Fallback256.numBits(values, 7, mode, initial));
+            Fallback256.pack(values, 7, packed, 5, bits, mode, initial);
+            assertArrayEquals(original, values);
+            assertArrayEquals(expected, packed);
+            int[] decoded = new int[values.length];
+            Arrays.fill(decoded, 0x73511379);
+            Fallback256.unpack(packed, 5, decoded, 7, bits, mode, initial);
+            assertArrayEquals(original, decoded);
+            assertArrayEquals(expected, packed);
+
+            // Exercise the scalar path on machines with ordinary vector widths too.
+            Arrays.fill(packed, (byte) 0xca);
+            Fallback256.packStreams(values, 7, packed, 5, bits, mode, initial);
+            assertArrayEquals(expected, packed);
+        }
+    }
+
+    @Test
+    void decodesEveryPayloadBitInAnExactBuffer() {
+        int[] expected = new int[256];
+        int[] actual = new int[256];
+        for (int bits = 1; bits <= 32; bits++) {
+            byte[] packed = new byte[32 * bits];
+            // Walk each physical word in the block, including the final short group at odd widths.
+            int offset = 0;
+            for (int start = 0; start < 2 * bits; start += 4) {
+                int bytes = Math.min(4, 2 * bits - start);
+                for (int lane = 0; lane < 16; lane++) {
+                    for (int bit = 0; bit < 8 * bytes; bit++) {
+                        int position = 8 * start + bit;
+                        int index = 16 * (position / bits) + lane;
+                        expected[index] = 1 << (position % bits);
+                        packed[offset + bit / 8] = (byte) (1 << (bit % 8));
+                        Fallback256.unpack(packed, 0, actual, 0, bits, PLAIN, 0);
+                        assertArrayEquals(expected, actual);
+                        Arrays.fill(actual, -1);
+                        Fallback256.unpackStreams(packed, 0, actual, 0, bits);
+                        assertArrayEquals(expected, actual);
+                        packed[offset + bit / 8] = 0;
+                        expected[index] = 0;
+                    }
+                    offset += bytes;
+                }
+            }
+        }
+    }
+}

@@ -1,11 +1,13 @@
 package io.github.sherman.bitpacking;
 
+import static io.github.sherman.bitpacking.KernelConfig.*;
+
 import java.util.Objects;
 import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.VectorOperators;
 
 /**
- * Encodes 256 strictly increasing unsigned integers using 512-bit vectors.
+ * Encodes 256 strictly increasing unsigned integers.
  * The payload is the {@link Plain256} encoding of {@code value - previous - 1}
  * for each input in order, computed modulo 2^32. Consecutive values store zero.
  *
@@ -32,6 +34,9 @@ public final class StrictlySorted256 {
     /** Unsigned width of the largest gap minus one, with a minimum width of one bit. */
     public static int numBits(int initial, int[] input, int offset) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
+        if (!USE_VECTOR_512) {
+            return Fallback256.numBits(input, offset, STRICTLY_SORTED, initial);
+        }
         IntVector union = IntVector.zero(IntVector.SPECIES_512);
         IntVector previous = IntVector.broadcast(IntVector.SPECIES_512, initial);
         for (int i = 0; i < BLOCK_LEN; i += 16) {
@@ -52,7 +57,11 @@ public final class StrictlySorted256 {
         int bytes = compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(dest, bytes, output.length);
-        StrictlySorted256Kernels.pack(input, offset, output, dest, bits, initial);
+        if (USE_VECTOR_512) {
+            StrictlySorted256Kernels.pack(input, offset, output, dest, bits, initial);
+        } else {
+            Fallback256.pack(input, offset, output, dest, bits, STRICTLY_SORTED, initial);
+        }
         return bytes;
     }
 
@@ -66,7 +75,11 @@ public final class StrictlySorted256 {
         int bytes = compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, bytes, input.length);
         Objects.checkFromIndexSize(dest, BLOCK_LEN, output.length);
-        StrictlySorted256Kernels.unpack(input, offset, output, dest, bits, initial);
+        if (USE_VECTOR_512) {
+            StrictlySorted256Kernels.unpack(input, offset, output, dest, bits, initial);
+        } else {
+            Fallback256.unpack(input, offset, output, dest, bits, STRICTLY_SORTED, initial);
+        }
         return bytes;
     }
 

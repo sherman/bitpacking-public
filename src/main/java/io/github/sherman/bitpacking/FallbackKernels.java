@@ -47,7 +47,7 @@ final class FallbackKernels {
             unpackStreams(in, ip, out, op, bits);
         }
         if (mode != 0) {
-            PreferredUnpack.restore(out, op, initial, mode == 2 ? 1 : 0);
+            PreferredUnpack.restore(out, op, initial, mode == 2 ? 1 : 0, BitPacker16x.BLOCK_LEN);
         }
     }
 

@@ -1,11 +1,13 @@
 package io.github.sherman.bitpacking;
 
+import static io.github.sherman.bitpacking.KernelConfig.*;
+
 import java.util.Objects;
 import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.VectorOperators;
 
 /**
- * Encodes one block of 256 unsigned nondecreasing integers using 512-bit vectors.
+ * Encodes one block of 256 unsigned nondecreasing integers.
  * The payload is exactly the {@link Plain256} encoding of the 256 adjacent
  * differences, computed modulo 2^32. Repeated values have zero difference.
  *
@@ -31,6 +33,9 @@ public final class Sorted256 {
     /** Unsigned width of the largest difference. All-zero differences use one bit. */
     public static int numBits(int initial, int[] input, int offset) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
+        if (!USE_VECTOR_512) {
+            return Fallback256.numBits(input, offset, SORTED, initial);
+        }
         IntVector union = IntVector.zero(IntVector.SPECIES_512);
         IntVector previous = IntVector.broadcast(IntVector.SPECIES_512, initial);
         for (int i = 0; i < BLOCK_LEN; i += 16) {
@@ -51,7 +56,11 @@ public final class Sorted256 {
         int bytes = compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(dest, bytes, output.length);
-        Sorted256Kernels.pack(input, offset, output, dest, bits, initial);
+        if (USE_VECTOR_512) {
+            Sorted256Kernels.pack(input, offset, output, dest, bits, initial);
+        } else {
+            Fallback256.pack(input, offset, output, dest, bits, SORTED, initial);
+        }
         return bytes;
     }
 
@@ -65,7 +74,11 @@ public final class Sorted256 {
         int bytes = compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, bytes, input.length);
         Objects.checkFromIndexSize(dest, BLOCK_LEN, output.length);
-        Sorted256Kernels.unpack(input, offset, output, dest, bits, initial);
+        if (USE_VECTOR_512) {
+            Sorted256Kernels.unpack(input, offset, output, dest, bits, initial);
+        } else {
+            Fallback256.unpack(input, offset, output, dest, bits, SORTED, initial);
+        }
         return bytes;
     }
 

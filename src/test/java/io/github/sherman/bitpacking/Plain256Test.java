@@ -16,7 +16,7 @@ class Plain256Test {
     }
 
     // Address field bits individually so the oracle does not share the kernel's shifts or grouping.
-    private static byte[] packReference(int[] values, int offset, int bits) {
+    static byte[] packReference(int[] values, int offset, int bits) {
         byte[] bytes = new byte[32 * bits];
         for (int i = 0; i < 256; i++) {
             for (int j = 0; j < bits; j++) {

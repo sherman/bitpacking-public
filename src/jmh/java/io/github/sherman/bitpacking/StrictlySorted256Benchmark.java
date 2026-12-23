@@ -13,8 +13,7 @@ import org.openjdk.jmh.infra.Blackhole;
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
-@Fork(value = 1, jvmArgsAppend = {"--add-modules=jdk.incubator.vector", "-Xms512m", "-Xmx1g", "-XX:ObjectAlignmentInBytes=64",
-    "-XX:UseSSE=4", "-XX:UseAVX=3"})
+@Fork(value = 1, jvmArgsAppend = {"--add-modules=jdk.incubator.vector", "-Xms512m", "-Xmx1g", "-XX:ObjectAlignmentInBytes=64"})
 @Warmup(iterations = 4, time = 500, timeUnit = TimeUnit.MILLISECONDS)
 @Measurement(iterations = 3, time = 500, timeUnit = TimeUnit.MILLISECONDS)
 public class StrictlySorted256Benchmark {
@@ -38,10 +37,8 @@ public class StrictlySorted256Benchmark {
         detect = benchmark.contains(".detect");
         if ((blocks != 16 && blocks != 1) || bits < 1 || bits > 32)
             throw new IllegalArgumentException();
-        var bean = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class);
-        if (!"3".equals(bean.getVMOption("UseAVX").getValue()) || !"64".equals(bean.getVMOption("MaxVectorSize").getValue())
-            || IntVector.SPECIES_PREFERRED.vectorBitSize() != 512)
-            throw new IllegalStateException("AVX-512 required");
+        if (pair && IntVector.SPECIES_PREFERRED.vectorBitSize() < 512)
+            throw new IllegalStateException("The 128-value pair benchmarks require 512-bit vectors");
         values = new int[blocks * 256];
         decoded = new int[values.length];
         expected = new byte[blocks * StrictlySorted256.compressedBlockSize(bits)];

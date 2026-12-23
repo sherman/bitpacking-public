@@ -45,27 +45,34 @@ value immediately precedes the first. Passing width `0` throws
 
 ## Backend selection
 
-`BitPacker16x` selects its backend at class initialization. It uses the
-specialized 512-bit kernels when the JVM's preferred integer vector size is
-at least 512 bits. Otherwise it uses the fallback. Both backends share the
-same byte format.
+Both block sizes use the specialized 512-bit kernels when the JVM's preferred
+integer vector size is at least 512 bits. Otherwise they use the fallback.
+The selection is shared across modes. For a given block size, both backends
+read and write the same bytes.
 
-The fallback uses scalar width detection and encoding. Its decoder uses
-`IntVector.SPECIES_PREFERRED` to unpack several of the 16 streams at a time.
-For example, a 256-bit vector covers eight streams, so two iterations cover
-the block. If the preferred lane count does not divide 16, the decoder reads
-one stream at a time. Sorted decoding restores prefix sums in the output array.
-No padding or scratch buffer is required.
+The fallback uses `IntVector.SPECIES_PREFERRED` to process several of the 16
+streams at a time. A 256-bit vector covers eight streams, so two iterations
+cover the block.
 
-Set `-Dbitpacking.fallback=true` to force the fallback. The original
-`-Dbitpacking.scalar=true` flag also works. Either flag lets the decoder
-use the JVM's preferred vectors, including 512-bit vectors on supported machines.
+| Block size | Width detection and compression | Decompression |
+|---|---|---|
+| 128 integers | Scalar | Preferred-width vectors |
+| 256 integers | Preferred-width vectors | Preferred-width vectors |
+
+If the preferred lane count does not divide 16, the fallback uses scalar
+operations. The 256-value codec also uses scalar operations for 64-bit vectors.
+Sorted decoding restores prefix sums in the output array. Neither block size
+requires padding or a scratch buffer.
+
+Set `-Dbitpacking.fallback=true` to force the fallback for both block sizes.
+The original `-Dbitpacking.scalar=true` flag also works. Either flag allows
+the fallback to use the JVM's preferred vectors, including 512-bit vectors
+on supported machines.
 
 ## Plain blocks of 256 integers
 
 `io.github.sherman.bitpacking.Plain256` provides plain encoding and decoding
-for 256 integers at widths 1–32. It targets AVX-512 with 16 parallel streams.
-The fallback flags apply only to `BitPacker16x`.
+for 256 integers in 16 parallel streams at widths 1–32.
 
 ```java
 int bits = Plain256.numBits(values, 0);
@@ -91,7 +98,7 @@ locally to follow the bits through both layouts and inspect the assembly.
 ## Sorted blocks of 256 integers
 
 `io.github.sherman.bitpacking.Sorted256` encodes 256 unsigned nondecreasing
-integers using 16 AVX-512 streams. Repeats are allowed. Each difference is
+integers using 16 parallel streams. Repeats are allowed. Each difference is
 relative to the preceding integer in input order, including across rows.
 The first difference uses `initial`. Omit that argument to start from zero.
 
@@ -118,7 +125,7 @@ width share this layout only when the width is divisible by four.
 ## Strictly sorted blocks of 256 integers
 
 `io.github.sherman.bitpacking.StrictlySorted256` encodes 256 strictly increasing
-unsigned integers using 16 AVX-512 streams. Each field stores
+unsigned integers using 16 parallel streams. Each field stores
 `value - previous - 1`. For example, with a predecessor of 10, the values
 11, 12, 15, 16 store 0, 0, 2, 0. The default predecessor is `-1`, so a block
 containing 0 through 255 fits in 32 bytes at width 1.
@@ -149,15 +156,15 @@ mvn -Dbitpacking.fallback=true test
 mvn -Pbenchmarks verify
 ```
 
-The build uses the checked-in `Plain256Kernels.java`, `Sorted256Kernels.java`
-and `StrictlySorted256Kernels.java`. To regenerate all three, run
+The build uses checked-in Java sources. To regenerate the three 512-bit
+256-value kernels and the width-specific methods in `Fallback256.java`, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
 To regenerate the width-specific methods in `PreferredUnpack.java`, run
 `python3 tools/fallback128/generate.py`.
 
 ## Benchmarks
 
-All three configurations ran on the same AMD Ryzen 9 9900X3D (12 cores,
+The 128-value benchmarks ran on the same AMD Ryzen 9 9900X3D (12 cores,
 24 threads, 128 MiB L3 cache, 64 GB RAM) with JDK 25.0.1 and JMH 1.37.
 The fallback used 256-bit vectors with AVX2 and 128-bit vectors with AVX
 disabled. Both fallback configurations use the same scalar encoder.
@@ -224,16 +231,29 @@ Use `-XX:UseAVX=0` to disable AVX. To run the specialized AVX-512 kernels
 on supported hardware, use `-XX:UseAVX=3` and replace `FallbackCodecBenchmark`
 with `VectorCodecBenchmark`.
 
+### 256-value fallback
+
+The `Native` benchmarks call the public 256-value codecs and follow the same
+backend selection as your application. The `Pair` benchmarks call two 128-value
+AVX-512 kernels directly and require 512-bit vectors. To measure all three
+256-value codecs with the JVM limited to AVX2, run
+
+```sh
+java --add-modules=jdk.incubator.vector -XX:UseAVX=2 -jar "$JAR" \
+  '256Benchmark\.(detect|encode|decode)Native$' -p bits=13 -p blocks=1
+```
+
 ### Plain256 comparison
 
-`Plain256Benchmark` compares one `Plain256` call with two existing AVX-512
-kernel calls at the same fixed width. Both sides check the input and output
-ranges once per 256 integers. One operation processes either 1 or 16 such
-blocks. Divide JMH's ns/op by `blocks` to get ns per 256 integers.
+`Plain256Benchmark` compares one `Plain256` call with two 128-value AVX-512
+kernel calls. For width detection, the pair takes the maximum of the two
+widths. For encoding and decoding, both halves use the same fixed width.
+Both sides check each buffer range once per 256 integers. Divide JMH's ns/op
+by `blocks` to get ns per 256 integers.
 
 ```sh
 java --add-modules=jdk.incubator.vector -jar "$JAR" \
-  'Plain256Benchmark.(encode|decode)(Pair|Native)$' -p bits=7 -p blocks=1,16
+  'Plain256Benchmark\.(detect|encode|decode)(Pair|Native)$' -p bits=7 -p blocks=1,16
 ```
 
 ### Sorted256 comparison

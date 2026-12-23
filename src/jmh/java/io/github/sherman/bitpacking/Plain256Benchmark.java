@@ -13,8 +13,7 @@ import org.openjdk.jmh.infra.Blackhole;
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
-@Fork(value = 1, jvmArgsAppend = {"--add-modules=jdk.incubator.vector", "-Xms512m", "-Xmx1g", "-XX:ObjectAlignmentInBytes=64",
-    "-XX:UseSSE=4", "-XX:UseAVX=3"})
+@Fork(value = 1, jvmArgsAppend = {"--add-modules=jdk.incubator.vector", "-Xms512m", "-Xmx1g", "-XX:ObjectAlignmentInBytes=64"})
 @Warmup(iterations = 4, time = 500, timeUnit = TimeUnit.MILLISECONDS)
 @Measurement(iterations = 3, time = 500, timeUnit = TimeUnit.MILLISECONDS)
 public class Plain256Benchmark {
@@ -26,7 +25,7 @@ public class Plain256Benchmark {
     private byte[] packed, expected;
     private int[] values, decoded, starts, widths;
     private SplittableRandom random;
-    private boolean pair, encode;
+    private boolean pair, encode, detect;
     private int iterations;
     private long hash = 1;
 
@@ -35,12 +34,11 @@ public class Plain256Benchmark {
         String benchmark = params.getBenchmark();
         pair = benchmark.endsWith("Pair");
         encode = benchmark.contains(".encode");
+        detect = benchmark.contains(".detect");
         if ((blocks != 16 && blocks != 1) || bits < 1 || bits > 32)
             throw new IllegalArgumentException();
-        var bean = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class);
-        if (!"3".equals(bean.getVMOption("UseAVX").getValue()) || !"64".equals(bean.getVMOption("MaxVectorSize").getValue())
-            || IntVector.SPECIES_PREFERRED.vectorBitSize() != 512)
-            throw new IllegalStateException("AVX-512 required");
+        if (pair && IntVector.SPECIES_PREFERRED.vectorBitSize() < 512)
+            throw new IllegalStateException("The 128-value pair benchmarks require 512-bit vectors");
         values = new int[blocks * 256];
         decoded = new int[values.length];
         expected = new byte[blocks * 32 * bits];
@@ -96,7 +94,7 @@ public class Plain256Benchmark {
     public void prepare() {
         int mask = (int) ((1L << bits) - 1);
         for (int i = 0; i < blocks; i++) {
-            widths[i] = bits;
+            widths[i] = detect ? 0 : bits;
             int pos = starts[i] = 32 * i * bits;
             int off = i * 256;
             for (int j = 0; j < 256; j++) {
@@ -118,7 +116,7 @@ public class Plain256Benchmark {
             throw new AssertionError("Setup mismatch");
         if (encode)
             Arrays.fill(packed, (byte) 0x55);
-        else
+        else if (!detect)
             Arrays.fill(decoded, 0x55555555);
         hash = hash * 31 + Arrays.hashCode(values);
         iterations++;
@@ -126,14 +124,36 @@ public class Plain256Benchmark {
 
     @TearDown(Level.Iteration)
     public void checkResult() {
+        for (int width : widths)
+            if (width != bits)
+                throw new AssertionError("Wrong width");
         if (!Arrays.equals(expected, packed) || !Arrays.equals(decoded, values))
             throw new AssertionError("Timed result mismatch");
     }
 
     @TearDown(Level.Trial)
     public void verify() {
-        System.out.printf("%n# Plain256 %s %s %d %d %d %016x%n", pair ? "pair" : "native", encode ? "encode" : "decode", bits, blocks,
-            iterations, hash);
+        System.out.printf("%n# Plain256 %s %s %d %d %d %016x%n", pair ? "pair" : "native", detect ? "detect" : encode ? "encode" : "decode",
+            bits, blocks, iterations, hash);
+    }
+
+    @Benchmark
+    @CompilerControl(CompilerControl.Mode.DONT_INLINE)
+    public void detectPair(Blackhole bh) {
+        for (int i = 0; i < blocks; i++) {
+            int ip = i * 256;
+            Objects.checkFromIndexSize(ip, 256, values.length);
+            widths[i] = Math.max(Vector512Kernels.numBits(values, ip, 0, 0), Vector512Kernels.numBits(values, ip + 128, 0, 0));
+        }
+        bh.consume(widths);
+    }
+
+    @Benchmark
+    @CompilerControl(CompilerControl.Mode.DONT_INLINE)
+    public void detectNative(Blackhole bh) {
+        for (int i = 0; i < blocks; i++)
+            widths[i] = Plain256.numBits(values, i * 256);
+        bh.consume(widths);
     }
 
     @Benchmark

@@ -1,12 +1,14 @@
 package io.github.sherman.bitpacking;
 
+import static io.github.sherman.bitpacking.KernelConfig.*;
+
 import java.util.Objects;
 import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.VectorOperators;
 
 /**
  * Independent plain codec for one block of 256 unsigned integers in 16 parallel
- * streams. The SIMD kernels use the 512-bit species of the Java Vector API.
+ * streams. The fallback uses the preferred species of the Java Vector API.
  *
  * <p>Stream s holds entries s, s+16, ..., s+240. Each field is packed low bit
  * first. Each group stores a little-endian 32-bit word from each stream in
@@ -34,6 +36,9 @@ public final class Plain256 {
     /** Unsigned width of a block. All-zero input uses one bit. */
     public static int numBits(int[] input, int offset) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
+        if (!USE_VECTOR_512) {
+            return Fallback256.numBits(input, offset, PLAIN, 0);
+        }
         IntVector union = IntVector.zero(IntVector.SPECIES_512);
         for (int i = 0; i < BLOCK_LEN; i += 16) {
             union = union.or(IntVector.fromArray(IntVector.SPECIES_512, input, offset + i));
@@ -46,7 +51,11 @@ public final class Plain256 {
         int bytes = compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(dest, bytes, output.length);
-        Plain256Kernels.pack(input, offset, output, dest, bits);
+        if (USE_VECTOR_512) {
+            Plain256Kernels.pack(input, offset, output, dest, bits);
+        } else {
+            Fallback256.pack(input, offset, output, dest, bits, PLAIN, 0);
+        }
         return bytes;
     }
 
@@ -55,7 +64,11 @@ public final class Plain256 {
         int bytes = compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, bytes, input.length);
         Objects.checkFromIndexSize(dest, BLOCK_LEN, output.length);
-        Plain256Kernels.unpack(input, offset, output, dest, bits);
+        if (USE_VECTOR_512) {
+            Plain256Kernels.unpack(input, offset, output, dest, bits);
+        } else {
+            Fallback256.unpack(input, offset, output, dest, bits, PLAIN, 0);
+        }
         return bytes;
     }
 }

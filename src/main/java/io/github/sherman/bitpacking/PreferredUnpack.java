@@ -34,7 +34,7 @@ final class PreferredUnpack {
         return ByteVector.fromArray(BYTES, in, end - BYTES.length()).rearrange(TAIL1).reinterpretAsInts().and(0xff);
     }
 
-    private static IntVector tail2(byte[] in, int end) {
+    static IntVector tail2(byte[] in, int end) {
         return ByteVector.fromArray(BYTES, in, end - BYTES.length()).rearrange(TAIL2).reinterpretAsInts().and(0xffff);
     }
 
@@ -59,9 +59,10 @@ final class PreferredUnpack {
     }
 
     private static IntVector shortBlock2(byte[] in, int ip, int i) {
-        if (i != 0) {
-            return tail2(in, ip + (i + LANES) * 2);
-        }
+        return i == 0 ? head2(in, ip) : tail2(in, ip + (i + LANES) * 2);
+    }
+
+    static IntVector head2(byte[] in, int ip) {
         ByteVector bytes = BYTES.length() <= 32
             ? ByteVector.fromArray(BYTES, in, ip)
             : ByteVector.fromArray(BYTES, in, ip, BYTES.indexInRange(0, 32));
@@ -102,14 +103,14 @@ final class PreferredUnpack {
     }
 
     // The stored differences are in output order. Strict deltas need one extra unit per value.
-    static void restore(int[] out, int op, int initial, int step) {
+    static void restore(int[] out, int op, int initial, int step, int length) {
         if (!FULL_GROUPS || LANES <= 4) {
-            restoreScalar(out, op, initial, step);
+            restoreScalar(out, op, initial, step, length);
             return;
         }
         // Sum four independent groups of deltas, then apply their starting values in order.
         IntVector carry = IntVector.broadcast(INTS, initial);
-        for (int i = op; i < op + 128; i += 4 * LANES) {
+        for (int i = op; i < op + length; i += 4 * LANES) {
             IntVector a = prefix(IntVector.fromArray(INTS, out, i).add(step));
             IntVector b = prefix(IntVector.fromArray(INTS, out, i + LANES).add(step));
             IntVector c = prefix(IntVector.fromArray(INTS, out, i + 2 * LANES).add(step));
@@ -125,9 +126,9 @@ final class PreferredUnpack {
         }
     }
 
-    private static void restoreScalar(int[] out, int op, int initial, int step) {
+    private static void restoreScalar(int[] out, int op, int initial, int step, int length) {
         // Four scalar partial sums cost less than the shuffles on narrow vectors.
-        for (int i = op; i < op + 128; i += 4) {
+        for (int i = op; i < op + length; i += 4) {
             int a = out[i];
             int b = a + out[i + 1];
             int c = b + out[i + 2];

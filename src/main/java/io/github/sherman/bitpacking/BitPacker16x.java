@@ -1,7 +1,8 @@
 package io.github.sherman.bitpacking;
 
+import static io.github.sherman.bitpacking.KernelConfig.*;
+
 import java.util.Objects;
-import jdk.incubator.vector.IntVector;
 
 /**
  * Stateless, thread-safe codec for 128 unsigned integers in sixteen interleaved streams.
@@ -40,14 +41,6 @@ public final class BitPacker16x {
      * Maximum encoded size of one block, in bytes.
      */
     public static final int MAX_COMPRESSED_BYTES = 512;
-
-    private static final int PLAIN = 0;
-    private static final int SORTED = 1;
-    private static final int STRICTLY_SORTED = 2;
-
-    // Select once at class initialization. Either flag forces the fallback.
-    private static final boolean USE_VECTOR_512 = IntVector.SPECIES_PREFERRED.vectorBitSize() >= 512
-        && !Boolean.getBoolean("bitpacking.fallback") && !Boolean.getBoolean("bitpacking.scalar");
 
     private BitPacker16x() {}
 
