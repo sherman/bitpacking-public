@@ -7,7 +7,7 @@ import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;
 
 /**
- * Measures the scalar backend directly, with API-equivalent range checks.
+ * Measures the fallback backend directly, with API-equivalent range checks.
  * Regenerates inputs before each warmup and measurement iteration, outside timed operations.
  * Uses strictly positive int inputs with exact widths 1–31 and a reproducible random sequence.
  * Results are ns per entire working set; divide by blocks to obtain ns/block.
@@ -18,7 +18,7 @@ import org.openjdk.jmh.infra.Blackhole;
 @Warmup(iterations = 5, time = 1)
 @Measurement(iterations = 5, time = 1)
 @Fork(value = 2, jvmArgsAppend = {"--add-modules=jdk.incubator.vector", "-Xms512m", "-Xmx1g"})
-public class ScalarCodecBenchmark {
+public class FallbackCodecBenchmark {
 
     @Param({"1", "3", "8", "13", "16", "24", "31", "-1"})
     public int bits;
@@ -128,7 +128,7 @@ public class ScalarCodecBenchmark {
     private int width(int block) {
         int offset = block * BitPacker16x.BLOCK_LEN;
         Objects.checkFromIndexSize(offset, BitPacker16x.BLOCK_LEN, values.length);
-        return ScalarKernels.numBits(values, offset, mode, 0);
+        return FallbackKernels.numBits(values, offset, mode, 0);
     }
 
     private void compressBlock(int block, int bits) {
@@ -137,7 +137,7 @@ public class ScalarCodecBenchmark {
         int size = BitPacker16x.compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, BitPacker16x.BLOCK_LEN, values.length);
         Objects.checkFromIndexSize(dest, size, compressed.length);
-        ScalarKernels.pack(values, offset, compressed, dest, bits, mode, 0);
+        FallbackKernels.pack(values, offset, compressed, dest, bits, mode, 0);
     }
 
     private void decompressBlock(int block, int bits) {
@@ -146,6 +146,6 @@ public class ScalarCodecBenchmark {
         int size = BitPacker16x.compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, size, compressed.length);
         Objects.checkFromIndexSize(dest, BitPacker16x.BLOCK_LEN, decoded.length);
-        ScalarKernels.unpack(compressed, offset, decoded, dest, bits, mode, 0);
+        FallbackKernels.unpack(compressed, offset, decoded, dest, bits, mode, 0);
     }
 }

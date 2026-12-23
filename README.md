@@ -45,16 +45,27 @@ value immediately precedes the first. Passing width `0` throws
 
 ## Backend selection
 
-`BitPacker16x` selects its backend at class initialization. It uses 512-bit
-vector kernels when the JVM's preferred integer vector size is at least 512
-bits and scalar kernels otherwise. Set `-Dbitpacking.scalar=true` at startup
-to force the scalar backend. Both backends produce identical bytes.
+`BitPacker16x` selects its backend at class initialization. It uses the
+specialized 512-bit kernels when the JVM's preferred integer vector size is
+at least 512 bits. Otherwise it uses the fallback. Both backends share the
+same byte format.
+
+The fallback uses scalar width detection and encoding. Its decoder uses
+`IntVector.SPECIES_PREFERRED` to unpack several of the 16 streams at a time.
+For example, a 256-bit vector covers eight streams, so two iterations cover
+the block. If the preferred lane count does not divide 16, the decoder reads
+one stream at a time. Sorted decoding restores prefix sums in the output array.
+No padding or scratch buffer is required.
+
+Set `-Dbitpacking.fallback=true` to force the fallback. The original
+`-Dbitpacking.scalar=true` flag also works. Either flag lets the decoder
+use the JVM's preferred vectors, including 512-bit vectors on supported machines.
 
 ## Plain blocks of 256 integers
 
 `io.github.sherman.bitpacking.Plain256` provides plain encoding and decoding
 for 256 integers at widths 1–32. It targets AVX-512 with 16 parallel streams.
-The `bitpacking.scalar` switch applies only to `BitPacker16x`.
+The fallback flags apply only to `BitPacker16x`.
 
 ```java
 int bits = Plain256.numBits(values, 0);
@@ -134,47 +145,56 @@ divisible by four.
 
 ```sh
 mvn verify
-mvn -Dbitpacking.scalar=true test
+mvn -Dbitpacking.fallback=true test
 mvn -Pbenchmarks verify
 ```
 
 The build uses the checked-in `Plain256Kernels.java`, `Sorted256Kernels.java`
 and `StrictlySorted256Kernels.java`. To regenerate all three, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
+To regenerate the width-specific methods in `PreferredUnpack.java`, run
+`python3 tools/fallback128/generate.py`.
 
 ## Benchmarks
 
-Hardware: AMD Ryzen 9 9900X3D (12 cores / 24 threads, AVX-512,
-128 MiB L3 cache), 64 GB RAM.
+All three configurations ran on the same AMD Ryzen 9 9900X3D (12 cores,
+24 threads, 128 MiB L3 cache, 64 GB RAM) with JDK 25.0.1 and JMH 1.37.
+The fallback used 256-bit vectors with AVX2 and 128-bit vectors with AVX
+disabled. Both fallback configurations use the same scalar encoder.
 
-Results below measure the vector kernels with one 128-integer block,
-averaged equally across widths 1, 3, 8, 13, 16, 24, and 31.
-Positive random inputs are regenerated before each iteration, outside timing;
-buffers are reused. Each configuration runs in 10 forks; forks more than 10%
-slower than that configuration's median fork are dropped before averaging,
-because single-block results vary by up to 2× between forks.
-Throughput is `128 × 10⁹ / average ns/op`.
+Each operation processes one block of 128 integers at a known bit width.
+The benchmarks reuse heap buffers and regenerate inputs outside the timed
+operation. Plain inputs are positive random integers. For sorted inputs,
+the first gap sets the width and subsequent gaps are at most 1,023.
+
+The tables give equal weight to widths 1, 3, 8, 13, 16, 24 and 31 and
+include all 10 JVM forks per width. Throughput in billions of integers
+per second is `128 / mean ns per block`, calculated before rounding.
 
 ### Plain mode
 
-| Operation | Average ns/op | Billion integers/s |
-|---|---:|---:|
-| Compress | 5.128298 | 24.959549 |
-| Decompress | 4.115790 | 31.099739 |
+| Backend | Compress (ns/block) | Decompress (ns/block) | Compress (10⁹ ints/s) | Decompress (10⁹ ints/s) |
+|---|---:|---:|---:|---:|
+| AVX-512 | 4.66 | 4.08 | 27.45 | 31.38 |
+| Fallback with AVX2 | 1,866.45 | 8.43 | 0.0686 | 15.18 |
+| Fallback with AVX disabled | 1,883.61 | 9.80 | 0.0680 | 13.05 |
 
 ### Sorted mode (deltas)
 
-| Operation | Average ns/op | Billion integers/s |
-|---|---:|---:|
-| Compress | 5.559481 | 23.023732 |
-| Decompress | 9.379898 | 13.646203 |
+| Backend | Compress (ns/block) | Decompress (ns/block) | Compress (10⁹ ints/s) | Decompress (10⁹ ints/s) |
+|---|---:|---:|---:|---:|
+| AVX-512 | 5.52 | 9.51 | 23.19 | 13.46 |
+| Fallback with AVX2 | 1,896.10 | 20.83 | 0.0675 | 6.14 |
+| Fallback with AVX disabled | 1,906.18 | 30.83 | 0.0672 | 4.15 |
+
+### Running the 128-value benchmarks
 
 The two 128-value suites call kernels directly with range checks and support
 `detect`, `compress`, `decompress`, and `detectAndCompress`.
 
 | Suite | Backend |
 |---|---|
-| `ScalarCodecBenchmark` | Always `ScalarKernels` |
+| `FallbackCodecBenchmark` | Always `FallbackKernels`, including preferred-width decoding |
 | `VectorCodecBenchmark` | Always `Vector512Kernels`; requires preferred vector size ≥512 bits |
 
 | Parameter | Meaning |
@@ -183,14 +203,26 @@ The two 128-value suites call kernels directly with range checks and support
 | `mode` | `0`: plain; `1`: sorted; `2`: strictly sorted |
 | `blocks` | Number of 128-integer blocks processed by one benchmark operation |
 
-Build with `mvn -Pbenchmarks verify`, then run:
+The measurements used G1, 64-byte object alignment and one JMH worker
+[pinned to logical CPU 2](benchmarks/harness/README.md#worker-affinity-and-garbage-collection)
+with the performance governor. Each fork ran four 200 ms warmup iterations
+and three 200 ms measurement iterations.
+
+Build with `mvn -Pbenchmarks verify`. This example runs the AVX2 fallback
+with the same timing settings and leaves CPU affinity to the OS.
 
 ```sh
 JAR=target/bitpacking-java-0.1.0-SNAPSHOT-benchmarks.jar
-java --add-modules=jdk.incubator.vector -jar "$JAR" \
-  'VectorCodecBenchmark.(compress|decompress)$' \
-  -p bits=1,3,8,13,16,24,31 -p mode=0,1 -p blocks=1 -f 10
+java --add-modules=jdk.incubator.vector -XX:+UseG1GC -XX:UseAVX=2 \
+  -XX:ObjectAlignmentInBytes=64 -jar "$JAR" \
+  'FallbackCodecBenchmark\.(compress|decompress)$' \
+  -p bits=1,3,8,13,16,24,31 -p mode=0,1 -p blocks=1 \
+  -t 1 -f 10 -wi 4 -w 200ms -i 3 -r 200ms
 ```
+
+Use `-XX:UseAVX=0` to disable AVX. To run the specialized AVX-512 kernels
+on supported hardware, use `-XX:UseAVX=3` and replace `FallbackCodecBenchmark`
+with `VectorCodecBenchmark`.
 
 ### Plain256 comparison
 

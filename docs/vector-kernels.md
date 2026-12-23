@@ -649,5 +649,5 @@ regressions.
 - **3-byte tails** (widths 3, 7, … 31) still use a masked 64-byte access and
   `vpermb`. They keep the slow path when a block ends exactly at the end of the
   array.
-- **The scalar fallback** used on CPUs without AVX-512 works bit by bit. A
-  256-bit (AVX2) kernel would help those machines a lot.
+- **Fallback encoding** still packs one bit at a time. The 128-value fallback
+  decoder now uses [the JVM's preferred vector width](../README.md#backend-selection).

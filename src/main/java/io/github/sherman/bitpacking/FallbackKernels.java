@@ -3,11 +3,11 @@ package io.github.sherman.bitpacking;
 import java.util.Arrays;
 
 /**
- * Scalar width detection and sixteen-stream packing for widths 1–32. Ranges are checked by the API.
+ * Fallback for 128 integers. Detection and packing are scalar. Decoding uses the preferred vector width.
  * Modes are 0 (plain), 1 (sorted), and 2 (strictly sorted).
  */
-final class ScalarKernels {
-    private ScalarKernels() {}
+final class FallbackKernels {
+    private FallbackKernels() {}
 
     static int numBits(int[] input, int offset, int mode, int initial) {
         int union = 0;
@@ -41,19 +41,35 @@ final class ScalarKernels {
     }
 
     static void unpack(byte[] in, int ip, int[] out, int op, int bits, int mode, int initial) {
-        int previous = initial;
-        for (int i = 0; i < 128; i++) {
-            int value = 0;
+        if (PreferredUnpack.FULL_GROUPS) {
+            PreferredUnpack.unpack(in, ip, out, op, bits);
+        } else {
+            unpackStreams(in, ip, out, op, bits);
+        }
+        if (mode != 0) {
+            PreferredUnpack.restore(out, op, initial, mode == 2 ? 1 : 0);
+        }
+    }
+
+    // A scalable vector can have, for example, 12 lanes. In that case decode
+    // each stream separately, keeping at most 31 pending bits plus one byte.
+    static void unpackStreams(byte[] in, int ip, int[] out, int op, int bits) {
+        int mask = -1 >>> (32 - bits);
+        for (int lane = 0; lane < 16; lane++) {
+            long pending = 0;
+            int available = 0;
+            int dest = op + lane;
             for (int b = 0; b < bits; b++) {
-                int position = (i >>> 4) * bits + b;
-                int packed = in[ip + byteIndex(bits, i & 15, position)] & 255;
-                value |= ((packed >>> (position & 7)) & 1) << b;
+                int index = ip + byteIndex(bits, lane, b * 8);
+                pending |= (in[index] & 255L) << available;
+                available += 8;
+                while (available >= bits) {
+                    out[dest] = (int) pending & mask;
+                    dest += 16;
+                    pending >>>= bits;
+                    available -= bits;
+                }
             }
-            if (mode != 0) {
-                value += previous + (mode == 2 ? 1 : 0);
-            }
-            out[op + i] = value;
-            previous = value;
         }
     }
 }

@@ -49,12 +49,14 @@ class BitPacker16xTest {
                 for (int i = 0; i < op; i++) {
                     assertEquals(CANARY, decoded[i]);
                 }
-                byte[] scalar = new byte[expected.length];
-                ScalarKernels.pack(values, ip, scalar, 0, bits, kernelMode, initial);
-                assertArrayEquals(expected, scalar);
-                int[] scalarOutput = new int[128];
-                ScalarKernels.unpack(packed, bp, scalarOutput, 0, bits, kernelMode, initial);
-                assertArrayEquals(Arrays.copyOfRange(values, ip, values.length), scalarOutput);
+                byte[] fallback = new byte[expected.length];
+                FallbackKernels.pack(values, ip, fallback, 0, bits, kernelMode, initial);
+                assertArrayEquals(expected, fallback);
+                int[] fallbackOutput = new int[128];
+                FallbackKernels.unpack(packed, bp, fallbackOutput, 0, bits, kernelMode, initial);
+                assertArrayEquals(Arrays.copyOfRange(values, ip, values.length), fallbackOutput);
+                FallbackKernels.unpackStreams(packed, bp, fallbackOutput, 0, bits);
+                assertArrayEquals(deltas, fallbackOutput);
                 assertArrayEquals(saved, values);
 
                 // Also detect writes beyond a block when larger caller buffers are supplied.
@@ -72,6 +74,65 @@ class BitPacker16xTest {
                 for (int i = decoded.length; i < extra.length; i++) {
                     assertEquals(CANARY, extra[i]);
                 }
+            }
+        }
+    }
+
+    @Test
+    void fallbackDecodesEveryPayloadBitInAnExactBuffer() {
+        int[] expected = new int[128];
+        int[] actual = new int[128];
+        for (int bits = 1; bits <= 32; bits++) {
+            byte[] packed = new byte[16 * bits];
+            // Walk the physical bytes of each interleaved group, including compact tails.
+            int offset = 0;
+            for (int start = 0; start < bits; start += 4) {
+                int bytes = Math.min(4, bits - start);
+                for (int lane = 0; lane < 16; lane++) {
+                    for (int bit = 0; bit < 8 * bytes; bit++) {
+                        int position = 8 * start + bit;
+                        int index = 16 * (position / bits) + lane;
+                        expected[index] = 1 << (position % bits);
+                        packed[offset + bit / 8] = (byte) (1 << (bit % 8));
+                        FallbackKernels.unpack(packed, 0, actual, 0, bits, 0, 0);
+                        assertArrayEquals(expected, actual);
+                        Arrays.fill(actual, CANARY);
+                        FallbackKernels.unpackStreams(packed, 0, actual, 0, bits);
+                        assertArrayEquals(expected, actual);
+                        packed[offset + bit / 8] = 0;
+                        expected[index] = 0;
+                    }
+                    offset += bytes;
+                }
+            }
+        }
+    }
+
+    @Test
+    void fallbackCarriesAcrossRowsAndWidthsWithGuardedOffsets() {
+        for (int mode = 1; mode <= 2; mode++) {
+            int initial = mode == 1 ? Integer.MAX_VALUE : -1;
+            for (int bits = 1; bits <= 32; bits++) {
+                int[] fields = new int[128];
+                int[] expected = new int[7 + 128 + 3];
+                int[] actual = new int[expected.length];
+                Arrays.fill(expected, CANARY);
+                Arrays.fill(actual, CANARY);
+                int value = initial;
+                for (int i = 0; i < fields.length; i++) {
+                    // Maximal gaps at the end of each group exercise carry and 32-bit wraparound.
+                    fields[i] = (i & 3) == 3 ? -1 >>> (32 - bits) : 0;
+                    value += fields[i] + (mode == 2 ? 1 : 0);
+                    expected[7 + i] = value;
+                }
+                byte[] packed = new byte[5 + 16 * bits];
+                Arrays.fill(packed, (byte) 0x5a);
+                System.arraycopy(streamReference(fields, bits), 0, packed, 5, 16 * bits);
+                byte[] saved = packed.clone();
+                FallbackKernels.unpack(packed, 5, actual, 7, bits, mode, initial);
+                assertArrayEquals(expected, actual);
+                assertArrayEquals(saved, packed);
+                initial = actual[7 + 127];
             }
         }
     }
@@ -360,7 +421,7 @@ class BitPacker16xTest {
     }
 
     @Test
-    void encodersIgnoreBitsAboveTheWidthLikeTheScalarReference() {
+    void encodersIgnoreBitsAboveTheWidthLikeTheFallback() {
         // Vector encoders omit masks whose stray bits are shifted out or truncated; the bytes must not change.
         Random random = new Random(2026_11_29L);
         for (int bits = 1; bits <= 32; bits++) {
@@ -371,11 +432,11 @@ class BitPacker16xTest {
                         values[i] = trial == 0 ? -1 : random.nextInt();
                     }
                     int initial = random.nextInt();
-                    byte[] scalar = new byte[bits * 16];
+                    byte[] fallback = new byte[bits * 16];
                     byte[] vector = new byte[bits * 16];
-                    ScalarKernels.pack(values, 0, scalar, 0, bits, mode, initial);
+                    FallbackKernels.pack(values, 0, fallback, 0, bits, mode, initial);
                     Vector512Kernels.pack(values, 0, vector, 0, bits, mode, initial);
-                    assertArrayEquals(scalar, vector, "bits=" + bits + ", mode=" + mode + ", trial=" + trial);
+                    assertArrayEquals(fallback, vector, "bits=" + bits + ", mode=" + mode + ", trial=" + trial);
                 }
             }
         }

@@ -25,9 +25,10 @@ import jdk.incubator.vector.IntVector;
  * value of zero; strictly sorted convenience overloads use {@code -1} to
  * indicate no preceding value, allowing a first value of zero.
  *
- * <p>512-bit vectors implement all operations when supported; other hosts use
- * a scalar fallback. Set {@code -Dbitpacking.scalar=true} to force scalar
- * operations. Launch with {@code --add-modules=jdk.incubator.vector}.
+ * <p>The fallback uses scalar detection and packing and preferred-width vectors for decoding.
+ * Set {@code -Dbitpacking.fallback=true} to force it even when the specialized 512-bit
+ * kernels are available. The original {@code -Dbitpacking.scalar=true} flag also works.
+ * Launch with {@code --add-modules=jdk.incubator.vector}.
  */
 public final class BitPacker16x {
     /**
@@ -44,8 +45,9 @@ public final class BitPacker16x {
     private static final int SORTED = 1;
     private static final int STRICTLY_SORTED = 2;
 
-    // Select once for the lifetime of this class.
-    private static final boolean VECTOR = !Boolean.getBoolean("bitpacking.scalar") && IntVector.SPECIES_PREFERRED.vectorBitSize() >= 512;
+    // Select once at class initialization. Either flag forces the fallback.
+    private static final boolean USE_VECTOR_512 = IntVector.SPECIES_PREFERRED.vectorBitSize() >= 512
+        && !Boolean.getBoolean("bitpacking.fallback") && !Boolean.getBoolean("bitpacking.scalar");
 
     private BitPacker16x() {}
 
@@ -277,17 +279,19 @@ public final class BitPacker16x {
 
     private static int detectWidth(int[] input, int offset, int mode, int initial) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
-        return VECTOR ? Vector512Kernels.numBits(input, offset, mode, initial) : ScalarKernels.numBits(input, offset, mode, initial);
+        return USE_VECTOR_512
+            ? Vector512Kernels.numBits(input, offset, mode, initial)
+            : FallbackKernels.numBits(input, offset, mode, initial);
     }
 
     private static int pack(int[] input, int inOffset, byte[] output, int outOffset, int bits, int mode, int initial) {
         int size = compressedBlockSize(bits);
         Objects.checkFromIndexSize(inOffset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(outOffset, size, output.length);
-        if (VECTOR) {
+        if (USE_VECTOR_512) {
             Vector512Kernels.pack(input, inOffset, output, outOffset, bits, mode, initial);
         } else {
-            ScalarKernels.pack(input, inOffset, output, outOffset, bits, mode, initial);
+            FallbackKernels.pack(input, inOffset, output, outOffset, bits, mode, initial);
         }
         return size;
     }
@@ -296,10 +300,10 @@ public final class BitPacker16x {
         int size = compressedBlockSize(bits);
         Objects.checkFromIndexSize(inOffset, size, input.length);
         Objects.checkFromIndexSize(outOffset, BLOCK_LEN, output.length);
-        if (VECTOR) {
+        if (USE_VECTOR_512) {
             Vector512Kernels.unpack(input, inOffset, output, outOffset, bits, mode, initial);
         } else {
-            ScalarKernels.unpack(input, inOffset, output, outOffset, bits, mode, initial);
+            FallbackKernels.unpack(input, inOffset, output, outOffset, bits, mode, initial);
         }
         return size;
     }
