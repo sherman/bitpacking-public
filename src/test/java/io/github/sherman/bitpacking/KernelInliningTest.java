@@ -29,18 +29,32 @@ class KernelInliningTest {
 
     @Test
     void hotKernelsFitTheInliningLimit() throws Exception {
+        assertFitsInliningLimit(Vector512Kernels.class, MUST_INLINE, EXPECTED_METHODS);
+    }
+
+    @Test
+    void fallbackDecodersFitTheInliningLimit() throws Exception {
+        // The 128-value dispatcher can inline widths 1–12, 16 and 32 when one width is hot.
+        Pattern decoders = Pattern.compile("unpack([1-9]|1[0-2]|16|32)?|shortBlock[123]|tail[13]");
+        assertFitsInliningLimit(Fallback128.class, decoders, 1 + 14 + 3 + 2);
+        // All 256-value width kernels exceed the default limit. Guard their entry point and the shared helpers.
+        assertFitsInliningLimit(Fallback256.class, Pattern.compile("unpack"), 1);
+        assertFitsInliningLimit(PreferredVectorSupport.class, Pattern.compile("head2|tail2|restore|restoreScalar|prefix"), 5);
+    }
+
+    private static void assertFitsInliningLimit(Class<?> owner, Pattern methods, int expectedCount) throws Exception {
         HotSpotDiagnosticMXBean hotspot = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
         assumeTrue(hotspot != null, "requires HotSpot");
         int limit = Integer.parseInt(hotspot.getVMOption("FreqInlineSize").getValue());
 
         ClassModel model;
-        try (InputStream in = Vector512Kernels.class.getResourceAsStream("Vector512Kernels.class")) {
+        try (InputStream in = owner.getResourceAsStream(owner.getSimpleName() + ".class")) {
             model = ClassFile.of().parse(in.readAllBytes());
         }
         Map<String, Integer> sizes = new TreeMap<>();
         for (MethodModel method : model.methods()) {
             String name = method.methodName().stringValue();
-            if (MUST_INLINE.matcher(name).matches()) {
+            if (methods.matcher(name).matches()) {
                 method.findAttribute(Attributes.code()).ifPresent(code -> sizes.put(name, code.codeLength()));
             }
         }
@@ -51,7 +65,7 @@ class KernelInliningTest {
                 tooLarge.add(name + " (" + size + " bytes)");
             }
         });
-        assertTrue(tooLarge.isEmpty(), "above FreqInlineSize=" + limit + ", so C2 will not inline: " + tooLarge);
-        assertEquals(EXPECTED_METHODS, sizes.size(), "methods covered by the guard: " + sizes.keySet());
+        assertTrue(tooLarge.isEmpty(), owner.getSimpleName() + " methods above FreqInlineSize=" + limit + ": " + tooLarge);
+        assertEquals(expectedCount, sizes.size(), owner.getSimpleName() + " methods covered by the guard: " + sizes.keySet());
     }
 }

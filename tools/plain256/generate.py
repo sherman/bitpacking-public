@@ -113,11 +113,11 @@ def unpack(bits, rows, mode, preferred=False):
         # Load the short group first, while C2 can still inline the shuffle helper.
         word = bits // 2
         if word:
-            yield f"IntVector w{word} = PreferredUnpack.tail2(in, src + {64 * word} + 2 * (lane + LANES));"
+            yield f"IntVector w{word} = tail2(in, src + {64 * word} + 2 * (lane + LANES));"
         else:
             # Width one has no full word before the tail and may be shorter than a vector.
-            yield ("IntVector w0 = lane == 0 ? PreferredUnpack.head2(in, src)"
-                   " : PreferredUnpack.tail2(in, src + 2 * (lane + LANES));")
+            yield ("IntVector w0 = lane == 0 ? head2(in, src)"
+                   " : tail2(in, src + 2 * (lane + LANES));")
         loaded.add(word)
     for row in range(rows):
         first, offset = divmod(row * bits, 32)

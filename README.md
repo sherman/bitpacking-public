@@ -157,8 +157,9 @@ mvn -Pbenchmarks verify
 The build uses checked-in Java sources. To regenerate the three 512-bit
 256-value kernels and the width-specific methods in `Fallback256.java`, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
-To regenerate the width-specific methods in `PreferredUnpack.java`, run
-`python3 tools/fallback128/generate.py`.
+To regenerate the 128-value unpackers in `Fallback128.java`, run
+`python3 tools/fallback128/generate.py`. Both fallback decoders use
+`PreferredVectorSupport.java` for 16-bit loads and prefix sums.
 
 ## Benchmarks
 

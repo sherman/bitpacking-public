@@ -388,3 +388,35 @@ The 3,072 JMH smoke cases passed. HotSpot 25.0.1 inlined all 16 forwarding metho
 **Diagnostic limit.** With `-XX:UseAVX=0 -XX:MaxVectorSize=8`, the additional mixed-size stress check crashed HotSpot C2 compiling `VectorSupport.convert` on both `732e707` and the renamed build. Both passed with C1. At that limit with ordinary tiered compilation, the isolated 256-value check passed all 2,560 blocks. Another 768 width checks confirmed that `Fallback256` used `Fallback128` across both halves of each block. No kernel changes were made to work around the existing JVM issue.
 
 **Local commit.** At the user's request, Codex verified the source tree against the tested build and grouped the public API, fallback rename, tests, benchmarks and documentation into one commit. The benchmark archives and IDE file stay untracked.
+
+## PreferredUnpack documentation
+
+The user chose to keep `PreferredUnpack` intact. Codex updated its Javadoc to distinguish the generated 128-value decoder from the 16-bit loads and delta restoration shared by both block sizes. The links resolved, regeneration preserved the comment and compiling without debug information produced identical class files.
+
+## Fallback decoder organization
+
+The user subsequently approved moving the generated 128-value unpackers into `Fallback128`, mirroring `Fallback256`. This supersedes the earlier decision to keep the class intact. Codex owns the refactor and verification. Keep only common operations in `PreferredVectorSupport`, preserve the Javadoc distinction, and check generated sources, byte compatibility, inlining and performance against the existing layout. Leave the public API and algorithms unchanged.
+
+Codex moved all 32 generated unpackers, their width switch and the 128-value short loads into `Fallback128`. A lazy holder keeps its one- and three-byte shuffles out of scalar packing, width detection and 256-value decoding. The shared class contains the preferred species used by the helpers, little-endian array views, shuffle construction, 16-bit loads and delta restoration. Both generators and the README follow this layout.
+
+**Inlining.** On HotSpot 25.0.1, the 121 named fallback methods retained their instructions after accounting for symbol changes, constant pool indices and load width. Four wider constant loads grew `unpack16` from 258 to 262 bytecode bytes, below the 325-byte hot inlining limit. All 571 mixed-width and 2,333 fixed-width C2 decisions compared within the codec matched the baseline. All 14 eligible 128-value width kernels inlined when hot individually under AVX2, AVX disabled and forced fallback on AVX-512. The new test guards these kernels, both block entry points and the hot helpers against bytecode growth.
+
+**Compatibility.** Both generators reproduced the sources, doclint passed, and the public API and specialized AVX-512 classes are byte-identical to the baseline. All 335 tests passed in clean and benchmark builds, forced fallback, `UseAVX=2`, `UseAVX=1`, `UseAVX=0` and the 64-bit vector limit. A temporary 260-byte limit made the new test fail on `unpack16` as intended. Restoring the default made it pass.
+
+An external client compiled against the old layout matched 5,120 blocks per configuration. An independent bit reader agreed with all 327,680 decodes per configuration across both sizes, every width, the five public overloads and guarded offsets. These checks ran in the six configurations above, using C1 for the extra 64-bit checks due to the earlier HotSpot issue. The normal 64-bit test suite used tiered compilation. Warmed mixed- and fixed-width probes recorded zero allocated bytes on the calling thread.
+
+**Timing.** All 3,072 JMH smoke cases passed. An initial comparison of 14 decode workloads on AVX2 and with AVX disabled showed no significant regression after Holm adjustment. Some mixed-width AVX2 results varied considerably between forks. Codex repeated those three 128-value workloads with the repository harness on CPU 2, using G1, 64-byte alignment, five 350 ms warmups and three 250 ms measurements per fork. Each operation decoded two cycles of widths 1, 3, 8, 13, 16, 24 and 31. Each mode used 12 independently randomized ABBA or BAAB groups of four JVM forks. The table shows geometric means in ns per block and the harness's two-sided 95% sign-flip intervals for the change in time.
+
+| Mode | Previous | Refactored | Change | 95% interval |
+|---|---:|---:|---:|---:|
+| Plain | 8.834 | 8.776 | −0.66% | −2.08% to +0.68% |
+| Sorted | 19.865 | 19.810 | −0.28% | −1.72% to +0.99% |
+| Strictly sorted | 20.778 | 20.256 | −2.51% | −7.70% to +1.63% |
+
+All three intervals include zero. These timings show no repeatable slowdown and leave small changes unresolved. The README's fixed-width measurements describe a different workload and remain unchanged.
+
+**256-value packing.** Codex rejected moving `Fallback256.S` into the shared class. With AVX disabled, HotSpot 25.0.1 emitted five extra `movdqu` instructions in `pack20` after warming up all widths and modes. A fixed-width warmup hid this difference. A separate plain 20-bit diagnostic on CPU 2 with `-Xbatch` measured a 4.28% regression across eight four-JVM groups (95% interval +3.73% to +4.78%). Testing eight field layouts isolated the change to the integer species. The final implementation retains the original local preferred species and lane count in `Fallback256`. The 128-value classes and benchmark callers are byte-identical to the timed build.
+
+**Complete.** Repeating the same 20-bit diagnostic on the final layout produced matching instructions across all 32 JVMs and 20.537 vs 20.538 ns per block (+0.006%, 95% interval −0.86% to +0.80%). All 279 encoding inlining decisions matched. For each of the three vector configurations, the 32 unpackers in each class and 32 packers in `Fallback256` matched the baseline after normalizing addresses, padding and the source order of commutative vector ORs. Codex rechecked the generated sources, builds, tests, compatibility probes and JMH smoke cases after restoring the local species.
+
+**Local commit.** At the user's request, Codex verified the sources, generators and README against the tested build and grouped the fallback refactor, inlining test and documentation in one commit. The benchmark archives and IDE file remain untracked.
