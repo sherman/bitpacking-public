@@ -18,9 +18,10 @@ final class Fallback256 {
     // Use scalar words for 64-bit vectors and vector sizes that cannot tile all 16 streams.
     private static final boolean USE_PREFERRED = LANES >= 4 && FULL_GROUPS;
     private static final VectorShuffle<Integer> PREVIOUS = VectorShuffle.fromOp(S, i -> Math.max(i - 1, 0));
-    // Compact the two low bytes of each 32-bit lane into the first half of a vector.
-    private static final VectorShuffle<Byte> SHORTS = VectorShuffle.fromOp(B, i -> (i / 2 % LANES) * 4 + i % 2);
-    private static final VectorMask<Byte> LOW_HALF = B.indexInRange(0, LANES * 2);
+    // At odd widths, eight or sixteen streams end in one half-width vector of shorts.
+    private static final VectorSpecies<Short> SHORTS = LANES == 16 ? ShortVector.SPECIES_256 : ShortVector.SPECIES_128;
+    // For four streams, compact the low bytes into a long to avoid allocating a 64-bit vector.
+    private static final VectorShuffle<Byte> COMPACT_SHORTS = VectorShuffle.fromOp(B, i -> (i / 2 % LANES) * 4 + i % 2);
 
     private Fallback256() {}
 
@@ -157,7 +158,7 @@ final class Fallback256 {
     }
 
     private static void pack1(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
             IntVector v0 = (mode == PLAIN
@@ -199,21 +200,17 @@ final class Fallback256 {
                 .or(v8.lanewise(LSHL, 8).or(v9.lanewise(LSHL, 9)).or(v10.lanewise(LSHL, 10).or(v11.lanewise(LSHL, 11)))
                     .or(v12.lanewise(LSHL, 12).or(v13.lanewise(LSHL, 13)).or(v14.lanewise(LSHL, 14).or(v15.lanewise(LSHL, 15)))));
             int tail = dst + 2 * lane;
-            ByteVector bytes = w0.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w0.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w0.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack2(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -260,7 +257,7 @@ final class Fallback256 {
     }
 
     private static void pack3(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -305,21 +302,17 @@ final class Fallback256 {
             IntVector w1 = v10.lanewise(LSHR, 2).or(v11.lanewise(LSHL, 1).or(v12.lanewise(LSHL, 4)))
                 .or(v13.lanewise(LSHL, 7).or(v14.lanewise(LSHL, 10).or(v15.lanewise(LSHL, 13))));
             int tail = dst + 64 + 2 * lane;
-            ByteVector bytes = w1.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w1.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w1.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack4(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -367,7 +360,7 @@ final class Fallback256 {
     }
 
     private static void pack5(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -413,21 +406,17 @@ final class Fallback256 {
             IntVector v15 = (mode == PLAIN ? x15 : x15.sub(IntVector.fromArray(S, in, ip + 239)).sub(mode - 1));
             IntVector w2 = v12.lanewise(LSHR, 4).or(v13.lanewise(LSHL, 1)).or(v14.lanewise(LSHL, 6).or(v15.lanewise(LSHL, 11)));
             int tail = dst + 128 + 2 * lane;
-            ByteVector bytes = w2.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w2.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w2.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack6(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -478,7 +467,7 @@ final class Fallback256 {
     }
 
     private static void pack7(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -526,21 +515,17 @@ final class Fallback256 {
             IntVector v15 = (mode == PLAIN ? x15 : x15.sub(IntVector.fromArray(S, in, ip + 239)).sub(mode - 1));
             IntVector w3 = v13.lanewise(LSHR, 5).or(v14.lanewise(LSHL, 2).or(v15.lanewise(LSHL, 9)));
             int tail = dst + 192 + 2 * lane;
-            ByteVector bytes = w3.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w3.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w3.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack8(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -590,7 +575,7 @@ final class Fallback256 {
     }
 
     private static void pack9(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -640,21 +625,17 @@ final class Fallback256 {
             IntVector v15 = (mode == PLAIN ? x15 : x15.sub(IntVector.fromArray(S, in, ip + 239)).sub(mode - 1));
             IntVector w4 = v14.lanewise(LSHR, 2).or(v15.lanewise(LSHL, 7));
             int tail = dst + 256 + 2 * lane;
-            ByteVector bytes = w4.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w4.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w4.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack10(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -706,7 +687,7 @@ final class Fallback256 {
     }
 
     private static void pack11(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -756,21 +737,17 @@ final class Fallback256 {
             IntVector v15 = (mode == PLAIN ? x15 : x15.sub(IntVector.fromArray(S, in, ip + 239)).sub(mode - 1));
             IntVector w5 = v14.lanewise(LSHR, 6).or(v15.lanewise(LSHL, 5));
             int tail = dst + 320 + 2 * lane;
-            ByteVector bytes = w5.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w5.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w5.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack12(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -824,7 +801,7 @@ final class Fallback256 {
     }
 
     private static void pack13(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -876,21 +853,17 @@ final class Fallback256 {
             IntVector v15 = (mode == PLAIN ? x15 : x15.sub(IntVector.fromArray(S, in, ip + 239)).sub(mode - 1));
             IntVector w6 = v14.lanewise(LSHR, 10).or(v15.lanewise(LSHL, 3));
             int tail = dst + 384 + 2 * lane;
-            ByteVector bytes = w6.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w6.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w6.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack14(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -946,7 +919,7 @@ final class Fallback256 {
     }
 
     private static void pack15(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1000,21 +973,17 @@ final class Fallback256 {
             IntVector v15 = (mode == PLAIN ? x15 : x15.sub(IntVector.fromArray(S, in, ip + 239)).sub(mode - 1));
             IntVector w7 = v14.lanewise(LSHR, 14).or(v15.lanewise(LSHL, 1));
             int tail = dst + 448 + 2 * lane;
-            ByteVector bytes = w7.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w7.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w7.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack16(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1072,7 +1041,7 @@ final class Fallback256 {
     }
 
     private static void pack17(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1128,21 +1097,17 @@ final class Fallback256 {
             w7.reinterpretAsBytes().intoArray(out, op + 448);
             IntVector w8 = v15.lanewise(LSHR, 1);
             int tail = dst + 512 + 2 * lane;
-            ByteVector bytes = w8.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w8.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w8.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack18(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1202,7 +1167,7 @@ final class Fallback256 {
     }
 
     private static void pack19(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1260,21 +1225,17 @@ final class Fallback256 {
             w8.reinterpretAsBytes().intoArray(out, op + 512);
             IntVector w9 = v15.lanewise(LSHR, 3);
             int tail = dst + 576 + 2 * lane;
-            ByteVector bytes = w9.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w9.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w9.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack20(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1336,7 +1297,7 @@ final class Fallback256 {
     }
 
     private static void pack21(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1396,21 +1357,17 @@ final class Fallback256 {
             w9.reinterpretAsBytes().intoArray(out, op + 576);
             IntVector w10 = v15.lanewise(LSHR, 5);
             int tail = dst + 640 + 2 * lane;
-            ByteVector bytes = w10.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w10.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w10.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack22(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1474,7 +1431,7 @@ final class Fallback256 {
     }
 
     private static void pack23(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1536,21 +1493,17 @@ final class Fallback256 {
             w10.reinterpretAsBytes().intoArray(out, op + 640);
             IntVector w11 = v15.lanewise(LSHR, 7);
             int tail = dst + 704 + 2 * lane;
-            ByteVector bytes = w11.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w11.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w11.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack24(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1616,7 +1569,7 @@ final class Fallback256 {
     }
 
     private static void pack25(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1680,21 +1633,17 @@ final class Fallback256 {
             w11.reinterpretAsBytes().intoArray(out, op + 704);
             IntVector w12 = v15.lanewise(LSHR, 9);
             int tail = dst + 768 + 2 * lane;
-            ByteVector bytes = w12.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w12.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w12.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack26(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1762,7 +1711,7 @@ final class Fallback256 {
     }
 
     private static void pack27(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1828,21 +1777,17 @@ final class Fallback256 {
             w12.reinterpretAsBytes().intoArray(out, op + 768);
             IntVector w13 = v15.lanewise(LSHR, 11);
             int tail = dst + 832 + 2 * lane;
-            ByteVector bytes = w13.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w13.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w13.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack28(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1912,7 +1857,7 @@ final class Fallback256 {
     }
 
     private static void pack29(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -1980,21 +1925,17 @@ final class Fallback256 {
             w13.reinterpretAsBytes().intoArray(out, op + 832);
             IntVector w14 = v15.lanewise(LSHR, 13);
             int tail = dst + 896 + 2 * lane;
-            ByteVector bytes = w14.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w14.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w14.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack30(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -2066,7 +2007,7 @@ final class Fallback256 {
     }
 
     private static void pack31(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -2136,21 +2077,17 @@ final class Fallback256 {
             w14.reinterpretAsBytes().intoArray(out, op + 896);
             IntVector w15 = v15.lanewise(LSHR, 15);
             int tail = dst + 960 + 2 * lane;
-            ByteVector bytes = w15.reinterpretAsBytes().rearrange(SHORTS);
-            if (LANES == 16) {
-                bytes.intoArray(out, tail, LOW_HALF);
+            if (LANES == 4) {
+                ByteVector bytes = w15.reinterpretAsBytes().rearrange(COMPACT_SHORTS);
+                LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));
             } else {
-                LongVector halves = bytes.reinterpretAsLongs();
-                LONG.set(out, tail, halves.lane(0));
-                if (LANES == 8) {
-                    LONG.set(out, tail + 8, halves.lane(1));
-                }
+                ((ShortVector) w15.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);
             }
         }
     }
 
     private static void pack32(int[] in, int src, byte[] out, int dst, int mode, int initial) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + lane;
             int op = dst + 4 * lane;
             IntVector x0 = IntVector.fromArray(S, in, ip + 0);
@@ -2261,7 +2198,7 @@ final class Fallback256 {
     }
 
     private static void unpack1(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int op = dst + lane;
             IntVector w0 = lane == 0 ? head2(in, src) : tail2(in, src + 2 * (lane + LANES));
             w0.and(1).intoArray(out, op + 0);
@@ -2284,7 +2221,7 @@ final class Fallback256 {
     }
 
     private static void unpack2(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2308,7 +2245,7 @@ final class Fallback256 {
     }
 
     private static void unpack3(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w1 = tail2(in, src + 64 + 2 * (lane + LANES));
@@ -2333,7 +2270,7 @@ final class Fallback256 {
     }
 
     private static void unpack4(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2358,7 +2295,7 @@ final class Fallback256 {
     }
 
     private static void unpack5(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w2 = tail2(in, src + 128 + 2 * (lane + LANES));
@@ -2384,7 +2321,7 @@ final class Fallback256 {
     }
 
     private static void unpack6(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2410,7 +2347,7 @@ final class Fallback256 {
     }
 
     private static void unpack7(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w3 = tail2(in, src + 192 + 2 * (lane + LANES));
@@ -2437,7 +2374,7 @@ final class Fallback256 {
     }
 
     private static void unpack8(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2464,7 +2401,7 @@ final class Fallback256 {
     }
 
     private static void unpack9(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w4 = tail2(in, src + 256 + 2 * (lane + LANES));
@@ -2492,7 +2429,7 @@ final class Fallback256 {
     }
 
     private static void unpack10(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2520,7 +2457,7 @@ final class Fallback256 {
     }
 
     private static void unpack11(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w5 = tail2(in, src + 320 + 2 * (lane + LANES));
@@ -2549,7 +2486,7 @@ final class Fallback256 {
     }
 
     private static void unpack12(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2578,7 +2515,7 @@ final class Fallback256 {
     }
 
     private static void unpack13(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w6 = tail2(in, src + 384 + 2 * (lane + LANES));
@@ -2608,7 +2545,7 @@ final class Fallback256 {
     }
 
     private static void unpack14(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2638,7 +2575,7 @@ final class Fallback256 {
     }
 
     private static void unpack15(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w7 = tail2(in, src + 448 + 2 * (lane + LANES));
@@ -2669,7 +2606,7 @@ final class Fallback256 {
     }
 
     private static void unpack16(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2700,7 +2637,7 @@ final class Fallback256 {
     }
 
     private static void unpack17(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w8 = tail2(in, src + 512 + 2 * (lane + LANES));
@@ -2732,7 +2669,7 @@ final class Fallback256 {
     }
 
     private static void unpack18(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2764,7 +2701,7 @@ final class Fallback256 {
     }
 
     private static void unpack19(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w9 = tail2(in, src + 576 + 2 * (lane + LANES));
@@ -2797,7 +2734,7 @@ final class Fallback256 {
     }
 
     private static void unpack20(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2830,7 +2767,7 @@ final class Fallback256 {
     }
 
     private static void unpack21(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w10 = tail2(in, src + 640 + 2 * (lane + LANES));
@@ -2864,7 +2801,7 @@ final class Fallback256 {
     }
 
     private static void unpack22(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2898,7 +2835,7 @@ final class Fallback256 {
     }
 
     private static void unpack23(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w11 = tail2(in, src + 704 + 2 * (lane + LANES));
@@ -2933,7 +2870,7 @@ final class Fallback256 {
     }
 
     private static void unpack24(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -2968,7 +2905,7 @@ final class Fallback256 {
     }
 
     private static void unpack25(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w12 = tail2(in, src + 768 + 2 * (lane + LANES));
@@ -3004,7 +2941,7 @@ final class Fallback256 {
     }
 
     private static void unpack26(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -3040,7 +2977,7 @@ final class Fallback256 {
     }
 
     private static void unpack27(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w13 = tail2(in, src + 832 + 2 * (lane + LANES));
@@ -3077,7 +3014,7 @@ final class Fallback256 {
     }
 
     private static void unpack28(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -3114,7 +3051,7 @@ final class Fallback256 {
     }
 
     private static void unpack29(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w14 = tail2(in, src + 896 + 2 * (lane + LANES));
@@ -3152,7 +3089,7 @@ final class Fallback256 {
     }
 
     private static void unpack30(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -3190,7 +3127,7 @@ final class Fallback256 {
     }
 
     private static void unpack31(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w15 = tail2(in, src + 960 + 2 * (lane + LANES));
@@ -3229,7 +3166,7 @@ final class Fallback256 {
     }
 
     private static void unpack32(byte[] in, int src, int[] out, int dst) {
-        for (int lane = 0; lane < 16; lane += LANES) {
+        for (int lane = 0; lane != 16; lane += LANES) {
             int ip = src + 4 * lane;
             int op = dst + lane;
             IntVector w0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();

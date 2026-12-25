@@ -36,17 +36,15 @@ def needs_mask(row, bits, rows):
 
 
 def preferred_tail_store(value, word):
-    # The last group occupies half a vector. Masked byte stores allocate on narrow
-    # x86 vectors, so store the compacted 8 or 16 bytes with little-endian writes.
+    # Keep the conversion inline. Passing the vector to a Java helper can
+    # allocate when a large kernel exhausts HotSpot's inlining budget.
     dest = f"dst + {64 * word} + 2 * lane" if word else "dst + 2 * lane"
     yield f"int tail = {dest};"
-    yield f"ByteVector bytes = {value}.reinterpretAsBytes().rearrange(SHORTS);"
-    yield "if (LANES == 16) {"
-    yield "bytes.intoArray(out, tail, LOW_HALF);"
+    yield "if (LANES == 4) {"
+    yield f"ByteVector bytes = {value}.reinterpretAsBytes().rearrange(COMPACT_SHORTS);"
+    yield "LONG.set(out, tail, bytes.reinterpretAsLongs().lane(0));"
     yield "} else {"
-    yield "LongVector halves = bytes.reinterpretAsLongs();"
-    yield "LONG.set(out, tail, halves.lane(0));"
-    yield "if (LANES == 8) { LONG.set(out, tail + 8, halves.lane(1)); }"
+    yield f"((ShortVector) {value}.convertShape(I2S, SHORTS, 0)).reinterpretAsBytes().intoArray(out, tail);"
     yield "}"
 
 
@@ -234,7 +232,9 @@ def preferred_methods(direction, kernel):
     yield "}"
     for bits in range(1, 33):
         yield f"private static void {direction}{bits}({arrays}{params}) {{"
-        yield "for (int lane = 0; lane < 16; lane += LANES) {"
+        # FULL_GROUPS guarantees that LANES divides 16. With < 16, HotSpot 25
+        # unrolls both AVX2 groups, duplicating bounds checks and spilling vectors.
+        yield "for (int lane = 0; lane != 16; lane += LANES) {"
         if packing:
             yield "int ip = src + lane;"
             if bits > 1:
