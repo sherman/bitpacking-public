@@ -1695,6 +1695,12 @@ final class Fallback256 {
             IntVector v8 = (mode == PLAIN ? x8 : x8.sub(IntVector.fromArray(S, in, ip + 127)).sub(mode - 1)).and(67108863);
             IntVector w6 = v7.lanewise(LSHR, 10).or(v8.lanewise(LSHL, 16));
             w6.reinterpretAsBytes().intoArray(out, op + 384);
+        }
+        for (int lane = 0; lane != 16; lane += LANES) {
+            int ip = src + lane;
+            int op = dst + 4 * lane;
+            IntVector x8 = IntVector.fromArray(S, in, ip + 128);
+            IntVector v8 = (mode == PLAIN ? x8 : x8.sub(IntVector.fromArray(S, in, ip + 127)).sub(mode - 1)).and(67108863);
             IntVector x9 = IntVector.fromArray(S, in, ip + 144);
             IntVector v9 = (mode == PLAIN ? x9 : x9.sub(IntVector.fromArray(S, in, ip + 143)).sub(mode - 1)).and(67108863);
             IntVector w7 = v8.lanewise(LSHR, 16).or(v9.lanewise(LSHL, 10));
@@ -1989,6 +1995,12 @@ final class Fallback256 {
             IntVector v8 = (mode == PLAIN ? x8 : x8.sub(IntVector.fromArray(S, in, ip + 127)).sub(mode - 1)).and(1073741823);
             IntVector w7 = v7.lanewise(LSHR, 14).or(v8.lanewise(LSHL, 16));
             w7.reinterpretAsBytes().intoArray(out, op + 448);
+        }
+        for (int lane = 0; lane != 16; lane += LANES) {
+            int ip = src + lane;
+            int op = dst + 4 * lane;
+            IntVector x8 = IntVector.fromArray(S, in, ip + 128);
+            IntVector v8 = (mode == PLAIN ? x8 : x8.sub(IntVector.fromArray(S, in, ip + 127)).sub(mode - 1)).and(1073741823);
             IntVector x9 = IntVector.fromArray(S, in, ip + 144);
             IntVector v9 = (mode == PLAIN ? x9 : x9.sub(IntVector.fromArray(S, in, ip + 143)).sub(mode - 1)).and(1073741823);
             IntVector w8 = v8.lanewise(LSHR, 16).or(v9.lanewise(LSHL, 14));
@@ -2061,6 +2073,12 @@ final class Fallback256 {
             IntVector v8 = (mode == PLAIN ? x8 : x8.sub(IntVector.fromArray(S, in, ip + 127)).sub(mode - 1)).and(2147483647);
             IntVector w7 = v7.lanewise(LSHR, 7).or(v8.lanewise(LSHL, 24));
             w7.reinterpretAsBytes().intoArray(out, op + 448);
+        }
+        for (int lane = 0; lane != 16; lane += LANES) {
+            int ip = src + lane;
+            int op = dst + 4 * lane;
+            IntVector x8 = IntVector.fromArray(S, in, ip + 128);
+            IntVector v8 = (mode == PLAIN ? x8 : x8.sub(IntVector.fromArray(S, in, ip + 127)).sub(mode - 1)).and(2147483647);
             IntVector x9 = IntVector.fromArray(S, in, ip + 144);
             IntVector v9 = (mode == PLAIN ? x9 : x9.sub(IntVector.fromArray(S, in, ip + 143)).sub(mode - 1)).and(2147483647);
             IntVector w8 = v8.lanewise(LSHR, 8).or(v9.lanewise(LSHL, 23));

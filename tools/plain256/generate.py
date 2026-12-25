@@ -48,11 +48,13 @@ def preferred_tail_store(value, word):
     yield "}"
 
 
-def pack(bits, rows, mode, preferred=False):
+def pack(bits, rows, mode, preferred=False, words=None):
+    if words is None:
+        words = range((rows * bits + 31) // 32)
     loaded = set()
-    for start in range(0, rows * bits, 32):
+    for word in words:
+        start = word * 32
         stop = min(start + 32, rows * bits)
-        word = start // 32
         terms = []
         # A field crossing a word boundary contributes to both adjacent words.
         for row in range(start // bits, (stop - 1) // bits + 1):
@@ -242,20 +244,33 @@ def preferred_methods(direction, kernel):
         yield "}"
     for bits in range(1, 33):
         yield f"private static void {direction}{bits}({arrays}{params}) {{"
-        # FULL_GROUPS guarantees that LANES divides 16. With < 16, HotSpot 25
-        # unrolls both AVX2 groups, duplicating bounds checks and spilling vectors.
-        yield "for (int lane = 0; lane != 16; lane += LANES) {"
-        if packing:
-            yield "int ip = src + lane;"
-            if bits > 1:
-                yield "int op = dst + 4 * lane;"
+        # Two shorter loops avoid vector spills at these widths on HotSpot 25 with AVX2.
+        # A field spanning the split is loaded by both loops.
+        if packing and bits in (26, 30, 31):
+            words = range((bits + 1) // 2)
+            middle = (len(words) + 1) // 2
+            for group in (words[:middle], words[middle:]):
+                body = pack(bits, 16, PLAIN, preferred=True, words=group)
+                yield from preferred_group(bits, packing, body)
         else:
-            if bits > 1:
-                yield "int ip = src + 4 * lane;"
-            yield "int op = dst + lane;"
-        yield from kernel(bits, 16, PLAIN, preferred=True)
+            yield from preferred_group(bits, packing, kernel(bits, 16, PLAIN, preferred=True))
         yield "}"
-        yield "}"
+
+
+def preferred_group(bits, packing, body):
+    # FULL_GROUPS guarantees that LANES divides 16. With < 16, HotSpot 25
+    # unrolls both AVX2 groups, duplicating bounds checks and spilling vectors.
+    yield "for (int lane = 0; lane != 16; lane += LANES) {"
+    if packing:
+        yield "int ip = src + lane;"
+        if bits > 1:
+            yield "int op = dst + 4 * lane;"
+    else:
+        if bits > 1:
+            yield "int ip = src + 4 * lane;"
+        yield "int op = dst + lane;"
+    yield from body
+    yield "}"
 
 
 def generate_fallback():
