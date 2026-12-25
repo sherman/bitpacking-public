@@ -223,13 +223,23 @@ def preferred_methods(direction, kernel):
     arrays = "int[] in, int src, byte[] out, int dst" if packing else "byte[] in, int src, int[] out, int dst"
     params = ", int mode, int initial" if packing else ""
     extra = ", mode, initial" if packing else ""
-    yield f"private static void {direction}Preferred({arrays}, int bits{params}) {{"
-    yield "switch (bits) {"
-    for bits in range(1, 33):
-        yield f"case {bits} -> {direction}{bits}(in, src, out, dst{extra});"
-    yield 'default -> throw new IllegalArgumentException("Invalid width");'
-    yield "}"
-    yield "}"
+    # Keep both pack switches below the default HotSpot hot inlining limit.
+    if packing:
+        call = "(in, src, out, dst, bits, mode, initial);"
+        yield f"private static void packPreferred({arrays}, int bits{params}) {{"
+        yield f"if (bits <= 16) {{ packLow{call} }} else {{ packHigh{call} }}"
+        yield "}"
+        switches = (("packLow", 1, 16), ("packHigh", 17, 32))
+    else:
+        switches = (("unpackPreferred", 1, 32),)
+    for name, first, last in switches:
+        yield f"private static void {name}({arrays}, int bits{params}) {{"
+        yield "switch (bits) {"
+        for bits in range(first, last + 1):
+            yield f"case {bits} -> {direction}{bits}(in, src, out, dst{extra});"
+        yield 'default -> throw new IllegalArgumentException("Invalid width");'
+        yield "}"
+        yield "}"
     for bits in range(1, 33):
         yield f"private static void {direction}{bits}({arrays}{params}) {{"
         # FULL_GROUPS guarantees that LANES divides 16. With < 16, HotSpot 25

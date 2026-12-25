@@ -33,6 +33,11 @@ class KernelInliningTest {
     }
 
     @Test
+    void fallbackPackDispatchFitsTheInliningLimit() throws Exception {
+        assertFitsInliningLimit(Fallback256.class, Pattern.compile("pack|packPreferred|packLow|packHigh"), 4);
+    }
+
+    @Test
     void fallbackDecodersFitTheInliningLimit() throws Exception {
         // The 128-value dispatcher can inline widths 1–12, 16 and 32 when one width is hot.
         Pattern decoders = Pattern.compile("unpack([1-9]|1[0-2]|16|32)?|shortBlock[123]|tail[13]");
