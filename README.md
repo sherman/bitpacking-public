@@ -53,9 +53,10 @@ read and write the same bytes.
 
 The fallback uses `IntVector.SPECIES_PREFERRED` to process several of the 16
 streams at a time. A 256-bit vector covers eight streams. At that vector
-width, `BitPacker256.compress` unrolls both groups of eight streams for each
-bit width. The caller supplies the width and the output keeps the same
-16-stream layout.
+width, `BitPacker256.compress` unrolls both groups of eight streams. All
+three 256-value decoders use the same unrolled unpacker, writing each row
+as two adjacent groups of eight integers. Blocks written with AVX-512
+can be read directly with AVX2 and vice versa.
 
 | Block size | Width detection and compression | Decompression |
 |---|---|---|
@@ -168,7 +169,8 @@ methods in `Fallback256.java`, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
 To regenerate the 128-value unpackers in `Fallback128.java`, run
 `python3 tools/fallback128/generate.py`. Both fallback decoders use
-`PreferredVectorSupport.java` for 16-bit loads and prefix sums.
+`PreferredVectorSupport.java` for prefix sums. The eight-lane 256-value
+unpacker loads its 16-bit tails directly.
 
 ## Benchmarks
 
@@ -267,6 +269,11 @@ The [AVX2 plain compression experiment](benchmarks/experiments/avx2-plain256/REA
 compares Java with Rust `BitPacker8x` at all 32 widths, using a single call
 and a caller loop over 16 blocks. It also preserves the experimental
 eight-stream encoder and the earlier batch measurements.
+
+The [AVX2 decoder comparison](benchmarks/experiments/avx2-plain256/decoding.md)
+measures the public API before and after the shared unpacker change.
+Open the [interactive chart](benchmarks/experiments/avx2-plain256/compare.html)
+locally to compare both formats, all three modes and Rust by bit width.
 
 ### Sorted256 comparison
 

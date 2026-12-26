@@ -106,6 +106,20 @@ class Plain256Test {
 
     @ParameterizedTest
     @MethodSource("widths")
+    void rejectsShortDecompressionRangesBeforeWriting(int bits) {
+        byte[] packed = new byte[BitPacker256.compressedBlockSize(bits) + 1];
+        int[] values = new int[BitPacker256.BLOCK_LEN + 1];
+        Arrays.fill(values, -1);
+        int[] original = values.clone();
+
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompress(packed, 2, values, 1, bits));
+        assertArrayEquals(original, values);
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompress(packed, 1, values, 2, bits));
+        assertArrayEquals(original, values);
+    }
+
+    @ParameterizedTest
+    @MethodSource("widths")
     void rejectsShortCompressionRanges(int bits) {
         int[] values = new int[BitPacker256.BLOCK_LEN + 1];
         int size = BitPacker256.compressedBlockSize(bits);

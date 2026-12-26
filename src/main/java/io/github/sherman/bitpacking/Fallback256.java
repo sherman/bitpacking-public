@@ -54,7 +54,9 @@ final class Fallback256 {
     }
 
     static void unpack(byte[] in, int ip, int[] out, int op, int bits, int mode, int initial) {
-        if (USE_PREFERRED) {
+        if (LANES == 8) {
+            Plain256EightLaneKernels.unpack(in, ip, out, op, bits);
+        } else if (USE_PREFERRED) {
             unpackPreferred(in, ip, out, op, bits);
         } else {
             unpackStreams(in, ip, out, op, bits);

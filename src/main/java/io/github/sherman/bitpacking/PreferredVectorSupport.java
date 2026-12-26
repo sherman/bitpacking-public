@@ -9,7 +9,7 @@ import jdk.incubator.vector.*;
 
 /**
  * Shared operations for the 16 interleaved streams in {@link Fallback128} and {@link Fallback256}.
- * Both decoders use the same preferred vector species and 16-bit tail loads.
+ * The generic unpackers share the preferred vector species and 16-bit tail loads.
  * Sorted modes reconstruct values from deltas in the output array.
  */
 final class PreferredVectorSupport {

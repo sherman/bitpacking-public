@@ -261,9 +261,57 @@ def pack_eight_lanes(bits):
                 yield "VarHandle.acquireFence();"
 
 
+def load_eight_lanes(bits, word, lane):
+    if word < bits // 2:
+        return f"ByteVector.fromArray(B, in, ip + {64 * word + 4 * lane}).reinterpretAsInts()"
+    # Odd widths end with two adjacent 16-byte vectors of unsigned shorts.
+    return (f"(IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + {64 * word + 2 * lane})"
+            ".reinterpretAsShorts().convertShape(ZERO_EXTEND_S2I, S, 0)")
+
+
+def unpack_eight_lanes(bits):
+    """Write both halves of each row consecutively, including fields spanning two words."""
+    if bits <= 2:
+        # All rows share a single word per stream. Reload once per four rows
+        # to limit the number of live vectors without spilling on HotSpot 25.
+        for start in range(0, 16, 4):
+            yield "{"
+            for lane in (0, 8):
+                yield f"IntVector v{lane} = {load_eight_lanes(bits, 0, lane)};"
+            for row in range(start, start + 4):
+                for lane in (0, 8):
+                    value = shift(f"v{lane}", -row * bits)
+                    if needs_mask(row, bits, 16):
+                        value += f".and({(1 << bits) - 1})"
+                    yield f"{value}.intoArray(out, op + {row * 16 + lane});"
+            if start + 4 < 16:
+                yield "VarHandle.acquireFence();"
+            yield "}"
+        return
+
+    loaded = set()
+    for row in range(16):
+        first, offset = divmod(row * bits, 32)
+        last = ((row + 1) * bits - 1) // 32
+        for lane in (0, 8):
+            for word in range(first, last + 1):
+                if (word, lane) not in loaded:
+                    yield f"IntVector v{word}_{lane} = {load_eight_lanes(bits, word, lane)};"
+                    loaded.add((word, lane))
+            value = shift(f"v{first}_{lane}", -offset)
+            if last != first:
+                high = f"v{last}_{lane}"
+                part = f"{high}.add({high})" if offset == 31 else shift(high, 32 - offset)
+                value += f".or({part})"
+            if needs_mask(row, bits, 16):
+                value += f".and({(1 << bits) - 1})"
+            yield f"{value}.intoArray(out, op + {row * 16 + lane});"
+        if row != 15:
+            yield "VarHandle.acquireFence();"
+
+
 def generate_eight_lane_plain():
     name = "Plain256EightLaneKernels"
-    args = "int[] in, int ip, byte[] out, int op"
     header = f"""package io.github.sherman.bitpacking;
 
 import static jdk.incubator.vector.VectorOperators.*;
@@ -276,10 +324,16 @@ import jdk.incubator.vector.*;
 // schedules ahead of the stores. This avoids vector spills without hardware fences.
 final class {name} {{
     private static final VectorSpecies<Integer> S = IntVector.SPECIES_PREFERRED;
+    private static final VectorSpecies<Byte> B = ByteVector.SPECIES_PREFERRED;
     private {name}() {{}}"""
-    lines = [header, *dispatch("pack", args)]
-    for bits in range(1, 33):
-        lines.extend([f"private static void pack{bits}({args}) {{", *pack_eight_lanes(bits), "}"])
+    lines = [header]
+    for direction, args, kernel in (
+        ("pack", "int[] in, int ip, byte[] out, int op", pack_eight_lanes),
+        ("unpack", "byte[] in, int ip, int[] out, int op", unpack_eight_lanes),
+    ):
+        lines.extend(dispatch(direction, args))
+        for bits in range(1, 33):
+            lines.extend([f"private static void {direction}{bits}({args}) {{", *kernel(bits), "}"])
     (PACKAGE / f"{name}.java").write_text("\n".join([*lines, "}", ""]), encoding="utf-8")
 
 

@@ -38,6 +38,11 @@ class KernelInliningTest {
     }
 
     @Test
+    void eightLaneDispatchFitsTheInliningLimit() throws Exception {
+        assertFitsInliningLimit(Plain256EightLaneKernels.class, Pattern.compile("(pack|unpack)(Low|High)?"), 6);
+    }
+
+    @Test
     void fallbackDecodersFitTheInliningLimit() throws Exception {
         // The 128-value dispatcher can inline widths 1–12, 16 and 32 when one width is hot.
         Pattern decoders = Pattern.compile("unpack([1-9]|1[0-2]|16|32)?|shortBlock[123]|tail[13]");

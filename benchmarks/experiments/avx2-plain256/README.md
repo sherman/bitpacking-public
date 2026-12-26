@@ -1,5 +1,9 @@
 # Plain compression of 256 integers on AVX2
 
+The library keeps the 16-stream format. See the [decoder results](decoding.md)
+for the comparison with the previous implementation and the [interactive
+chart](compare.html) for both layouts across all three modes.
+
 The experimental alternative packs 256 integers into eight interleaved streams. Lane
 `s` holds values `s, s + 8, …, s + 248`. Each group stores eight little-endian
 32-bit words. Its bytes match Rust `bitpacking` 0.9.3 `BitPacker8x` for widths
