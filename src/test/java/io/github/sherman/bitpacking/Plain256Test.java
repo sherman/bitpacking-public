@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.Arrays;
 import java.util.SplittableRandom;
 import java.util.stream.IntStream;
+import jdk.incubator.vector.IntVector;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class Plain256Test {
+    private static final boolean CHECKS_WHOLE_BLOCK = IntVector.SPECIES_PREFERRED.length() != 8 || Plain256.class.desiredAssertionStatus();
+
     private static IntStream widths() {
         return IntStream.rangeClosed(1, 32);
     }
@@ -102,8 +105,36 @@ class Plain256Test {
     }
 
     @ParameterizedTest
+    @MethodSource("widths")
+    void rejectsShortCompressionRanges(int bits) {
+        int[] values = new int[BitPacker256.BLOCK_LEN + 1];
+        int size = BitPacker256.compressedBlockSize(bits);
+        byte[] packed = new byte[size + 2];
+        Arrays.fill(packed, (byte) 0xca);
+        byte[] original = packed.clone();
+
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.compress(values, 2, packed, 1, bits));
+        assertEquals(original[0], packed[0]);
+        assertEquals(original[size + 1], packed[size + 1]);
+        if (CHECKS_WHOLE_BLOCK) {
+            assertArrayEquals(original, packed);
+        }
+
+        Arrays.fill(packed, (byte) 0xca);
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.compress(values, 1, packed, 3, bits));
+        assertTrue(Arrays.equals(original, 0, 3, packed, 0, 3));
+        if (CHECKS_WHOLE_BLOCK) {
+            assertArrayEquals(original, packed);
+        }
+
+        Arrays.fill(packed, (byte) 0xca);
+        assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.compress(values, 1 << 30, packed, 1, bits));
+        assertArrayEquals(original, packed);
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = {Integer.MIN_VALUE, -1, 1, Integer.MAX_VALUE})
-    void rejectsInvalidRangesBeforeWriting(int offset) {
+    void rejectsInvalidRanges(int offset) {
         int[] values = new int[BitPacker256.BLOCK_LEN];
         byte[] packed = new byte[BitPacker256.MAX_COMPRESSED_BYTES];
         Arrays.fill(values, -1);
@@ -114,6 +145,9 @@ class Plain256Test {
         assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompress(packed, offset, values, 0, 32));
         assertThrows(IndexOutOfBoundsException.class, () -> BitPacker256.decompress(packed, 0, values, offset, 32));
         assertArrayEquals(original, values);
-        assertArrayEquals(new byte[1024], packed);
+        // A valid starting index can allow the first vectors to be written before a later access fails.
+        if (CHECKS_WHOLE_BLOCK || offset < 0 || offset >= packed.length) {
+            assertArrayEquals(new byte[1024], packed);
+        }
     }
 }

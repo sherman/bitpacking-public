@@ -34,9 +34,9 @@ Store the block size, bit width and any initial value separately.
 
 When chaining sorted blocks, pass the last value of the previous block as the
 initial value for width detection, compression, and decompression. Arithmetic
-wraps modulo 2^32. The API checks the width and buffer ranges before writing.
-The caller must ensure the values or deltas fit that width and the input is in
-the required order.
+wraps modulo 2^32. The API checks the supplied bit width. The caller must
+provide valid offsets and buffers for a complete block, ensure the values or
+deltas fit the width and supply the input in the required order.
 
 `numBits*` always returns at least `1`. A block of zeros takes 16 bytes for
 128 integers or 32 bytes for 256. The same minimum applies to constant sorted
@@ -52,8 +52,10 @@ The selection is shared across modes. For a given block size, both backends
 read and write the same bytes.
 
 The fallback uses `IntVector.SPECIES_PREFERRED` to process several of the 16
-streams at a time. A 256-bit vector covers eight streams, so two iterations
-cover the block.
+streams at a time. A 256-bit vector covers eight streams. At that vector
+width, `BitPacker256.compress` unrolls both groups of eight streams for each
+bit width. The caller supplies the width and the output keeps the same
+16-stream layout.
 
 | Block size | Width detection and compression | Decompression |
 |---|---|---|
@@ -85,6 +87,11 @@ BitPacker256.decompress(packed, 0, decoded, 0, bits);
 Encoding writes exactly `32 * bits` bytes. Decoding reads the same number.
 Both methods return the byte count. A zero block uses one bit per value.
 Compression keeps the low `bits` of each input.
+
+On the eight-lane path, `BitPacker256.compress` checks both full ranges only
+when Java assertions are enabled. Each vector access still checks its bounds.
+If compression throws, discard the output block because it may have been
+partially written.
 
 Stream `s` holds values `s, s + 16, …, s + 240`, packed least significant
 bit first. Each group contains one little-endian 32-bit word per stream.
@@ -151,11 +158,13 @@ divisible by four.
 ```sh
 mvn verify
 mvn -Dbitpacking.fallback=true test
+JDK_JAVA_OPTIONS=-XX:UseAVX=2 mvn -DenableAssertions=false test
 mvn -Pbenchmarks verify
 ```
 
 The build uses checked-in Java sources. To regenerate the three 512-bit
-256-value kernels and the width-specific methods in `Fallback256.java`, run
+256-value kernels, `Plain256EightLaneKernels.java` and the width-specific
+methods in `Fallback256.java`, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
 To regenerate the 128-value unpackers in `Fallback128.java`, run
 `python3 tools/fallback128/generate.py`. Both fallback decoders use
@@ -247,13 +256,17 @@ java --add-modules=jdk.incubator.vector -XX:UseAVX=2 -jar "$JAR" \
 `Plain256Benchmark` compares one plain `BitPacker256` call with two 128-value
 AVX-512 kernel calls. For width detection, the pair takes the maximum of the two
 widths. For encoding and decoding, both halves use the same fixed width.
-Both sides check each buffer range once per 256 integers. Divide JMH's ns/op
-by `blocks` to get ns per 256 integers.
+Divide JMH's ns/op by `blocks` to get ns per 256 integers.
 
 ```sh
 java --add-modules=jdk.incubator.vector -jar "$JAR" \
   'Plain256Benchmark\.(detect|encode|decode)(Pair|Native)$' -p bits=7 -p blocks=1,16
 ```
+
+The [AVX2 plain compression experiment](benchmarks/experiments/avx2-plain256/README.md)
+compares Java with Rust `BitPacker8x` at all 32 widths, using a single call
+and a caller loop over 16 blocks. It also preserves the experimental
+eight-stream encoder and the earlier batch measurements.
 
 ### Sorted256 comparison
 

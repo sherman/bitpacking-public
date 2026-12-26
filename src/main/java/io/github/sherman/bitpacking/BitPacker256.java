@@ -11,8 +11,8 @@ package io.github.sherman.bitpacking;
  * <p>Store the width and any initial value separately. Compression keeps the low
  * {@code bits} of each value or delta. For lossless compression, callers must
  * choose a sufficient width and supply sorted inputs in unsigned order when
- * required. Arithmetic wraps modulo 2^32. The codec checks widths and array
- * ranges before writing. Zero values or deltas require one bit.
+ * required. Arithmetic wraps modulo 2^32. Callers must supply valid array
+ * ranges for a complete block. Zero values or deltas require one bit.
  *
  * <p>Every operation processes one complete block. Array offsets count elements
  * of the corresponding array. Compression and decompression return the number
@@ -112,6 +112,9 @@ public final class BitPacker256 {
 
     /**
      * Packs one block of unsigned values.
+     * The caller must provide 256 input values and {@code 32 * bits} writable
+     * bytes starting at the supplied offsets. If compression throws, discard
+     * the output block because it may have been partially written.
      *
      * @param input     block values that fit {@code bits}
      * @param inOffset  index of the first value
@@ -119,6 +122,8 @@ public final class BitPacker256 {
      * @param outOffset index of the first destination byte
      * @param bits      bit width in [1, 32]
      * @return bytes written, equal to {@link #compressedBlockSize(int)}
+     * @throws IllegalArgumentException if the width is outside [1, 32]
+     * @throws IndexOutOfBoundsException if either range is outside its array
      */
     public static int compress(int[] input, int inOffset, byte[] output, int outOffset, int bits) {
         return Plain256.compress(input, inOffset, output, outOffset, bits);

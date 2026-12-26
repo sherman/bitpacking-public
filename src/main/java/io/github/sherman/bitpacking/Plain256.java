@@ -15,13 +15,14 @@ import jdk.incubator.vector.VectorOperators;
  * order. At odd widths, the final group uses one little-endian 16-bit word per
  * stream. Store the width separately. No padding or overreads are required.
  *
- * <p>Both offsets count elements in their respective arrays. Each operation
- * validates the width and both ranges before writing any output. Callers must
- * choose a width large enough for lossless compression.
+ * <p>Both offsets count elements in their respective arrays. Callers supply
+ * complete ranges and choose a width large enough for lossless compression.
+ * On failure, compression may have written part of the destination.
  */
 final class Plain256 {
     public static final int BLOCK_LEN = 256;
     public static final int MAX_COMPRESSED_BYTES = 1024;
+    private static final boolean EIGHT_LANES = IntVector.SPECIES_PREFERRED.length() == 8;
 
     private Plain256() {}
 
@@ -49,6 +50,14 @@ final class Plain256 {
     /** Writes the low bits of each integer and returns the number of bytes written. */
     public static int compress(int[] input, int offset, byte[] output, int dest, int bits) {
         int bytes = compressedBlockSize(bits);
+        if (EIGHT_LANES) {
+            // Check the whole block during testing. Otherwise each vector access
+            // checks its own range and a later failure can leave partial output.
+            assert Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length) == offset;
+            assert Objects.checkFromIndexSize(dest, bytes, output.length) == dest;
+            Plain256EightLaneKernels.pack(input, offset, output, dest, bits);
+            return bytes;
+        }
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(dest, bytes, output.length);
         if (USE_VECTOR_512) {
