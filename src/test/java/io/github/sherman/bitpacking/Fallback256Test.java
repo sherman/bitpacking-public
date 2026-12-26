@@ -58,6 +58,26 @@ class Fallback256Test {
     }
 
     @Test
+    void carriesASingleGapFromEveryLaneToTheEndOfTheBlock() {
+        int[] gaps = new int[256];
+        int[] decoded = new int[256];
+        int[] expected = new int[256];
+        for (int position = 0; position < gaps.length; position++) {
+            gaps[position] = 1;
+            byte[] packed = Plain256Test.packReference(gaps, 0, 1);
+            gaps[position] = 0;
+            for (int mode : new int[]{SORTED, STRICTLY_SORTED}) {
+                for (int i = 0; i < expected.length; i++) {
+                    int base = mode == SORTED ? -1 : i;
+                    expected[i] = i < position ? base : base + 1;
+                }
+                Fallback256.unpack(packed, 0, decoded, 0, 1, mode, -1);
+                assertArrayEquals(expected, decoded, "mode=" + mode + ", position=" + position);
+            }
+        }
+    }
+
+    @Test
     void decodesEveryPayloadBitInAnExactBuffer() {
         int[] expected = new int[256];
         int[] actual = new int[256];

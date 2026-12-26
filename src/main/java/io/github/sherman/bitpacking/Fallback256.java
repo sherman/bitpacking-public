@@ -62,7 +62,7 @@ final class Fallback256 {
             unpackStreams(in, ip, out, op, bits);
         }
         if (mode != PLAIN) {
-            restore(out, op, initial, mode - 1, Plain256.BLOCK_LEN);
+            restore256(out, op, initial, mode - 1);
         }
     }
 

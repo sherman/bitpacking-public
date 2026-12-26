@@ -49,7 +49,8 @@ class KernelInliningTest {
         assertFitsInliningLimit(Fallback128.class, decoders, 1 + 14 + 3 + 2);
         // All 256-value width kernels exceed the default limit. Guard their entry point and the shared helpers.
         assertFitsInliningLimit(Fallback256.class, Pattern.compile("unpack"), 1);
-        assertFitsInliningLimit(PreferredVectorSupport.class, Pattern.compile("head2|tail2|restore|restoreScalar|prefix"), 5);
+        assertFitsInliningLimit(PreferredVectorSupport.class,
+            Pattern.compile("head2|tail2|restore|restore256|restoreScalar|prefix|prefix8"), 7);
     }
 
     private static void assertFitsInliningLimit(Class<?> owner, Pattern methods, int expectedCount) throws Exception {

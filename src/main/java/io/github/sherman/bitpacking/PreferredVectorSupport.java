@@ -56,6 +56,44 @@ final class PreferredVectorSupport {
         return VectorShuffle.fromOp(S, i -> Math.max(0, (i / 2) * 2 + 1 - distance));
     }
 
+    // Load these eight-lane constants only when the preferred species has eight lanes.
+    private static final class Scan8 {
+        private static final VectorShuffle<Integer> PAIRS = VectorShuffle.fromArray(S, new int[]{0, 0, 1, 1, 0, 0, 5, 5}, 0);
+        private static final IntVector PAIR_MASK = IntVector.fromArray(S, new int[]{0, 0, -1, -1, 0, 0, -1, -1}, 0);
+        private static final IntVector HIGH_HALF = IntVector.fromArray(S, new int[]{0, 0, 0, 0, -1, -1, -1, -1}, 0);
+    }
+
+    private static IntVector prefix8(IntVector v) {
+        // Sum adjacent pairs, then finish the two four-lane prefixes independently.
+        v = v.add(v.reinterpretAsLongs().lanewise(LSHL, 32).reinterpretAsInts());
+        v = v.add(v.rearrange(Scan8.PAIRS).and(Scan8.PAIR_MASK));
+        // Lane 3 holds the low half's total. Add it only to lanes 4 through 7.
+        return v.add(IntVector.broadcast(S, 3).selectFrom(v).and(Scan8.HIGH_HALF));
+    }
+
+    static void restore256(int[] out, int op, int initial, int step) {
+        if (LANES != 8) {
+            restore(out, op, initial, step, Plain256.BLOCK_LEN);
+            return;
+        }
+        // Scan four vectors independently, then carry each lane 7 total into the next vector.
+        IntVector carry = IntVector.broadcast(S, initial);
+        for (int i = op; i < op + Plain256.BLOCK_LEN; i += 4 * LANES) {
+            IntVector a = prefix8(IntVector.fromArray(S, out, i).add(step));
+            IntVector b = prefix8(IntVector.fromArray(S, out, i + LANES).add(step));
+            IntVector c = prefix8(IntVector.fromArray(S, out, i + 2 * LANES).add(step));
+            IntVector d = prefix8(IntVector.fromArray(S, out, i + 3 * LANES).add(step));
+            a.add(carry).intoArray(out, i);
+            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(a));
+            b.add(carry).intoArray(out, i + LANES);
+            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(b));
+            c.add(carry).intoArray(out, i + 2 * LANES);
+            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(c));
+            d.add(carry).intoArray(out, i + 3 * LANES);
+            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(d));
+        }
+    }
+
     private static IntVector prefix(IntVector v) {
         // Each odd lane first holds its pair's sum. Double the span at each step.
         v = v.add(v.reinterpretAsLongs().lanewise(LSHL, 32).reinterpretAsInts());
