@@ -51,24 +51,18 @@ final class PreferredVectorSupport {
     private static final VectorMask<Integer> FROM2 = VectorMask.fromLong(S, -1L << 2);
     private static final VectorMask<Integer> FROM4 = VectorMask.fromLong(S, -1L << 4);
     private static final VectorMask<Integer> FROM8 = VectorMask.fromLong(S, -1L << 8);
+    // Expand once so the eight-lane scan clears unused lanes with integer ANDs.
+    private static final Vector<Integer> MASK2 = FROM2.toVector();
+    private static final Vector<Integer> MASK4 = FROM4.toVector();
 
     private static VectorShuffle<Integer> previousPair(int distance) {
         return VectorShuffle.fromOp(S, i -> Math.max(0, (i / 2) * 2 + 1 - distance));
     }
 
-    // Load these eight-lane constants only when the preferred species has eight lanes.
-    private static final class Scan8 {
-        private static final VectorShuffle<Integer> PAIRS = VectorShuffle.fromArray(S, new int[]{0, 0, 1, 1, 0, 0, 5, 5}, 0);
-        private static final IntVector PAIR_MASK = IntVector.fromArray(S, new int[]{0, 0, -1, -1, 0, 0, -1, -1}, 0);
-        private static final IntVector HIGH_HALF = IntVector.fromArray(S, new int[]{0, 0, 0, 0, -1, -1, -1, -1}, 0);
-    }
-
     private static IntVector prefix8(IntVector v) {
-        // Sum adjacent pairs, then finish the two four-lane prefixes independently.
         v = v.add(v.reinterpretAsLongs().lanewise(LSHL, 32).reinterpretAsInts());
-        v = v.add(v.rearrange(Scan8.PAIRS).and(Scan8.PAIR_MASK));
-        // Lane 3 holds the low half's total. Add it only to lanes 4 through 7.
-        return v.add(IntVector.broadcast(S, 3).selectFrom(v).and(Scan8.HIGH_HALF));
+        v = v.add(v.rearrange(BACK2).and(MASK2));
+        return v.add(v.rearrange(BACK4).and(MASK4));
     }
 
     static void restore256(int[] out, int op, int initial, int step) {
@@ -76,7 +70,9 @@ final class PreferredVectorSupport {
             restore(out, op, initial, step, Plain256.BLOCK_LEN);
             return;
         }
-        // Scan four vectors independently, then carry each lane 7 total into the next vector.
+        // Keep the lane index in a register. A separate per-vector carry helper
+        // can prevent HotSpot from eliminating the temporary vector objects.
+        IntVector last = IntVector.broadcast(S, LANES - 1);
         IntVector carry = IntVector.broadcast(S, initial);
         for (int i = op; i < op + Plain256.BLOCK_LEN; i += 4 * LANES) {
             IntVector a = prefix8(IntVector.fromArray(S, out, i).add(step));
@@ -84,13 +80,13 @@ final class PreferredVectorSupport {
             IntVector c = prefix8(IntVector.fromArray(S, out, i + 2 * LANES).add(step));
             IntVector d = prefix8(IntVector.fromArray(S, out, i + 3 * LANES).add(step));
             a.add(carry).intoArray(out, i);
-            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(a));
+            carry = carry.add(last.selectFrom(a));
             b.add(carry).intoArray(out, i + LANES);
-            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(b));
+            carry = carry.add(last.selectFrom(b));
             c.add(carry).intoArray(out, i + 2 * LANES);
-            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(c));
+            carry = carry.add(last.selectFrom(c));
             d.add(carry).intoArray(out, i + 3 * LANES);
-            carry = carry.add(IntVector.broadcast(S, LANES - 1).selectFrom(d));
+            carry = carry.add(last.selectFrom(d));
         }
     }
 
