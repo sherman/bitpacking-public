@@ -53,8 +53,13 @@ read and write the same bytes.
 
 The fallback uses `IntVector.SPECIES_PREFERRED` to process several of the 16
 streams at a time. A 256-bit vector covers eight streams. At that vector
-width, `BitPacker256.compress` unrolls both groups of eight streams. All
-three 256-value decoders use the same unrolled unpacker, writing each row
+width, `BitPacker256.compress` unrolls both groups of eight streams.
+On little-endian machines with eight integer lanes, sorted and strictly
+sorted compression also unroll both groups at 4, 8, 11–15 and 17–32 bits.
+Other widths use the shared packing kernels. The unrolled kernels use
+acquire fences to limit load reordering only on x86-64. Other architectures
+with eight integer lanes use the same kernels without fences. All three 256-value
+decoders use the same unrolled unpacker, writing each row
 as two adjacent groups of eight integers. Blocks written with AVX-512
 can be read directly with AVX2 and vice versa.
 
@@ -163,9 +168,9 @@ JDK_JAVA_OPTIONS=-XX:UseAVX=2 mvn -DenableAssertions=false test
 mvn -Pbenchmarks verify
 ```
 
-The build uses checked-in Java sources. To regenerate the three 512-bit
-256-value kernels, `Plain256EightLaneKernels.java` and the width-specific
-methods in `Fallback256.java`, run
+The build uses checked-in Java sources. To regenerate the 512-bit and
+eight-lane kernels for 256 values and the width-specific methods in
+`Fallback256.java`, run
 `python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
 To regenerate the 128-value unpackers in `Fallback128.java`, run
 `python3 tools/fallback128/generate.py`. Both fallback decoders use

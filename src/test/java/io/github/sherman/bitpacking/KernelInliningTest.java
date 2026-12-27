@@ -34,7 +34,9 @@ class KernelInliningTest {
 
     @Test
     void fallbackPackDispatchFitsTheInliningLimit() throws Exception {
-        assertFitsInliningLimit(Fallback256.class, Pattern.compile("pack|packPreferred|packLow|packHigh"), 4);
+        // The small wrappers for selected widths must inline so C2 can fold the mode and lane count.
+        Pattern dispatch = Pattern.compile("pack(Preferred|Low|High|4|8|1[1-5]|1[7-9]|2[0-9]|3[0-2])?");
+        assertFitsInliningLimit(Fallback256.class, dispatch, 4 + 23);
     }
 
     @Test

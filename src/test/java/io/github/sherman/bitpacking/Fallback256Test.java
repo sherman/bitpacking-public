@@ -15,6 +15,17 @@ class Fallback256Test {
         return IntStream.rangeClosed(1, 32);
     }
 
+    @Test
+    void loadFencesAreLimitedToEightLaneX86_64() {
+        assertTrue(useLoadFences("amd64", 8));
+        assertTrue(useLoadFences("x86_64", 8));
+        assertFalse(useLoadFences("amd64", 4));
+        assertFalse(useLoadFences("amd64", 16));
+        assertFalse(useLoadFences("aarch64", 8));
+        assertFalse(useLoadFences("arm64", 8));
+        assertFalse(useLoadFences("unknown", 8));
+    }
+
     @ParameterizedTest
     @MethodSource("widths")
     void matchesIndependentFieldsForAllModesAndPreservesGuards(int bits) {
@@ -54,6 +65,29 @@ class Fallback256Test {
             Arrays.fill(packed, (byte) 0xca);
             Fallback256.packStreams(values, 7, packed, 5, bits, mode, initial);
             assertArrayEquals(expected, packed);
+        }
+    }
+
+    @Test
+    void discardedGapBitsCannotLeakIntoTheNextField() {
+        int[] values = new int[256];
+        int initial = 37;
+        // Put the first discarded bit in every lane, including splits between words and the short tail.
+        for (int bits = 1; bits < 32; bits++) {
+            byte[] expected = new byte[32 * bits];
+            byte[] packed = new byte[expected.length];
+            for (int mode : new int[]{SORTED, STRICTLY_SORTED}) {
+                for (int position = 0; position < values.length; position++) {
+                    int previous = initial;
+                    for (int i = 0; i < values.length; i++) {
+                        previous += (mode == STRICTLY_SORTED ? 1 : 0) + (i == position ? 1 << bits : 0);
+                        values[i] = previous;
+                    }
+                    Arrays.fill(packed, (byte) 0xca);
+                    Fallback256.pack(values, 0, packed, 0, bits, mode, initial);
+                    assertArrayEquals(expected, packed, "bits=" + bits + ", mode=" + mode + ", position=" + position);
+                }
+            }
         }
     }
 

@@ -69,98 +69,160 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(1);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(1);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(1);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(1);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(1);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(1);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(1);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(1);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(1);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(1);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(1);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(1);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(1);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(1);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(1);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 15));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 0);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(1);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(1);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(1);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(1);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(1);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(1);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(1);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(1);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(1);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(1);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(1);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(1);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(1);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(1);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(1);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 15));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 16);
@@ -170,98 +232,160 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(3);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(3);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(3);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(3);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(3);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(3);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(3);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(3);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(3);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(3);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(3);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(3);
         acc = acc.or(x.lanewise(LSHL, 22));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(3);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(3);
         acc = acc.or(x.lanewise(LSHL, 26));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(3);
         acc = acc.or(x.lanewise(LSHL, 28));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(3);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(3);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(3);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(3);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(3);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(3);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(3);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(3);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(3);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(3);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(3);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(3);
         acc = acc.or(x.lanewise(LSHL, 22));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(3);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(3);
         acc = acc.or(x.lanewise(LSHL, 26));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(3);
         acc = acc.or(x.lanewise(LSHL, 28));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
@@ -271,102 +395,164 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(7);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(7);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(7);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(7);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(7);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(7);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(7);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(7);
         acc = acc.or(x.lanewise(LSHL, 21));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(7);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(7);
         acc = acc.or(x.lanewise(LSHL, 27));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(7);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(7);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(7);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(7);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(7);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 13));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 64);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(7);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(7);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(7);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(7);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(7);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(7);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(7);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(7);
         acc = acc.or(x.lanewise(LSHL, 21));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(7);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(7);
         acc = acc.or(x.lanewise(LSHL, 27));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(7);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(7);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(7);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(7);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(7);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 13));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 80);
@@ -376,100 +562,162 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(15);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(15);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(15);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(15);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(15);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(15);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(15);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(15);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(15);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(15);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(15);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(15);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(15);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(15);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(15);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(15);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(15);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(15);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(15);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(15);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(15);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(15);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(15);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(15);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(15);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(15);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(15);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(15);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
@@ -479,106 +727,168 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(31);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(31);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(31);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(31);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(31);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(31);
         acc = acc.or(x.lanewise(LSHL, 25));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(31);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(31);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(31);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(31);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(31);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(31);
         acc = acc.or(x.lanewise(LSHL, 23));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(31);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(31);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(31);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 11));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 128);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(31);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(31);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(31);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(31);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(31);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(31);
         acc = acc.or(x.lanewise(LSHL, 25));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(31);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(31);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(31);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(31);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(31);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(31);
         acc = acc.or(x.lanewise(LSHL, 23));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(31);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(31);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(31);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 11));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 144);
@@ -588,106 +898,168 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(63);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(63);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(63);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(63);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(63);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(63);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(63);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(63);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(63);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(63);
         acc = acc.or(x.lanewise(LSHL, 22));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(63);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(63);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(63);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(63);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(63);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(63);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(63);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(63);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(63);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(63);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(63);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(63);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(63);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(63);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(63);
         acc = acc.or(x.lanewise(LSHL, 22));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(63);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(63);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(63);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(63);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(63);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
@@ -697,110 +1069,172 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(127);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(127);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(127);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(127);
         acc = acc.or(x.lanewise(LSHL, 21));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(127);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(127);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(127);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(127);
         acc = acc.or(x.lanewise(LSHL, 17));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(127);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(127);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(127);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(127);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(127);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(127);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(127);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 9));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 192);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(127);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(127);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(127);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(127);
         acc = acc.or(x.lanewise(LSHL, 21));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(127);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(127);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(127);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(127);
         acc = acc.or(x.lanewise(LSHL, 17));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(127);
         acc = acc.or(x.lanewise(LSHL, 24));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(127);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(127);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(127);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(127);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(127);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(127);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 9));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 208);
@@ -810,104 +1244,166 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(255);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(255);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(255);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
@@ -917,114 +1413,176 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(511);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(511);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(511);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(511);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(511);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(511);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(511);
         acc = acc.or(x.lanewise(LSHL, 22));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(511);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(511);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(511);
         acc = acc.or(x.lanewise(LSHL, 17));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(511);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(511);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(511);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(511);
         acc = acc.or(x.lanewise(LSHL, 21));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(511);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 7));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 256);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(511);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(511);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(511);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(511);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(511);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(511);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(511);
         acc = acc.or(x.lanewise(LSHL, 22));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(511);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(511);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(511);
         acc = acc.or(x.lanewise(LSHL, 17));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(511);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(511);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(511);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(511);
         acc = acc.or(x.lanewise(LSHL, 21));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(511);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 7));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 272);
@@ -1034,114 +1592,176 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(1023);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(1023);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(1023);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(1023);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(1023);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(1023);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(1023);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(1023);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(1023);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(1023);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(1023);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(1023);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(1023);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(1023);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(1023);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(1023);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(1023);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(1023);
         acc = acc.or(x.lanewise(LSHL, 20));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(1023);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(1023);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(1023);
         acc = acc.or(x.lanewise(LSHL, 18));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(1023);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(1023);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(1023);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(1023);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(1023);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(1023);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(1023);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(1023);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(1023);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
@@ -1151,118 +1771,180 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(2047);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(2047);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(2047);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(2047);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(2047);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(2047);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(2047);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(2047);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(2047);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(2047);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(2047);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(2047);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(2047);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(2047);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(2047);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 5));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 320);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(2047);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(2047);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(2047);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(2047);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(2047);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(2047);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(2047);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(2047);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(2047);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(2047);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(2047);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(2047);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(2047);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(2047);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(2047);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 5));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 336);
@@ -1272,116 +1954,178 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(4095);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(4095);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(4095);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(4095);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(4095);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(4095);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(4095);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(4095);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(4095);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(4095);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(4095);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(4095);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(4095);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(4095);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(4095);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(4095);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(4095);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(4095);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(4095);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(4095);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(4095);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(4095);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(4095);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(4095);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(4095);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(4095);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(4095);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(4095);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
@@ -1391,122 +2135,184 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(8191);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(8191);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(8191);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(8191);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(8191);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(8191);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(8191);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(8191);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(8191);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(8191);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(8191);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(8191);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(8191);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(8191);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(8191);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 3));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 384);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(8191);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(8191);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(8191);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(8191);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(8191);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(8191);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(8191);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(8191);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(8191);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(8191);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(8191);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(8191);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(8191);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(8191);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(8191);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 3));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 400);
@@ -1516,122 +2322,184 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(16383);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(16383);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(16383);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(16383);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(16383);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(16383);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(16383);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(16383);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(16383);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(16383);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(16383);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(16383);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(16383);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(16383);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(16383);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(16383);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(16383);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(16383);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(16383);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(16383);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(16383);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(16383);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(16383);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(16383);
         acc = acc.or(x.lanewise(LSHL, 16));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(16383);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(16383);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(16383);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(16383);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(16383);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(16383);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
@@ -1641,126 +2509,188 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(32767);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(32767);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(32767);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(32767);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(32767);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(32767);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(32767);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(32767);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(32767);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(32767);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(32767);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(32767);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(32767);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(32767);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(32767);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.add(x));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 448);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(32767);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(32767);
         acc = acc.or(x.lanewise(LSHL, 15));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(32767);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(32767);
         acc = acc.or(x.lanewise(LSHL, 13));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(32767);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(32767);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(32767);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(32767);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(32767);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(32767);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(32767);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(32767);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(32767);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(32767);
         acc = acc.or(x.lanewise(LSHL, 3));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(32767);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.add(x));
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 464);
@@ -1770,112 +2700,174 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(65535);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
@@ -1885,128 +2877,190 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(131071);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(131071);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(131071);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(131071);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(131071);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(131071);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(131071);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(131071);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(131071);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(131071);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(131071);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(131071);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(131071);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(131071);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(131071);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 1);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 512);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(131071);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(131071);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(131071);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(131071);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(131071);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(131071);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(131071);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(131071);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(131071);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(131071);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(131071);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(131071);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(131071);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(131071);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(131071);
         acc = acc.or(x.lanewise(LSHL, 14));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
@@ -2018,130 +3072,192 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(262143);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(262143);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(262143);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(262143);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(262143);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(262143);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(262143);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(262143);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(262143);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(262143);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(262143);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(262143);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(262143);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(262143);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(262143);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(262143);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(262143);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(262143);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(262143);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(262143);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(262143);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(262143);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(262143);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(262143);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(262143);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(262143);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(262143);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(262143);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(262143);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(262143);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
@@ -2151,132 +3267,194 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(524287);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(524287);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(524287);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(524287);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(524287);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(524287);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(524287);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(524287);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(524287);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(524287);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(524287);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(524287);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(524287);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(524287);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(524287);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 3);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 576);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(524287);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(524287);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(524287);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(524287);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(524287);
         acc = acc.or(x.lanewise(LSHL, 12));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(524287);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(524287);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(524287);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(524287);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(524287);
         acc = acc.or(x.lanewise(LSHL, 11));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(524287);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(524287);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(524287);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(524287);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(524287);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
@@ -2288,132 +3466,194 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(1048575);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(1048575);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(1048575);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(1048575);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(1048575);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
@@ -2423,136 +3663,198 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(2097151);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 5);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 640);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(2097151);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 10));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 9));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 7));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(2097151);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
@@ -2564,138 +3866,200 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(4194303);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(4194303);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 8));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(4194303);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
@@ -2705,140 +4069,202 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(8388607);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 22);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(8388607);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 15));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 17);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 11));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 21);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 7);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 704);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(8388607);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 22);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(8388607);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 15));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 17);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 6));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 11));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 21);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(8388607);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
@@ -2850,136 +4276,198 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(16777215);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(16777215);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
@@ -2989,144 +4477,206 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(33554431);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 11));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 21);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 15));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 17);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(33554431);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
         acc = x.lanewise(LSHR, 9);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 768);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(33554431);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 11));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 21);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 15));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 17);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(33554431);
         acc = acc.or(x.add(x));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 5));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(33554431);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
@@ -3138,146 +4688,208 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(67108863);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 22);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 6));
         acc.reinterpretAsBytes().intoArray(out, op + 768);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(67108863);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 22);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(67108863);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 6));
         acc.reinterpretAsBytes().intoArray(out, op + 800);
@@ -3287,148 +4899,210 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(134217727);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 7));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 25);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 9));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 23);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 768);
         acc = x.lanewise(LSHR, 11);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 832);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(134217727);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 7));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 25);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 9));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 23);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 4));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(134217727);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 800);
@@ -3440,148 +5114,210 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(268435455);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112);
         acc = acc.or(x.lanewise(LSHL, 4));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(268435455);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 768);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 4));
         acc.reinterpretAsBytes().intoArray(out, op + 832);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(268435455);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120);
         acc = acc.or(x.lanewise(LSHL, 4));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(268435455);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(268435455);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 800);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 4));
         acc.reinterpretAsBytes().intoArray(out, op + 864);
@@ -3591,152 +5327,214 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(536870911);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 11));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 21);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 5));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 27);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 768);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 832);
         acc = x.lanewise(LSHR, 13);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 896);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(536870911);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 15);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 11));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 21);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 5));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 27);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 2));
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(536870911);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 800);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 864);
@@ -3748,154 +5546,216 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(1073741823);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 22);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 6));
         acc.reinterpretAsBytes().intoArray(out, op + 768);
         acc = x.lanewise(LSHR, 26);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 4));
         acc.reinterpretAsBytes().intoArray(out, op + 832);
         acc = x.lanewise(LSHR, 28);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 2));
         acc.reinterpretAsBytes().intoArray(out, op + 896);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(1073741823);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 16));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 16);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 14));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 18);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 12));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 20);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 10));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 22);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 8));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
         acc = x.lanewise(LSHR, 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 6));
         acc.reinterpretAsBytes().intoArray(out, op + 800);
         acc = x.lanewise(LSHR, 26);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(1073741823);
         acc = acc.or(x.lanewise(LSHL, 4));
         acc.reinterpretAsBytes().intoArray(out, op + 864);
         acc = x.lanewise(LSHR, 28);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 2));
         acc.reinterpretAsBytes().intoArray(out, op + 928);
@@ -3905,156 +5765,218 @@ final class Plain256EightLaneKernels {
         IntVector x, acc;
         x = IntVector.fromArray(S, in, ip + 0).and(2147483647);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 16).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 0);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 32).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 64);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 48).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 128);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 64).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 192);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 80).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 256);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 96).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 320);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 112).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 384);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 128).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 448);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 144).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 512);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 160).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 576);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 176).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 640);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 192).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 704);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 208).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 768);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 224).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 832);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 240);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 896);
         acc = x.lanewise(LSHR, 15);
         ((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0)).reinterpretAsBytes().intoArray(out, op + 960);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 8).and(2147483647);
         acc = x;
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 24).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 31));
         acc.reinterpretAsBytes().intoArray(out, op + 32);
         acc = x.lanewise(LSHR, 1);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 40).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 30));
         acc.reinterpretAsBytes().intoArray(out, op + 96);
         acc = x.lanewise(LSHR, 2);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 56).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 29));
         acc.reinterpretAsBytes().intoArray(out, op + 160);
         acc = x.lanewise(LSHR, 3);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 72).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 28));
         acc.reinterpretAsBytes().intoArray(out, op + 224);
         acc = x.lanewise(LSHR, 4);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 88).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 27));
         acc.reinterpretAsBytes().intoArray(out, op + 288);
         acc = x.lanewise(LSHR, 5);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 104).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 26));
         acc.reinterpretAsBytes().intoArray(out, op + 352);
         acc = x.lanewise(LSHR, 6);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 120).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 25));
         acc.reinterpretAsBytes().intoArray(out, op + 416);
         acc = x.lanewise(LSHR, 7);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 136).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 24));
         acc.reinterpretAsBytes().intoArray(out, op + 480);
         acc = x.lanewise(LSHR, 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 152).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 23));
         acc.reinterpretAsBytes().intoArray(out, op + 544);
         acc = x.lanewise(LSHR, 9);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 168).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 22));
         acc.reinterpretAsBytes().intoArray(out, op + 608);
         acc = x.lanewise(LSHR, 10);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 184).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 21));
         acc.reinterpretAsBytes().intoArray(out, op + 672);
         acc = x.lanewise(LSHR, 11);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 200).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 20));
         acc.reinterpretAsBytes().intoArray(out, op + 736);
         acc = x.lanewise(LSHR, 12);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 216).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 19));
         acc.reinterpretAsBytes().intoArray(out, op + 800);
         acc = x.lanewise(LSHR, 13);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 232).and(2147483647);
         acc = acc.or(x.lanewise(LSHL, 18));
         acc.reinterpretAsBytes().intoArray(out, op + 864);
         acc = x.lanewise(LSHR, 14);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         x = IntVector.fromArray(S, in, ip + 248);
         acc = acc.or(x.lanewise(LSHL, 17));
         acc.reinterpretAsBytes().intoArray(out, op + 928);
@@ -4064,67 +5986,129 @@ final class Plain256EightLaneKernels {
 
     private static void pack32(int[] in, int ip, byte[] out, int op) {
         IntVector.fromArray(S, in, ip + 0).reinterpretAsBytes().intoArray(out, op + 0);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 8).reinterpretAsBytes().intoArray(out, op + 32);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 16).reinterpretAsBytes().intoArray(out, op + 64);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 24).reinterpretAsBytes().intoArray(out, op + 96);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 32).reinterpretAsBytes().intoArray(out, op + 128);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 40).reinterpretAsBytes().intoArray(out, op + 160);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 48).reinterpretAsBytes().intoArray(out, op + 192);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 56).reinterpretAsBytes().intoArray(out, op + 224);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 64).reinterpretAsBytes().intoArray(out, op + 256);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 72).reinterpretAsBytes().intoArray(out, op + 288);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 80).reinterpretAsBytes().intoArray(out, op + 320);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 88).reinterpretAsBytes().intoArray(out, op + 352);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 96).reinterpretAsBytes().intoArray(out, op + 384);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 104).reinterpretAsBytes().intoArray(out, op + 416);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 112).reinterpretAsBytes().intoArray(out, op + 448);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 120).reinterpretAsBytes().intoArray(out, op + 480);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 128).reinterpretAsBytes().intoArray(out, op + 512);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 136).reinterpretAsBytes().intoArray(out, op + 544);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 144).reinterpretAsBytes().intoArray(out, op + 576);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 152).reinterpretAsBytes().intoArray(out, op + 608);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 160).reinterpretAsBytes().intoArray(out, op + 640);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 168).reinterpretAsBytes().intoArray(out, op + 672);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 176).reinterpretAsBytes().intoArray(out, op + 704);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 184).reinterpretAsBytes().intoArray(out, op + 736);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 192).reinterpretAsBytes().intoArray(out, op + 768);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 200).reinterpretAsBytes().intoArray(out, op + 800);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 208).reinterpretAsBytes().intoArray(out, op + 832);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 216).reinterpretAsBytes().intoArray(out, op + 864);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 224).reinterpretAsBytes().intoArray(out, op + 896);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 232).reinterpretAsBytes().intoArray(out, op + 928);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 240).reinterpretAsBytes().intoArray(out, op + 960);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector.fromArray(S, in, ip + 248).reinterpretAsBytes().intoArray(out, op + 992);
     }
 
@@ -4194,7 +6178,9 @@ final class Plain256EightLaneKernels {
             v8.lanewise(LSHR, 2).and(1).intoArray(out, op + 40);
             v0.lanewise(LSHR, 3).and(1).intoArray(out, op + 48);
             v8.lanewise(LSHR, 3).and(1).intoArray(out, op + 56);
-            VarHandle.acquireFence();
+            if (KernelConfig.FENCE_LOADS) {
+                VarHandle.acquireFence();
+            }
         }
         {
             IntVector v0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 0).reinterpretAsShorts()
@@ -4209,7 +6195,9 @@ final class Plain256EightLaneKernels {
             v8.lanewise(LSHR, 6).and(1).intoArray(out, op + 104);
             v0.lanewise(LSHR, 7).and(1).intoArray(out, op + 112);
             v8.lanewise(LSHR, 7).and(1).intoArray(out, op + 120);
-            VarHandle.acquireFence();
+            if (KernelConfig.FENCE_LOADS) {
+                VarHandle.acquireFence();
+            }
         }
         {
             IntVector v0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 0).reinterpretAsShorts()
@@ -4224,7 +6212,9 @@ final class Plain256EightLaneKernels {
             v8.lanewise(LSHR, 10).and(1).intoArray(out, op + 168);
             v0.lanewise(LSHR, 11).and(1).intoArray(out, op + 176);
             v8.lanewise(LSHR, 11).and(1).intoArray(out, op + 184);
-            VarHandle.acquireFence();
+            if (KernelConfig.FENCE_LOADS) {
+                VarHandle.acquireFence();
+            }
         }
         {
             IntVector v0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 0).reinterpretAsShorts()
@@ -4254,7 +6244,9 @@ final class Plain256EightLaneKernels {
             v8.lanewise(LSHR, 4).and(3).intoArray(out, op + 40);
             v0.lanewise(LSHR, 6).and(3).intoArray(out, op + 48);
             v8.lanewise(LSHR, 6).and(3).intoArray(out, op + 56);
-            VarHandle.acquireFence();
+            if (KernelConfig.FENCE_LOADS) {
+                VarHandle.acquireFence();
+            }
         }
         {
             IntVector v0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -4267,7 +6259,9 @@ final class Plain256EightLaneKernels {
             v8.lanewise(LSHR, 12).and(3).intoArray(out, op + 104);
             v0.lanewise(LSHR, 14).and(3).intoArray(out, op + 112);
             v8.lanewise(LSHR, 14).and(3).intoArray(out, op + 120);
-            VarHandle.acquireFence();
+            if (KernelConfig.FENCE_LOADS) {
+                VarHandle.acquireFence();
+            }
         }
         {
             IntVector v0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -4280,7 +6274,9 @@ final class Plain256EightLaneKernels {
             v8.lanewise(LSHR, 20).and(3).intoArray(out, op + 168);
             v0.lanewise(LSHR, 22).and(3).intoArray(out, op + 176);
             v8.lanewise(LSHR, 22).and(3).intoArray(out, op + 184);
-            VarHandle.acquireFence();
+            if (KernelConfig.FENCE_LOADS) {
+                VarHandle.acquireFence();
+            }
         }
         {
             IntVector v0 = ByteVector.fromArray(B, in, ip + 0).reinterpretAsInts();
@@ -4301,53 +6297,83 @@ final class Plain256EightLaneKernels {
         v0_0.and(7).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(7).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 3).and(7).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 3).and(7).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 6).and(7).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 6).and(7).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 9).and(7).intoArray(out, op + 48);
         v0_8.lanewise(LSHR, 9).and(7).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 12).and(7).intoArray(out, op + 64);
         v0_8.lanewise(LSHR, 12).and(7).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 15).and(7).intoArray(out, op + 80);
         v0_8.lanewise(LSHR, 15).and(7).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 18).and(7).intoArray(out, op + 96);
         v0_8.lanewise(LSHR, 18).and(7).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 21).and(7).intoArray(out, op + 112);
         v0_8.lanewise(LSHR, 21).and(7).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 24).and(7).intoArray(out, op + 128);
         v0_8.lanewise(LSHR, 24).and(7).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 27).and(7).intoArray(out, op + 144);
         v0_8.lanewise(LSHR, 27).and(7).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 64).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v0_0.lanewise(LSHR, 30).or(v1_0.lanewise(LSHL, 2)).and(7).intoArray(out, op + 160);
         IntVector v1_8 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 80).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v0_8.lanewise(LSHR, 30).or(v1_8.lanewise(LSHL, 2)).and(7).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 1).and(7).intoArray(out, op + 176);
         v1_8.lanewise(LSHR, 1).and(7).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 4).and(7).intoArray(out, op + 192);
         v1_8.lanewise(LSHR, 4).and(7).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 7).and(7).intoArray(out, op + 208);
         v1_8.lanewise(LSHR, 7).and(7).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 10).and(7).intoArray(out, op + 224);
         v1_8.lanewise(LSHR, 10).and(7).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 13).intoArray(out, op + 240);
         v1_8.lanewise(LSHR, 13).intoArray(out, op + 248);
     }
@@ -4357,51 +6383,81 @@ final class Plain256EightLaneKernels {
         v0_0.and(15).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(15).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 4).and(15).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 4).and(15).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 8).and(15).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 8).and(15).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 12).and(15).intoArray(out, op + 48);
         v0_8.lanewise(LSHR, 12).and(15).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 16).and(15).intoArray(out, op + 64);
         v0_8.lanewise(LSHR, 16).and(15).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 20).and(15).intoArray(out, op + 80);
         v0_8.lanewise(LSHR, 20).and(15).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 24).and(15).intoArray(out, op + 96);
         v0_8.lanewise(LSHR, 24).and(15).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 28).intoArray(out, op + 112);
         v0_8.lanewise(LSHR, 28).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v1_0.and(15).intoArray(out, op + 128);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v1_8.and(15).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 4).and(15).intoArray(out, op + 144);
         v1_8.lanewise(LSHR, 4).and(15).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 8).and(15).intoArray(out, op + 160);
         v1_8.lanewise(LSHR, 8).and(15).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 12).and(15).intoArray(out, op + 176);
         v1_8.lanewise(LSHR, 12).and(15).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 16).and(15).intoArray(out, op + 192);
         v1_8.lanewise(LSHR, 16).and(15).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 20).and(15).intoArray(out, op + 208);
         v1_8.lanewise(LSHR, 20).and(15).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 24).and(15).intoArray(out, op + 224);
         v1_8.lanewise(LSHR, 24).and(15).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 28).intoArray(out, op + 240);
         v1_8.lanewise(LSHR, 28).intoArray(out, op + 248);
     }
@@ -4411,55 +6467,85 @@ final class Plain256EightLaneKernels {
         v0_0.and(31).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(31).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 5).and(31).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 5).and(31).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 10).and(31).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 10).and(31).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 15).and(31).intoArray(out, op + 48);
         v0_8.lanewise(LSHR, 15).and(31).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 20).and(31).intoArray(out, op + 64);
         v0_8.lanewise(LSHR, 20).and(31).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 25).and(31).intoArray(out, op + 80);
         v0_8.lanewise(LSHR, 25).and(31).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 30).or(v1_0.lanewise(LSHL, 2)).and(31).intoArray(out, op + 96);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 30).or(v1_8.lanewise(LSHL, 2)).and(31).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 3).and(31).intoArray(out, op + 112);
         v1_8.lanewise(LSHR, 3).and(31).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 8).and(31).intoArray(out, op + 128);
         v1_8.lanewise(LSHR, 8).and(31).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 13).and(31).intoArray(out, op + 144);
         v1_8.lanewise(LSHR, 13).and(31).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 18).and(31).intoArray(out, op + 160);
         v1_8.lanewise(LSHR, 18).and(31).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 23).and(31).intoArray(out, op + 176);
         v1_8.lanewise(LSHR, 23).and(31).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 128).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v1_0.lanewise(LSHR, 28).or(v2_0.lanewise(LSHL, 4)).and(31).intoArray(out, op + 192);
         IntVector v2_8 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 144).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v1_8.lanewise(LSHR, 28).or(v2_8.lanewise(LSHL, 4)).and(31).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 1).and(31).intoArray(out, op + 208);
         v2_8.lanewise(LSHR, 1).and(31).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 6).and(31).intoArray(out, op + 224);
         v2_8.lanewise(LSHR, 6).and(31).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 11).intoArray(out, op + 240);
         v2_8.lanewise(LSHR, 11).intoArray(out, op + 248);
     }
@@ -4469,53 +6555,83 @@ final class Plain256EightLaneKernels {
         v0_0.and(63).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(63).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 6).and(63).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 6).and(63).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 12).and(63).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 12).and(63).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 18).and(63).intoArray(out, op + 48);
         v0_8.lanewise(LSHR, 18).and(63).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 24).and(63).intoArray(out, op + 64);
         v0_8.lanewise(LSHR, 24).and(63).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 30).or(v1_0.lanewise(LSHL, 2)).and(63).intoArray(out, op + 80);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 30).or(v1_8.lanewise(LSHL, 2)).and(63).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 4).and(63).intoArray(out, op + 96);
         v1_8.lanewise(LSHR, 4).and(63).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 10).and(63).intoArray(out, op + 112);
         v1_8.lanewise(LSHR, 10).and(63).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 16).and(63).intoArray(out, op + 128);
         v1_8.lanewise(LSHR, 16).and(63).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 22).and(63).intoArray(out, op + 144);
         v1_8.lanewise(LSHR, 22).and(63).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 28).or(v2_0.lanewise(LSHL, 4)).and(63).intoArray(out, op + 160);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 28).or(v2_8.lanewise(LSHL, 4)).and(63).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 2).and(63).intoArray(out, op + 176);
         v2_8.lanewise(LSHR, 2).and(63).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 8).and(63).intoArray(out, op + 192);
         v2_8.lanewise(LSHR, 8).and(63).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 14).and(63).intoArray(out, op + 208);
         v2_8.lanewise(LSHR, 14).and(63).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 20).and(63).intoArray(out, op + 224);
         v2_8.lanewise(LSHR, 20).and(63).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 26).intoArray(out, op + 240);
         v2_8.lanewise(LSHR, 26).intoArray(out, op + 248);
     }
@@ -4525,57 +6641,87 @@ final class Plain256EightLaneKernels {
         v0_0.and(127).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(127).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 7).and(127).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 7).and(127).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 14).and(127).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 14).and(127).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 21).and(127).intoArray(out, op + 48);
         v0_8.lanewise(LSHR, 21).and(127).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 28).or(v1_0.lanewise(LSHL, 4)).and(127).intoArray(out, op + 64);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 28).or(v1_8.lanewise(LSHL, 4)).and(127).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 3).and(127).intoArray(out, op + 80);
         v1_8.lanewise(LSHR, 3).and(127).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 10).and(127).intoArray(out, op + 96);
         v1_8.lanewise(LSHR, 10).and(127).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 17).and(127).intoArray(out, op + 112);
         v1_8.lanewise(LSHR, 17).and(127).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 24).and(127).intoArray(out, op + 128);
         v1_8.lanewise(LSHR, 24).and(127).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 31).or(v2_0.add(v2_0)).and(127).intoArray(out, op + 144);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 31).or(v2_8.add(v2_8)).and(127).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 6).and(127).intoArray(out, op + 160);
         v2_8.lanewise(LSHR, 6).and(127).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 13).and(127).intoArray(out, op + 176);
         v2_8.lanewise(LSHR, 13).and(127).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 20).and(127).intoArray(out, op + 192);
         v2_8.lanewise(LSHR, 20).and(127).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 192).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v2_0.lanewise(LSHR, 27).or(v3_0.lanewise(LSHL, 5)).and(127).intoArray(out, op + 208);
         IntVector v3_8 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 208).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v2_8.lanewise(LSHR, 27).or(v3_8.lanewise(LSHL, 5)).and(127).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 2).and(127).intoArray(out, op + 224);
         v3_8.lanewise(LSHR, 2).and(127).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 9).intoArray(out, op + 240);
         v3_8.lanewise(LSHR, 9).intoArray(out, op + 248);
     }
@@ -4585,55 +6731,85 @@ final class Plain256EightLaneKernels {
         v0_0.and(255).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(255).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 8).and(255).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 8).and(255).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 16).and(255).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 16).and(255).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 24).intoArray(out, op + 48);
         v0_8.lanewise(LSHR, 24).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v1_0.and(255).intoArray(out, op + 64);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v1_8.and(255).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 8).and(255).intoArray(out, op + 80);
         v1_8.lanewise(LSHR, 8).and(255).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 16).and(255).intoArray(out, op + 96);
         v1_8.lanewise(LSHR, 16).and(255).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 24).intoArray(out, op + 112);
         v1_8.lanewise(LSHR, 24).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v2_0.and(255).intoArray(out, op + 128);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v2_8.and(255).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 8).and(255).intoArray(out, op + 144);
         v2_8.lanewise(LSHR, 8).and(255).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 16).and(255).intoArray(out, op + 160);
         v2_8.lanewise(LSHR, 16).and(255).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 24).intoArray(out, op + 176);
         v2_8.lanewise(LSHR, 24).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v3_0.and(255).intoArray(out, op + 192);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v3_8.and(255).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 8).and(255).intoArray(out, op + 208);
         v3_8.lanewise(LSHR, 8).and(255).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 16).and(255).intoArray(out, op + 224);
         v3_8.lanewise(LSHR, 16).and(255).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 24).intoArray(out, op + 240);
         v3_8.lanewise(LSHR, 24).intoArray(out, op + 248);
     }
@@ -4643,59 +6819,89 @@ final class Plain256EightLaneKernels {
         v0_0.and(511).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(511).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 9).and(511).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 9).and(511).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 18).and(511).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 18).and(511).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 27).or(v1_0.lanewise(LSHL, 5)).and(511).intoArray(out, op + 48);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 27).or(v1_8.lanewise(LSHL, 5)).and(511).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 4).and(511).intoArray(out, op + 64);
         v1_8.lanewise(LSHR, 4).and(511).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 13).and(511).intoArray(out, op + 80);
         v1_8.lanewise(LSHR, 13).and(511).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 22).and(511).intoArray(out, op + 96);
         v1_8.lanewise(LSHR, 22).and(511).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 31).or(v2_0.add(v2_0)).and(511).intoArray(out, op + 112);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 31).or(v2_8.add(v2_8)).and(511).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 8).and(511).intoArray(out, op + 128);
         v2_8.lanewise(LSHR, 8).and(511).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 17).and(511).intoArray(out, op + 144);
         v2_8.lanewise(LSHR, 17).and(511).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 26).or(v3_0.lanewise(LSHL, 6)).and(511).intoArray(out, op + 160);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 26).or(v3_8.lanewise(LSHL, 6)).and(511).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 3).and(511).intoArray(out, op + 176);
         v3_8.lanewise(LSHR, 3).and(511).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 12).and(511).intoArray(out, op + 192);
         v3_8.lanewise(LSHR, 12).and(511).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 21).and(511).intoArray(out, op + 208);
         v3_8.lanewise(LSHR, 21).and(511).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 256).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v3_0.lanewise(LSHR, 30).or(v4_0.lanewise(LSHL, 2)).and(511).intoArray(out, op + 224);
         IntVector v4_8 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 272).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v3_8.lanewise(LSHR, 30).or(v4_8.lanewise(LSHL, 2)).and(511).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 7).intoArray(out, op + 240);
         v4_8.lanewise(LSHR, 7).intoArray(out, op + 248);
     }
@@ -4705,57 +6911,87 @@ final class Plain256EightLaneKernels {
         v0_0.and(1023).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(1023).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 10).and(1023).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 10).and(1023).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 20).and(1023).intoArray(out, op + 32);
         v0_8.lanewise(LSHR, 20).and(1023).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 30).or(v1_0.lanewise(LSHL, 2)).and(1023).intoArray(out, op + 48);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 30).or(v1_8.lanewise(LSHL, 2)).and(1023).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 8).and(1023).intoArray(out, op + 64);
         v1_8.lanewise(LSHR, 8).and(1023).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 18).and(1023).intoArray(out, op + 80);
         v1_8.lanewise(LSHR, 18).and(1023).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 28).or(v2_0.lanewise(LSHL, 4)).and(1023).intoArray(out, op + 96);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 28).or(v2_8.lanewise(LSHL, 4)).and(1023).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 6).and(1023).intoArray(out, op + 112);
         v2_8.lanewise(LSHR, 6).and(1023).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 16).and(1023).intoArray(out, op + 128);
         v2_8.lanewise(LSHR, 16).and(1023).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 26).or(v3_0.lanewise(LSHL, 6)).and(1023).intoArray(out, op + 144);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 26).or(v3_8.lanewise(LSHL, 6)).and(1023).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 4).and(1023).intoArray(out, op + 160);
         v3_8.lanewise(LSHR, 4).and(1023).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 14).and(1023).intoArray(out, op + 176);
         v3_8.lanewise(LSHR, 14).and(1023).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 24).or(v4_0.lanewise(LSHL, 8)).and(1023).intoArray(out, op + 192);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 24).or(v4_8.lanewise(LSHL, 8)).and(1023).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 2).and(1023).intoArray(out, op + 208);
         v4_8.lanewise(LSHR, 2).and(1023).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 12).and(1023).intoArray(out, op + 224);
         v4_8.lanewise(LSHR, 12).and(1023).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 22).intoArray(out, op + 240);
         v4_8.lanewise(LSHR, 22).intoArray(out, op + 248);
     }
@@ -4765,61 +7001,91 @@ final class Plain256EightLaneKernels {
         v0_0.and(2047).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(2047).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 11).and(2047).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 11).and(2047).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 22).or(v1_0.lanewise(LSHL, 10)).and(2047).intoArray(out, op + 32);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 22).or(v1_8.lanewise(LSHL, 10)).and(2047).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 1).and(2047).intoArray(out, op + 48);
         v1_8.lanewise(LSHR, 1).and(2047).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 12).and(2047).intoArray(out, op + 64);
         v1_8.lanewise(LSHR, 12).and(2047).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 23).or(v2_0.lanewise(LSHL, 9)).and(2047).intoArray(out, op + 80);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 23).or(v2_8.lanewise(LSHL, 9)).and(2047).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 2).and(2047).intoArray(out, op + 96);
         v2_8.lanewise(LSHR, 2).and(2047).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 13).and(2047).intoArray(out, op + 112);
         v2_8.lanewise(LSHR, 13).and(2047).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 24).or(v3_0.lanewise(LSHL, 8)).and(2047).intoArray(out, op + 128);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 24).or(v3_8.lanewise(LSHL, 8)).and(2047).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 3).and(2047).intoArray(out, op + 144);
         v3_8.lanewise(LSHR, 3).and(2047).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 14).and(2047).intoArray(out, op + 160);
         v3_8.lanewise(LSHR, 14).and(2047).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 25).or(v4_0.lanewise(LSHL, 7)).and(2047).intoArray(out, op + 176);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 25).or(v4_8.lanewise(LSHL, 7)).and(2047).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 4).and(2047).intoArray(out, op + 192);
         v4_8.lanewise(LSHR, 4).and(2047).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 15).and(2047).intoArray(out, op + 208);
         v4_8.lanewise(LSHR, 15).and(2047).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 320).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v4_0.lanewise(LSHR, 26).or(v5_0.lanewise(LSHL, 6)).and(2047).intoArray(out, op + 224);
         IntVector v5_8 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 336).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v4_8.lanewise(LSHR, 26).or(v5_8.lanewise(LSHL, 6)).and(2047).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 5).intoArray(out, op + 240);
         v5_8.lanewise(LSHR, 5).intoArray(out, op + 248);
     }
@@ -4829,59 +7095,89 @@ final class Plain256EightLaneKernels {
         v0_0.and(4095).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(4095).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 12).and(4095).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 12).and(4095).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 24).or(v1_0.lanewise(LSHL, 8)).and(4095).intoArray(out, op + 32);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 24).or(v1_8.lanewise(LSHL, 8)).and(4095).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 4).and(4095).intoArray(out, op + 48);
         v1_8.lanewise(LSHR, 4).and(4095).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 16).and(4095).intoArray(out, op + 64);
         v1_8.lanewise(LSHR, 16).and(4095).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 28).or(v2_0.lanewise(LSHL, 4)).and(4095).intoArray(out, op + 80);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 28).or(v2_8.lanewise(LSHL, 4)).and(4095).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 8).and(4095).intoArray(out, op + 96);
         v2_8.lanewise(LSHR, 8).and(4095).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 20).intoArray(out, op + 112);
         v2_8.lanewise(LSHR, 20).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v3_0.and(4095).intoArray(out, op + 128);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v3_8.and(4095).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 12).and(4095).intoArray(out, op + 144);
         v3_8.lanewise(LSHR, 12).and(4095).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 24).or(v4_0.lanewise(LSHL, 8)).and(4095).intoArray(out, op + 160);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 24).or(v4_8.lanewise(LSHL, 8)).and(4095).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 4).and(4095).intoArray(out, op + 176);
         v4_8.lanewise(LSHR, 4).and(4095).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 16).and(4095).intoArray(out, op + 192);
         v4_8.lanewise(LSHR, 16).and(4095).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 28).or(v5_0.lanewise(LSHL, 4)).and(4095).intoArray(out, op + 208);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 28).or(v5_8.lanewise(LSHL, 4)).and(4095).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 8).and(4095).intoArray(out, op + 224);
         v5_8.lanewise(LSHR, 8).and(4095).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 20).intoArray(out, op + 240);
         v5_8.lanewise(LSHR, 20).intoArray(out, op + 248);
     }
@@ -4891,63 +7187,93 @@ final class Plain256EightLaneKernels {
         v0_0.and(8191).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(8191).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 13).and(8191).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 13).and(8191).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 26).or(v1_0.lanewise(LSHL, 6)).and(8191).intoArray(out, op + 32);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 26).or(v1_8.lanewise(LSHL, 6)).and(8191).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 7).and(8191).intoArray(out, op + 48);
         v1_8.lanewise(LSHR, 7).and(8191).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 20).or(v2_0.lanewise(LSHL, 12)).and(8191).intoArray(out, op + 64);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 20).or(v2_8.lanewise(LSHL, 12)).and(8191).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 1).and(8191).intoArray(out, op + 80);
         v2_8.lanewise(LSHR, 1).and(8191).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 14).and(8191).intoArray(out, op + 96);
         v2_8.lanewise(LSHR, 14).and(8191).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 27).or(v3_0.lanewise(LSHL, 5)).and(8191).intoArray(out, op + 112);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 27).or(v3_8.lanewise(LSHL, 5)).and(8191).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 8).and(8191).intoArray(out, op + 128);
         v3_8.lanewise(LSHR, 8).and(8191).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 21).or(v4_0.lanewise(LSHL, 11)).and(8191).intoArray(out, op + 144);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 21).or(v4_8.lanewise(LSHL, 11)).and(8191).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 2).and(8191).intoArray(out, op + 160);
         v4_8.lanewise(LSHR, 2).and(8191).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 15).and(8191).intoArray(out, op + 176);
         v4_8.lanewise(LSHR, 15).and(8191).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 28).or(v5_0.lanewise(LSHL, 4)).and(8191).intoArray(out, op + 192);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 28).or(v5_8.lanewise(LSHL, 4)).and(8191).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 9).and(8191).intoArray(out, op + 208);
         v5_8.lanewise(LSHR, 9).and(8191).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 384).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v5_0.lanewise(LSHR, 22).or(v6_0.lanewise(LSHL, 10)).and(8191).intoArray(out, op + 224);
         IntVector v6_8 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 400).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v5_8.lanewise(LSHR, 22).or(v6_8.lanewise(LSHL, 10)).and(8191).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 3).intoArray(out, op + 240);
         v6_8.lanewise(LSHR, 3).intoArray(out, op + 248);
     }
@@ -4957,61 +7283,91 @@ final class Plain256EightLaneKernels {
         v0_0.and(16383).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(16383).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 14).and(16383).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 14).and(16383).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 28).or(v1_0.lanewise(LSHL, 4)).and(16383).intoArray(out, op + 32);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 28).or(v1_8.lanewise(LSHL, 4)).and(16383).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 10).and(16383).intoArray(out, op + 48);
         v1_8.lanewise(LSHR, 10).and(16383).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 24).or(v2_0.lanewise(LSHL, 8)).and(16383).intoArray(out, op + 64);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 24).or(v2_8.lanewise(LSHL, 8)).and(16383).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 6).and(16383).intoArray(out, op + 80);
         v2_8.lanewise(LSHR, 6).and(16383).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 20).or(v3_0.lanewise(LSHL, 12)).and(16383).intoArray(out, op + 96);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 20).or(v3_8.lanewise(LSHL, 12)).and(16383).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 2).and(16383).intoArray(out, op + 112);
         v3_8.lanewise(LSHR, 2).and(16383).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 16).and(16383).intoArray(out, op + 128);
         v3_8.lanewise(LSHR, 16).and(16383).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 30).or(v4_0.lanewise(LSHL, 2)).and(16383).intoArray(out, op + 144);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 30).or(v4_8.lanewise(LSHL, 2)).and(16383).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 12).and(16383).intoArray(out, op + 160);
         v4_8.lanewise(LSHR, 12).and(16383).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 26).or(v5_0.lanewise(LSHL, 6)).and(16383).intoArray(out, op + 176);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 26).or(v5_8.lanewise(LSHL, 6)).and(16383).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 8).and(16383).intoArray(out, op + 192);
         v5_8.lanewise(LSHR, 8).and(16383).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 22).or(v6_0.lanewise(LSHL, 10)).and(16383).intoArray(out, op + 208);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 22).or(v6_8.lanewise(LSHL, 10)).and(16383).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 4).and(16383).intoArray(out, op + 224);
         v6_8.lanewise(LSHR, 4).and(16383).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 18).intoArray(out, op + 240);
         v6_8.lanewise(LSHR, 18).intoArray(out, op + 248);
     }
@@ -5021,65 +7377,95 @@ final class Plain256EightLaneKernels {
         v0_0.and(32767).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(32767).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 15).and(32767).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 15).and(32767).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 30).or(v1_0.lanewise(LSHL, 2)).and(32767).intoArray(out, op + 32);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 30).or(v1_8.lanewise(LSHL, 2)).and(32767).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 13).and(32767).intoArray(out, op + 48);
         v1_8.lanewise(LSHR, 13).and(32767).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 28).or(v2_0.lanewise(LSHL, 4)).and(32767).intoArray(out, op + 64);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 28).or(v2_8.lanewise(LSHL, 4)).and(32767).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 11).and(32767).intoArray(out, op + 80);
         v2_8.lanewise(LSHR, 11).and(32767).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 26).or(v3_0.lanewise(LSHL, 6)).and(32767).intoArray(out, op + 96);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 26).or(v3_8.lanewise(LSHL, 6)).and(32767).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 9).and(32767).intoArray(out, op + 112);
         v3_8.lanewise(LSHR, 9).and(32767).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 24).or(v4_0.lanewise(LSHL, 8)).and(32767).intoArray(out, op + 128);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 24).or(v4_8.lanewise(LSHL, 8)).and(32767).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 7).and(32767).intoArray(out, op + 144);
         v4_8.lanewise(LSHR, 7).and(32767).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 22).or(v5_0.lanewise(LSHL, 10)).and(32767).intoArray(out, op + 160);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 22).or(v5_8.lanewise(LSHL, 10)).and(32767).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 5).and(32767).intoArray(out, op + 176);
         v5_8.lanewise(LSHR, 5).and(32767).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 20).or(v6_0.lanewise(LSHL, 12)).and(32767).intoArray(out, op + 192);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 20).or(v6_8.lanewise(LSHL, 12)).and(32767).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 3).and(32767).intoArray(out, op + 208);
         v6_8.lanewise(LSHR, 3).and(32767).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 448).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v6_0.lanewise(LSHR, 18).or(v7_0.lanewise(LSHL, 14)).and(32767).intoArray(out, op + 224);
         IntVector v7_8 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 464).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v6_8.lanewise(LSHR, 18).or(v7_8.lanewise(LSHL, 14)).and(32767).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 1).intoArray(out, op + 240);
         v7_8.lanewise(LSHR, 1).intoArray(out, op + 248);
     }
@@ -5089,63 +7475,93 @@ final class Plain256EightLaneKernels {
         v0_0.and(65535).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(65535).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v0_0.lanewise(LSHR, 16).intoArray(out, op + 16);
         v0_8.lanewise(LSHR, 16).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v1_0.and(65535).intoArray(out, op + 32);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v1_8.and(65535).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 16).intoArray(out, op + 48);
         v1_8.lanewise(LSHR, 16).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v2_0.and(65535).intoArray(out, op + 64);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v2_8.and(65535).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 16).intoArray(out, op + 80);
         v2_8.lanewise(LSHR, 16).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v3_0.and(65535).intoArray(out, op + 96);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v3_8.and(65535).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 16).intoArray(out, op + 112);
         v3_8.lanewise(LSHR, 16).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v4_0.and(65535).intoArray(out, op + 128);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v4_8.and(65535).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 16).intoArray(out, op + 144);
         v4_8.lanewise(LSHR, 16).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v5_0.and(65535).intoArray(out, op + 160);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v5_8.and(65535).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 16).intoArray(out, op + 176);
         v5_8.lanewise(LSHR, 16).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v6_0.and(65535).intoArray(out, op + 192);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v6_8.and(65535).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 16).intoArray(out, op + 208);
         v6_8.lanewise(LSHR, 16).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v7_0.and(65535).intoArray(out, op + 224);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v7_8.and(65535).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 16).intoArray(out, op + 240);
         v7_8.lanewise(LSHR, 16).intoArray(out, op + 248);
     }
@@ -5155,63 +7571,93 @@ final class Plain256EightLaneKernels {
         v0_0.and(131071).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(131071).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 17).or(v1_0.lanewise(LSHL, 15)).and(131071).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 17).or(v1_8.lanewise(LSHL, 15)).and(131071).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 2).and(131071).intoArray(out, op + 32);
         v1_8.lanewise(LSHR, 2).and(131071).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 19).or(v2_0.lanewise(LSHL, 13)).and(131071).intoArray(out, op + 48);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 19).or(v2_8.lanewise(LSHL, 13)).and(131071).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 4).and(131071).intoArray(out, op + 64);
         v2_8.lanewise(LSHR, 4).and(131071).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 21).or(v3_0.lanewise(LSHL, 11)).and(131071).intoArray(out, op + 80);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 21).or(v3_8.lanewise(LSHL, 11)).and(131071).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 6).and(131071).intoArray(out, op + 96);
         v3_8.lanewise(LSHR, 6).and(131071).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 23).or(v4_0.lanewise(LSHL, 9)).and(131071).intoArray(out, op + 112);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 23).or(v4_8.lanewise(LSHL, 9)).and(131071).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 8).and(131071).intoArray(out, op + 128);
         v4_8.lanewise(LSHR, 8).and(131071).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 25).or(v5_0.lanewise(LSHL, 7)).and(131071).intoArray(out, op + 144);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 25).or(v5_8.lanewise(LSHL, 7)).and(131071).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 10).and(131071).intoArray(out, op + 160);
         v5_8.lanewise(LSHR, 10).and(131071).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 27).or(v6_0.lanewise(LSHL, 5)).and(131071).intoArray(out, op + 176);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 27).or(v6_8.lanewise(LSHL, 5)).and(131071).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 12).and(131071).intoArray(out, op + 192);
         v6_8.lanewise(LSHR, 12).and(131071).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 29).or(v7_0.lanewise(LSHL, 3)).and(131071).intoArray(out, op + 208);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 29).or(v7_8.lanewise(LSHL, 3)).and(131071).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 14).and(131071).intoArray(out, op + 224);
         v7_8.lanewise(LSHR, 14).and(131071).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 512).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v7_0.lanewise(LSHR, 31).or(v8_0.add(v8_0)).intoArray(out, op + 240);
@@ -5225,65 +7671,95 @@ final class Plain256EightLaneKernels {
         v0_0.and(262143).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(262143).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 18).or(v1_0.lanewise(LSHL, 14)).and(262143).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 18).or(v1_8.lanewise(LSHL, 14)).and(262143).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 4).and(262143).intoArray(out, op + 32);
         v1_8.lanewise(LSHR, 4).and(262143).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 22).or(v2_0.lanewise(LSHL, 10)).and(262143).intoArray(out, op + 48);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 22).or(v2_8.lanewise(LSHL, 10)).and(262143).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 8).and(262143).intoArray(out, op + 64);
         v2_8.lanewise(LSHR, 8).and(262143).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 26).or(v3_0.lanewise(LSHL, 6)).and(262143).intoArray(out, op + 80);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 26).or(v3_8.lanewise(LSHL, 6)).and(262143).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 12).and(262143).intoArray(out, op + 96);
         v3_8.lanewise(LSHR, 12).and(262143).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 30).or(v4_0.lanewise(LSHL, 2)).and(262143).intoArray(out, op + 112);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 30).or(v4_8.lanewise(LSHL, 2)).and(262143).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 16).or(v5_0.lanewise(LSHL, 16)).and(262143).intoArray(out, op + 128);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 16).or(v5_8.lanewise(LSHL, 16)).and(262143).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 2).and(262143).intoArray(out, op + 144);
         v5_8.lanewise(LSHR, 2).and(262143).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 20).or(v6_0.lanewise(LSHL, 12)).and(262143).intoArray(out, op + 160);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 20).or(v6_8.lanewise(LSHL, 12)).and(262143).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 6).and(262143).intoArray(out, op + 176);
         v6_8.lanewise(LSHR, 6).and(262143).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 24).or(v7_0.lanewise(LSHL, 8)).and(262143).intoArray(out, op + 192);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 24).or(v7_8.lanewise(LSHL, 8)).and(262143).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 10).and(262143).intoArray(out, op + 208);
         v7_8.lanewise(LSHR, 10).and(262143).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 28).or(v8_0.lanewise(LSHL, 4)).and(262143).intoArray(out, op + 224);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 28).or(v8_8.lanewise(LSHL, 4)).and(262143).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v8_0.lanewise(LSHR, 14).intoArray(out, op + 240);
         v8_8.lanewise(LSHR, 14).intoArray(out, op + 248);
     }
@@ -5293,65 +7769,95 @@ final class Plain256EightLaneKernels {
         v0_0.and(524287).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(524287).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 19).or(v1_0.lanewise(LSHL, 13)).and(524287).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 19).or(v1_8.lanewise(LSHL, 13)).and(524287).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 6).and(524287).intoArray(out, op + 32);
         v1_8.lanewise(LSHR, 6).and(524287).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 25).or(v2_0.lanewise(LSHL, 7)).and(524287).intoArray(out, op + 48);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 25).or(v2_8.lanewise(LSHL, 7)).and(524287).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 12).and(524287).intoArray(out, op + 64);
         v2_8.lanewise(LSHR, 12).and(524287).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 31).or(v3_0.add(v3_0)).and(524287).intoArray(out, op + 80);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 31).or(v3_8.add(v3_8)).and(524287).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 18).or(v4_0.lanewise(LSHL, 14)).and(524287).intoArray(out, op + 96);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 18).or(v4_8.lanewise(LSHL, 14)).and(524287).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 5).and(524287).intoArray(out, op + 112);
         v4_8.lanewise(LSHR, 5).and(524287).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 24).or(v5_0.lanewise(LSHL, 8)).and(524287).intoArray(out, op + 128);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 24).or(v5_8.lanewise(LSHL, 8)).and(524287).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 11).and(524287).intoArray(out, op + 144);
         v5_8.lanewise(LSHR, 11).and(524287).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 30).or(v6_0.lanewise(LSHL, 2)).and(524287).intoArray(out, op + 160);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 30).or(v6_8.lanewise(LSHL, 2)).and(524287).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 17).or(v7_0.lanewise(LSHL, 15)).and(524287).intoArray(out, op + 176);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 17).or(v7_8.lanewise(LSHL, 15)).and(524287).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 4).and(524287).intoArray(out, op + 192);
         v7_8.lanewise(LSHR, 4).and(524287).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 23).or(v8_0.lanewise(LSHL, 9)).and(524287).intoArray(out, op + 208);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 23).or(v8_8.lanewise(LSHL, 9)).and(524287).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v8_0.lanewise(LSHR, 10).and(524287).intoArray(out, op + 224);
         v8_8.lanewise(LSHR, 10).and(524287).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 576).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v8_0.lanewise(LSHR, 29).or(v9_0.lanewise(LSHL, 3)).intoArray(out, op + 240);
@@ -5365,67 +7871,97 @@ final class Plain256EightLaneKernels {
         v0_0.and(1048575).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(1048575).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 20).or(v1_0.lanewise(LSHL, 12)).and(1048575).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 20).or(v1_8.lanewise(LSHL, 12)).and(1048575).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 8).and(1048575).intoArray(out, op + 32);
         v1_8.lanewise(LSHR, 8).and(1048575).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 28).or(v2_0.lanewise(LSHL, 4)).and(1048575).intoArray(out, op + 48);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 28).or(v2_8.lanewise(LSHL, 4)).and(1048575).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 16).or(v3_0.lanewise(LSHL, 16)).and(1048575).intoArray(out, op + 64);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 16).or(v3_8.lanewise(LSHL, 16)).and(1048575).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 4).and(1048575).intoArray(out, op + 80);
         v3_8.lanewise(LSHR, 4).and(1048575).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 24).or(v4_0.lanewise(LSHL, 8)).and(1048575).intoArray(out, op + 96);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 24).or(v4_8.lanewise(LSHL, 8)).and(1048575).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 12).intoArray(out, op + 112);
         v4_8.lanewise(LSHR, 12).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v5_0.and(1048575).intoArray(out, op + 128);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v5_8.and(1048575).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 20).or(v6_0.lanewise(LSHL, 12)).and(1048575).intoArray(out, op + 144);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 20).or(v6_8.lanewise(LSHL, 12)).and(1048575).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 8).and(1048575).intoArray(out, op + 160);
         v6_8.lanewise(LSHR, 8).and(1048575).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 28).or(v7_0.lanewise(LSHL, 4)).and(1048575).intoArray(out, op + 176);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 28).or(v7_8.lanewise(LSHL, 4)).and(1048575).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 16).or(v8_0.lanewise(LSHL, 16)).and(1048575).intoArray(out, op + 192);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 16).or(v8_8.lanewise(LSHL, 16)).and(1048575).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v8_0.lanewise(LSHR, 4).and(1048575).intoArray(out, op + 208);
         v8_8.lanewise(LSHR, 4).and(1048575).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 24).or(v9_0.lanewise(LSHL, 8)).and(1048575).intoArray(out, op + 224);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 24).or(v9_8.lanewise(LSHL, 8)).and(1048575).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v9_0.lanewise(LSHR, 12).intoArray(out, op + 240);
         v9_8.lanewise(LSHR, 12).intoArray(out, op + 248);
     }
@@ -5435,67 +7971,97 @@ final class Plain256EightLaneKernels {
         v0_0.and(2097151).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(2097151).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 21).or(v1_0.lanewise(LSHL, 11)).and(2097151).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 21).or(v1_8.lanewise(LSHL, 11)).and(2097151).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v1_0.lanewise(LSHR, 10).and(2097151).intoArray(out, op + 32);
         v1_8.lanewise(LSHR, 10).and(2097151).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 31).or(v2_0.add(v2_0)).and(2097151).intoArray(out, op + 48);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 31).or(v2_8.add(v2_8)).and(2097151).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 20).or(v3_0.lanewise(LSHL, 12)).and(2097151).intoArray(out, op + 64);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 20).or(v3_8.lanewise(LSHL, 12)).and(2097151).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 9).and(2097151).intoArray(out, op + 80);
         v3_8.lanewise(LSHR, 9).and(2097151).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 30).or(v4_0.lanewise(LSHL, 2)).and(2097151).intoArray(out, op + 96);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 30).or(v4_8.lanewise(LSHL, 2)).and(2097151).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 19).or(v5_0.lanewise(LSHL, 13)).and(2097151).intoArray(out, op + 112);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 19).or(v5_8.lanewise(LSHL, 13)).and(2097151).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 8).and(2097151).intoArray(out, op + 128);
         v5_8.lanewise(LSHR, 8).and(2097151).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 29).or(v6_0.lanewise(LSHL, 3)).and(2097151).intoArray(out, op + 144);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 29).or(v6_8.lanewise(LSHL, 3)).and(2097151).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 18).or(v7_0.lanewise(LSHL, 14)).and(2097151).intoArray(out, op + 160);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 18).or(v7_8.lanewise(LSHL, 14)).and(2097151).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 7).and(2097151).intoArray(out, op + 176);
         v7_8.lanewise(LSHR, 7).and(2097151).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 28).or(v8_0.lanewise(LSHL, 4)).and(2097151).intoArray(out, op + 192);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 28).or(v8_8.lanewise(LSHL, 4)).and(2097151).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 17).or(v9_0.lanewise(LSHL, 15)).and(2097151).intoArray(out, op + 208);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 17).or(v9_8.lanewise(LSHL, 15)).and(2097151).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v9_0.lanewise(LSHR, 6).and(2097151).intoArray(out, op + 224);
         v9_8.lanewise(LSHR, 6).and(2097151).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 640).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v9_0.lanewise(LSHR, 27).or(v10_0.lanewise(LSHL, 5)).intoArray(out, op + 240);
@@ -5509,69 +8075,99 @@ final class Plain256EightLaneKernels {
         v0_0.and(4194303).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(4194303).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 22).or(v1_0.lanewise(LSHL, 10)).and(4194303).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 22).or(v1_8.lanewise(LSHL, 10)).and(4194303).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 12).or(v2_0.lanewise(LSHL, 20)).and(4194303).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 12).or(v2_8.lanewise(LSHL, 20)).and(4194303).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 2).and(4194303).intoArray(out, op + 48);
         v2_8.lanewise(LSHR, 2).and(4194303).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 24).or(v3_0.lanewise(LSHL, 8)).and(4194303).intoArray(out, op + 64);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 24).or(v3_8.lanewise(LSHL, 8)).and(4194303).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 14).or(v4_0.lanewise(LSHL, 18)).and(4194303).intoArray(out, op + 80);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 14).or(v4_8.lanewise(LSHL, 18)).and(4194303).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 4).and(4194303).intoArray(out, op + 96);
         v4_8.lanewise(LSHR, 4).and(4194303).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 26).or(v5_0.lanewise(LSHL, 6)).and(4194303).intoArray(out, op + 112);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 26).or(v5_8.lanewise(LSHL, 6)).and(4194303).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 16).or(v6_0.lanewise(LSHL, 16)).and(4194303).intoArray(out, op + 128);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 16).or(v6_8.lanewise(LSHL, 16)).and(4194303).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 6).and(4194303).intoArray(out, op + 144);
         v6_8.lanewise(LSHR, 6).and(4194303).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 28).or(v7_0.lanewise(LSHL, 4)).and(4194303).intoArray(out, op + 160);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 28).or(v7_8.lanewise(LSHL, 4)).and(4194303).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 18).or(v8_0.lanewise(LSHL, 14)).and(4194303).intoArray(out, op + 176);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 18).or(v8_8.lanewise(LSHL, 14)).and(4194303).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v8_0.lanewise(LSHR, 8).and(4194303).intoArray(out, op + 192);
         v8_8.lanewise(LSHR, 8).and(4194303).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 30).or(v9_0.lanewise(LSHL, 2)).and(4194303).intoArray(out, op + 208);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 30).or(v9_8.lanewise(LSHL, 2)).and(4194303).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 20).or(v10_0.lanewise(LSHL, 12)).and(4194303).intoArray(out, op + 224);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 20).or(v10_8.lanewise(LSHL, 12)).and(4194303).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v10_0.lanewise(LSHR, 10).intoArray(out, op + 240);
         v10_8.lanewise(LSHR, 10).intoArray(out, op + 248);
     }
@@ -5581,69 +8177,99 @@ final class Plain256EightLaneKernels {
         v0_0.and(8388607).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(8388607).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 23).or(v1_0.lanewise(LSHL, 9)).and(8388607).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 23).or(v1_8.lanewise(LSHL, 9)).and(8388607).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 14).or(v2_0.lanewise(LSHL, 18)).and(8388607).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 14).or(v2_8.lanewise(LSHL, 18)).and(8388607).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 5).and(8388607).intoArray(out, op + 48);
         v2_8.lanewise(LSHR, 5).and(8388607).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 28).or(v3_0.lanewise(LSHL, 4)).and(8388607).intoArray(out, op + 64);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 28).or(v3_8.lanewise(LSHL, 4)).and(8388607).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 19).or(v4_0.lanewise(LSHL, 13)).and(8388607).intoArray(out, op + 80);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 19).or(v4_8.lanewise(LSHL, 13)).and(8388607).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 10).or(v5_0.lanewise(LSHL, 22)).and(8388607).intoArray(out, op + 96);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 10).or(v5_8.lanewise(LSHL, 22)).and(8388607).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 1).and(8388607).intoArray(out, op + 112);
         v5_8.lanewise(LSHR, 1).and(8388607).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 24).or(v6_0.lanewise(LSHL, 8)).and(8388607).intoArray(out, op + 128);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 24).or(v6_8.lanewise(LSHL, 8)).and(8388607).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 15).or(v7_0.lanewise(LSHL, 17)).and(8388607).intoArray(out, op + 144);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 15).or(v7_8.lanewise(LSHL, 17)).and(8388607).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 6).and(8388607).intoArray(out, op + 160);
         v7_8.lanewise(LSHR, 6).and(8388607).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 29).or(v8_0.lanewise(LSHL, 3)).and(8388607).intoArray(out, op + 176);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 29).or(v8_8.lanewise(LSHL, 3)).and(8388607).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 20).or(v9_0.lanewise(LSHL, 12)).and(8388607).intoArray(out, op + 192);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 20).or(v9_8.lanewise(LSHL, 12)).and(8388607).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 11).or(v10_0.lanewise(LSHL, 21)).and(8388607).intoArray(out, op + 208);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 11).or(v10_8.lanewise(LSHL, 21)).and(8388607).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v10_0.lanewise(LSHR, 2).and(8388607).intoArray(out, op + 224);
         v10_8.lanewise(LSHR, 2).and(8388607).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 704).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v10_0.lanewise(LSHR, 25).or(v11_0.lanewise(LSHL, 7)).intoArray(out, op + 240);
@@ -5657,71 +8283,101 @@ final class Plain256EightLaneKernels {
         v0_0.and(16777215).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(16777215).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 24).or(v1_0.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 24).or(v1_8.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 16).or(v2_0.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 16).or(v2_8.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v2_0.lanewise(LSHR, 8).intoArray(out, op + 48);
         v2_8.lanewise(LSHR, 8).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v3_0.and(16777215).intoArray(out, op + 64);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v3_8.and(16777215).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 24).or(v4_0.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 80);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 24).or(v4_8.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 16).or(v5_0.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 96);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 16).or(v5_8.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 8).intoArray(out, op + 112);
         v5_8.lanewise(LSHR, 8).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v6_0.and(16777215).intoArray(out, op + 128);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v6_8.and(16777215).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 24).or(v7_0.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 144);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 24).or(v7_8.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 16).or(v8_0.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 160);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 16).or(v8_8.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v8_0.lanewise(LSHR, 8).intoArray(out, op + 176);
         v8_8.lanewise(LSHR, 8).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v9_0.and(16777215).intoArray(out, op + 192);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v9_8.and(16777215).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 24).or(v10_0.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 208);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 24).or(v10_8.lanewise(LSHL, 8)).and(16777215).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 16).or(v11_0.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 224);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 16).or(v11_8.lanewise(LSHL, 16)).and(16777215).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v11_0.lanewise(LSHR, 8).intoArray(out, op + 240);
         v11_8.lanewise(LSHR, 8).intoArray(out, op + 248);
     }
@@ -5731,71 +8387,101 @@ final class Plain256EightLaneKernels {
         v0_0.and(33554431).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(33554431).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 25).or(v1_0.lanewise(LSHL, 7)).and(33554431).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 25).or(v1_8.lanewise(LSHL, 7)).and(33554431).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 18).or(v2_0.lanewise(LSHL, 14)).and(33554431).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 18).or(v2_8.lanewise(LSHL, 14)).and(33554431).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 11).or(v3_0.lanewise(LSHL, 21)).and(33554431).intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 11).or(v3_8.lanewise(LSHL, 21)).and(33554431).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v3_0.lanewise(LSHR, 4).and(33554431).intoArray(out, op + 64);
         v3_8.lanewise(LSHR, 4).and(33554431).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 29).or(v4_0.lanewise(LSHL, 3)).and(33554431).intoArray(out, op + 80);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 29).or(v4_8.lanewise(LSHL, 3)).and(33554431).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 22).or(v5_0.lanewise(LSHL, 10)).and(33554431).intoArray(out, op + 96);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 22).or(v5_8.lanewise(LSHL, 10)).and(33554431).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 15).or(v6_0.lanewise(LSHL, 17)).and(33554431).intoArray(out, op + 112);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 15).or(v6_8.lanewise(LSHL, 17)).and(33554431).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 8).or(v7_0.lanewise(LSHL, 24)).and(33554431).intoArray(out, op + 128);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 8).or(v7_8.lanewise(LSHL, 24)).and(33554431).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v7_0.lanewise(LSHR, 1).and(33554431).intoArray(out, op + 144);
         v7_8.lanewise(LSHR, 1).and(33554431).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 26).or(v8_0.lanewise(LSHL, 6)).and(33554431).intoArray(out, op + 160);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 26).or(v8_8.lanewise(LSHL, 6)).and(33554431).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 19).or(v9_0.lanewise(LSHL, 13)).and(33554431).intoArray(out, op + 176);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 19).or(v9_8.lanewise(LSHL, 13)).and(33554431).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 12).or(v10_0.lanewise(LSHL, 20)).and(33554431).intoArray(out, op + 192);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 12).or(v10_8.lanewise(LSHL, 20)).and(33554431).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v10_0.lanewise(LSHR, 5).and(33554431).intoArray(out, op + 208);
         v10_8.lanewise(LSHR, 5).and(33554431).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 30).or(v11_0.lanewise(LSHL, 2)).and(33554431).intoArray(out, op + 224);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 30).or(v11_8.lanewise(LSHL, 2)).and(33554431).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 768).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v11_0.lanewise(LSHR, 23).or(v12_0.lanewise(LSHL, 9)).intoArray(out, op + 240);
@@ -5809,73 +8495,103 @@ final class Plain256EightLaneKernels {
         v0_0.and(67108863).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(67108863).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 26).or(v1_0.lanewise(LSHL, 6)).and(67108863).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 26).or(v1_8.lanewise(LSHL, 6)).and(67108863).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 20).or(v2_0.lanewise(LSHL, 12)).and(67108863).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 20).or(v2_8.lanewise(LSHL, 12)).and(67108863).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 14).or(v3_0.lanewise(LSHL, 18)).and(67108863).intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 14).or(v3_8.lanewise(LSHL, 18)).and(67108863).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 8).or(v4_0.lanewise(LSHL, 24)).and(67108863).intoArray(out, op + 64);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 8).or(v4_8.lanewise(LSHL, 24)).and(67108863).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v4_0.lanewise(LSHR, 2).and(67108863).intoArray(out, op + 80);
         v4_8.lanewise(LSHR, 2).and(67108863).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 28).or(v5_0.lanewise(LSHL, 4)).and(67108863).intoArray(out, op + 96);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 28).or(v5_8.lanewise(LSHL, 4)).and(67108863).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 22).or(v6_0.lanewise(LSHL, 10)).and(67108863).intoArray(out, op + 112);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 22).or(v6_8.lanewise(LSHL, 10)).and(67108863).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 16).or(v7_0.lanewise(LSHL, 16)).and(67108863).intoArray(out, op + 128);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 16).or(v7_8.lanewise(LSHL, 16)).and(67108863).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 10).or(v8_0.lanewise(LSHL, 22)).and(67108863).intoArray(out, op + 144);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 10).or(v8_8.lanewise(LSHL, 22)).and(67108863).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v8_0.lanewise(LSHR, 4).and(67108863).intoArray(out, op + 160);
         v8_8.lanewise(LSHR, 4).and(67108863).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 30).or(v9_0.lanewise(LSHL, 2)).and(67108863).intoArray(out, op + 176);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 30).or(v9_8.lanewise(LSHL, 2)).and(67108863).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 24).or(v10_0.lanewise(LSHL, 8)).and(67108863).intoArray(out, op + 192);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 24).or(v10_8.lanewise(LSHL, 8)).and(67108863).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 18).or(v11_0.lanewise(LSHL, 14)).and(67108863).intoArray(out, op + 208);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 18).or(v11_8.lanewise(LSHL, 14)).and(67108863).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = ByteVector.fromArray(B, in, ip + 768).reinterpretAsInts();
         v11_0.lanewise(LSHR, 12).or(v12_0.lanewise(LSHL, 20)).and(67108863).intoArray(out, op + 224);
         IntVector v12_8 = ByteVector.fromArray(B, in, ip + 800).reinterpretAsInts();
         v11_8.lanewise(LSHR, 12).or(v12_8.lanewise(LSHL, 20)).and(67108863).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v12_0.lanewise(LSHR, 6).intoArray(out, op + 240);
         v12_8.lanewise(LSHR, 6).intoArray(out, op + 248);
     }
@@ -5885,73 +8601,103 @@ final class Plain256EightLaneKernels {
         v0_0.and(134217727).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(134217727).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 27).or(v1_0.lanewise(LSHL, 5)).and(134217727).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 27).or(v1_8.lanewise(LSHL, 5)).and(134217727).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 22).or(v2_0.lanewise(LSHL, 10)).and(134217727).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 22).or(v2_8.lanewise(LSHL, 10)).and(134217727).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 17).or(v3_0.lanewise(LSHL, 15)).and(134217727).intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 17).or(v3_8.lanewise(LSHL, 15)).and(134217727).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 12).or(v4_0.lanewise(LSHL, 20)).and(134217727).intoArray(out, op + 64);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 12).or(v4_8.lanewise(LSHL, 20)).and(134217727).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 7).or(v5_0.lanewise(LSHL, 25)).and(134217727).intoArray(out, op + 80);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 7).or(v5_8.lanewise(LSHL, 25)).and(134217727).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v5_0.lanewise(LSHR, 2).and(134217727).intoArray(out, op + 96);
         v5_8.lanewise(LSHR, 2).and(134217727).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 29).or(v6_0.lanewise(LSHL, 3)).and(134217727).intoArray(out, op + 112);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 29).or(v6_8.lanewise(LSHL, 3)).and(134217727).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 24).or(v7_0.lanewise(LSHL, 8)).and(134217727).intoArray(out, op + 128);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 24).or(v7_8.lanewise(LSHL, 8)).and(134217727).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 19).or(v8_0.lanewise(LSHL, 13)).and(134217727).intoArray(out, op + 144);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 19).or(v8_8.lanewise(LSHL, 13)).and(134217727).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 14).or(v9_0.lanewise(LSHL, 18)).and(134217727).intoArray(out, op + 160);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 14).or(v9_8.lanewise(LSHL, 18)).and(134217727).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 9).or(v10_0.lanewise(LSHL, 23)).and(134217727).intoArray(out, op + 176);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 9).or(v10_8.lanewise(LSHL, 23)).and(134217727).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v10_0.lanewise(LSHR, 4).and(134217727).intoArray(out, op + 192);
         v10_8.lanewise(LSHR, 4).and(134217727).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 31).or(v11_0.add(v11_0)).and(134217727).intoArray(out, op + 208);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 31).or(v11_8.add(v11_8)).and(134217727).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = ByteVector.fromArray(B, in, ip + 768).reinterpretAsInts();
         v11_0.lanewise(LSHR, 26).or(v12_0.lanewise(LSHL, 6)).and(134217727).intoArray(out, op + 224);
         IntVector v12_8 = ByteVector.fromArray(B, in, ip + 800).reinterpretAsInts();
         v11_8.lanewise(LSHR, 26).or(v12_8.lanewise(LSHL, 6)).and(134217727).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v13_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 832).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v12_0.lanewise(LSHR, 21).or(v13_0.lanewise(LSHL, 11)).intoArray(out, op + 240);
@@ -5965,75 +8711,105 @@ final class Plain256EightLaneKernels {
         v0_0.and(268435455).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(268435455).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 28).or(v1_0.lanewise(LSHL, 4)).and(268435455).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 28).or(v1_8.lanewise(LSHL, 4)).and(268435455).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 24).or(v2_0.lanewise(LSHL, 8)).and(268435455).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 24).or(v2_8.lanewise(LSHL, 8)).and(268435455).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 20).or(v3_0.lanewise(LSHL, 12)).and(268435455).intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 20).or(v3_8.lanewise(LSHL, 12)).and(268435455).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 16).or(v4_0.lanewise(LSHL, 16)).and(268435455).intoArray(out, op + 64);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 16).or(v4_8.lanewise(LSHL, 16)).and(268435455).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 12).or(v5_0.lanewise(LSHL, 20)).and(268435455).intoArray(out, op + 80);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 12).or(v5_8.lanewise(LSHL, 20)).and(268435455).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 8).or(v6_0.lanewise(LSHL, 24)).and(268435455).intoArray(out, op + 96);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 8).or(v6_8.lanewise(LSHL, 24)).and(268435455).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v6_0.lanewise(LSHR, 4).intoArray(out, op + 112);
         v6_8.lanewise(LSHR, 4).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v7_0.and(268435455).intoArray(out, op + 128);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v7_8.and(268435455).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 28).or(v8_0.lanewise(LSHL, 4)).and(268435455).intoArray(out, op + 144);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 28).or(v8_8.lanewise(LSHL, 4)).and(268435455).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 24).or(v9_0.lanewise(LSHL, 8)).and(268435455).intoArray(out, op + 160);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 24).or(v9_8.lanewise(LSHL, 8)).and(268435455).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 20).or(v10_0.lanewise(LSHL, 12)).and(268435455).intoArray(out, op + 176);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 20).or(v10_8.lanewise(LSHL, 12)).and(268435455).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 16).or(v11_0.lanewise(LSHL, 16)).and(268435455).intoArray(out, op + 192);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 16).or(v11_8.lanewise(LSHL, 16)).and(268435455).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = ByteVector.fromArray(B, in, ip + 768).reinterpretAsInts();
         v11_0.lanewise(LSHR, 12).or(v12_0.lanewise(LSHL, 20)).and(268435455).intoArray(out, op + 208);
         IntVector v12_8 = ByteVector.fromArray(B, in, ip + 800).reinterpretAsInts();
         v11_8.lanewise(LSHR, 12).or(v12_8.lanewise(LSHL, 20)).and(268435455).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v13_0 = ByteVector.fromArray(B, in, ip + 832).reinterpretAsInts();
         v12_0.lanewise(LSHR, 8).or(v13_0.lanewise(LSHL, 24)).and(268435455).intoArray(out, op + 224);
         IntVector v13_8 = ByteVector.fromArray(B, in, ip + 864).reinterpretAsInts();
         v12_8.lanewise(LSHR, 8).or(v13_8.lanewise(LSHL, 24)).and(268435455).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v13_0.lanewise(LSHR, 4).intoArray(out, op + 240);
         v13_8.lanewise(LSHR, 4).intoArray(out, op + 248);
     }
@@ -6043,75 +8819,105 @@ final class Plain256EightLaneKernels {
         v0_0.and(536870911).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(536870911).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 29).or(v1_0.lanewise(LSHL, 3)).and(536870911).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 29).or(v1_8.lanewise(LSHL, 3)).and(536870911).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 26).or(v2_0.lanewise(LSHL, 6)).and(536870911).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 26).or(v2_8.lanewise(LSHL, 6)).and(536870911).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 23).or(v3_0.lanewise(LSHL, 9)).and(536870911).intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 23).or(v3_8.lanewise(LSHL, 9)).and(536870911).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 20).or(v4_0.lanewise(LSHL, 12)).and(536870911).intoArray(out, op + 64);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 20).or(v4_8.lanewise(LSHL, 12)).and(536870911).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 17).or(v5_0.lanewise(LSHL, 15)).and(536870911).intoArray(out, op + 80);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 17).or(v5_8.lanewise(LSHL, 15)).and(536870911).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 14).or(v6_0.lanewise(LSHL, 18)).and(536870911).intoArray(out, op + 96);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 14).or(v6_8.lanewise(LSHL, 18)).and(536870911).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 11).or(v7_0.lanewise(LSHL, 21)).and(536870911).intoArray(out, op + 112);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 11).or(v7_8.lanewise(LSHL, 21)).and(536870911).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 8).or(v8_0.lanewise(LSHL, 24)).and(536870911).intoArray(out, op + 128);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 8).or(v8_8.lanewise(LSHL, 24)).and(536870911).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 5).or(v9_0.lanewise(LSHL, 27)).and(536870911).intoArray(out, op + 144);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 5).or(v9_8.lanewise(LSHL, 27)).and(536870911).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v9_0.lanewise(LSHR, 2).and(536870911).intoArray(out, op + 160);
         v9_8.lanewise(LSHR, 2).and(536870911).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 31).or(v10_0.add(v10_0)).and(536870911).intoArray(out, op + 176);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 31).or(v10_8.add(v10_8)).and(536870911).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 28).or(v11_0.lanewise(LSHL, 4)).and(536870911).intoArray(out, op + 192);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 28).or(v11_8.lanewise(LSHL, 4)).and(536870911).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = ByteVector.fromArray(B, in, ip + 768).reinterpretAsInts();
         v11_0.lanewise(LSHR, 25).or(v12_0.lanewise(LSHL, 7)).and(536870911).intoArray(out, op + 208);
         IntVector v12_8 = ByteVector.fromArray(B, in, ip + 800).reinterpretAsInts();
         v11_8.lanewise(LSHR, 25).or(v12_8.lanewise(LSHL, 7)).and(536870911).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v13_0 = ByteVector.fromArray(B, in, ip + 832).reinterpretAsInts();
         v12_0.lanewise(LSHR, 22).or(v13_0.lanewise(LSHL, 10)).and(536870911).intoArray(out, op + 224);
         IntVector v13_8 = ByteVector.fromArray(B, in, ip + 864).reinterpretAsInts();
         v12_8.lanewise(LSHR, 22).or(v13_8.lanewise(LSHL, 10)).and(536870911).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v14_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 896).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v13_0.lanewise(LSHR, 19).or(v14_0.lanewise(LSHL, 13)).intoArray(out, op + 240);
@@ -6125,77 +8931,107 @@ final class Plain256EightLaneKernels {
         v0_0.and(1073741823).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(1073741823).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 30).or(v1_0.lanewise(LSHL, 2)).and(1073741823).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 30).or(v1_8.lanewise(LSHL, 2)).and(1073741823).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 28).or(v2_0.lanewise(LSHL, 4)).and(1073741823).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 28).or(v2_8.lanewise(LSHL, 4)).and(1073741823).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 26).or(v3_0.lanewise(LSHL, 6)).and(1073741823).intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 26).or(v3_8.lanewise(LSHL, 6)).and(1073741823).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 24).or(v4_0.lanewise(LSHL, 8)).and(1073741823).intoArray(out, op + 64);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 24).or(v4_8.lanewise(LSHL, 8)).and(1073741823).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 22).or(v5_0.lanewise(LSHL, 10)).and(1073741823).intoArray(out, op + 80);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 22).or(v5_8.lanewise(LSHL, 10)).and(1073741823).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 20).or(v6_0.lanewise(LSHL, 12)).and(1073741823).intoArray(out, op + 96);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 20).or(v6_8.lanewise(LSHL, 12)).and(1073741823).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 18).or(v7_0.lanewise(LSHL, 14)).and(1073741823).intoArray(out, op + 112);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 18).or(v7_8.lanewise(LSHL, 14)).and(1073741823).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 16).or(v8_0.lanewise(LSHL, 16)).and(1073741823).intoArray(out, op + 128);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 16).or(v8_8.lanewise(LSHL, 16)).and(1073741823).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 14).or(v9_0.lanewise(LSHL, 18)).and(1073741823).intoArray(out, op + 144);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 14).or(v9_8.lanewise(LSHL, 18)).and(1073741823).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 12).or(v10_0.lanewise(LSHL, 20)).and(1073741823).intoArray(out, op + 160);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 12).or(v10_8.lanewise(LSHL, 20)).and(1073741823).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 10).or(v11_0.lanewise(LSHL, 22)).and(1073741823).intoArray(out, op + 176);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 10).or(v11_8.lanewise(LSHL, 22)).and(1073741823).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = ByteVector.fromArray(B, in, ip + 768).reinterpretAsInts();
         v11_0.lanewise(LSHR, 8).or(v12_0.lanewise(LSHL, 24)).and(1073741823).intoArray(out, op + 192);
         IntVector v12_8 = ByteVector.fromArray(B, in, ip + 800).reinterpretAsInts();
         v11_8.lanewise(LSHR, 8).or(v12_8.lanewise(LSHL, 24)).and(1073741823).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v13_0 = ByteVector.fromArray(B, in, ip + 832).reinterpretAsInts();
         v12_0.lanewise(LSHR, 6).or(v13_0.lanewise(LSHL, 26)).and(1073741823).intoArray(out, op + 208);
         IntVector v13_8 = ByteVector.fromArray(B, in, ip + 864).reinterpretAsInts();
         v12_8.lanewise(LSHR, 6).or(v13_8.lanewise(LSHL, 26)).and(1073741823).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v14_0 = ByteVector.fromArray(B, in, ip + 896).reinterpretAsInts();
         v13_0.lanewise(LSHR, 4).or(v14_0.lanewise(LSHL, 28)).and(1073741823).intoArray(out, op + 224);
         IntVector v14_8 = ByteVector.fromArray(B, in, ip + 928).reinterpretAsInts();
         v13_8.lanewise(LSHR, 4).or(v14_8.lanewise(LSHL, 28)).and(1073741823).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         v14_0.lanewise(LSHR, 2).intoArray(out, op + 240);
         v14_8.lanewise(LSHR, 2).intoArray(out, op + 248);
     }
@@ -6205,77 +9041,107 @@ final class Plain256EightLaneKernels {
         v0_0.and(2147483647).intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.and(2147483647).intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v0_0.lanewise(LSHR, 31).or(v1_0.add(v1_0)).and(2147483647).intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v0_8.lanewise(LSHR, 31).or(v1_8.add(v1_8)).and(2147483647).intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v1_0.lanewise(LSHR, 30).or(v2_0.lanewise(LSHL, 2)).and(2147483647).intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v1_8.lanewise(LSHR, 30).or(v2_8.lanewise(LSHL, 2)).and(2147483647).intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v2_0.lanewise(LSHR, 29).or(v3_0.lanewise(LSHL, 3)).and(2147483647).intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v2_8.lanewise(LSHR, 29).or(v3_8.lanewise(LSHL, 3)).and(2147483647).intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v3_0.lanewise(LSHR, 28).or(v4_0.lanewise(LSHL, 4)).and(2147483647).intoArray(out, op + 64);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v3_8.lanewise(LSHR, 28).or(v4_8.lanewise(LSHL, 4)).and(2147483647).intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v4_0.lanewise(LSHR, 27).or(v5_0.lanewise(LSHL, 5)).and(2147483647).intoArray(out, op + 80);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v4_8.lanewise(LSHR, 27).or(v5_8.lanewise(LSHL, 5)).and(2147483647).intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v5_0.lanewise(LSHR, 26).or(v6_0.lanewise(LSHL, 6)).and(2147483647).intoArray(out, op + 96);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v5_8.lanewise(LSHR, 26).or(v6_8.lanewise(LSHL, 6)).and(2147483647).intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v6_0.lanewise(LSHR, 25).or(v7_0.lanewise(LSHL, 7)).and(2147483647).intoArray(out, op + 112);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v6_8.lanewise(LSHR, 25).or(v7_8.lanewise(LSHL, 7)).and(2147483647).intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v7_0.lanewise(LSHR, 24).or(v8_0.lanewise(LSHL, 8)).and(2147483647).intoArray(out, op + 128);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v7_8.lanewise(LSHR, 24).or(v8_8.lanewise(LSHL, 8)).and(2147483647).intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v8_0.lanewise(LSHR, 23).or(v9_0.lanewise(LSHL, 9)).and(2147483647).intoArray(out, op + 144);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v8_8.lanewise(LSHR, 23).or(v9_8.lanewise(LSHL, 9)).and(2147483647).intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v9_0.lanewise(LSHR, 22).or(v10_0.lanewise(LSHL, 10)).and(2147483647).intoArray(out, op + 160);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v9_8.lanewise(LSHR, 22).or(v10_8.lanewise(LSHL, 10)).and(2147483647).intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v10_0.lanewise(LSHR, 21).or(v11_0.lanewise(LSHL, 11)).and(2147483647).intoArray(out, op + 176);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v10_8.lanewise(LSHR, 21).or(v11_8.lanewise(LSHL, 11)).and(2147483647).intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = ByteVector.fromArray(B, in, ip + 768).reinterpretAsInts();
         v11_0.lanewise(LSHR, 20).or(v12_0.lanewise(LSHL, 12)).and(2147483647).intoArray(out, op + 192);
         IntVector v12_8 = ByteVector.fromArray(B, in, ip + 800).reinterpretAsInts();
         v11_8.lanewise(LSHR, 20).or(v12_8.lanewise(LSHL, 12)).and(2147483647).intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v13_0 = ByteVector.fromArray(B, in, ip + 832).reinterpretAsInts();
         v12_0.lanewise(LSHR, 19).or(v13_0.lanewise(LSHL, 13)).and(2147483647).intoArray(out, op + 208);
         IntVector v13_8 = ByteVector.fromArray(B, in, ip + 864).reinterpretAsInts();
         v12_8.lanewise(LSHR, 19).or(v13_8.lanewise(LSHL, 13)).and(2147483647).intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v14_0 = ByteVector.fromArray(B, in, ip + 896).reinterpretAsInts();
         v13_0.lanewise(LSHR, 18).or(v14_0.lanewise(LSHL, 14)).and(2147483647).intoArray(out, op + 224);
         IntVector v14_8 = ByteVector.fromArray(B, in, ip + 928).reinterpretAsInts();
         v13_8.lanewise(LSHR, 18).or(v14_8.lanewise(LSHL, 14)).and(2147483647).intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v15_0 = (IntVector) ByteVector.fromArray(ByteVector.SPECIES_128, in, ip + 960).reinterpretAsShorts()
             .convertShape(ZERO_EXTEND_S2I, S, 0);
         v14_0.lanewise(LSHR, 17).or(v15_0.lanewise(LSHL, 15)).intoArray(out, op + 240);
@@ -6289,77 +9155,107 @@ final class Plain256EightLaneKernels {
         v0_0.intoArray(out, op + 0);
         IntVector v0_8 = ByteVector.fromArray(B, in, ip + 32).reinterpretAsInts();
         v0_8.intoArray(out, op + 8);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v1_0 = ByteVector.fromArray(B, in, ip + 64).reinterpretAsInts();
         v1_0.intoArray(out, op + 16);
         IntVector v1_8 = ByteVector.fromArray(B, in, ip + 96).reinterpretAsInts();
         v1_8.intoArray(out, op + 24);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v2_0 = ByteVector.fromArray(B, in, ip + 128).reinterpretAsInts();
         v2_0.intoArray(out, op + 32);
         IntVector v2_8 = ByteVector.fromArray(B, in, ip + 160).reinterpretAsInts();
         v2_8.intoArray(out, op + 40);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v3_0 = ByteVector.fromArray(B, in, ip + 192).reinterpretAsInts();
         v3_0.intoArray(out, op + 48);
         IntVector v3_8 = ByteVector.fromArray(B, in, ip + 224).reinterpretAsInts();
         v3_8.intoArray(out, op + 56);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v4_0 = ByteVector.fromArray(B, in, ip + 256).reinterpretAsInts();
         v4_0.intoArray(out, op + 64);
         IntVector v4_8 = ByteVector.fromArray(B, in, ip + 288).reinterpretAsInts();
         v4_8.intoArray(out, op + 72);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v5_0 = ByteVector.fromArray(B, in, ip + 320).reinterpretAsInts();
         v5_0.intoArray(out, op + 80);
         IntVector v5_8 = ByteVector.fromArray(B, in, ip + 352).reinterpretAsInts();
         v5_8.intoArray(out, op + 88);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v6_0 = ByteVector.fromArray(B, in, ip + 384).reinterpretAsInts();
         v6_0.intoArray(out, op + 96);
         IntVector v6_8 = ByteVector.fromArray(B, in, ip + 416).reinterpretAsInts();
         v6_8.intoArray(out, op + 104);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v7_0 = ByteVector.fromArray(B, in, ip + 448).reinterpretAsInts();
         v7_0.intoArray(out, op + 112);
         IntVector v7_8 = ByteVector.fromArray(B, in, ip + 480).reinterpretAsInts();
         v7_8.intoArray(out, op + 120);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v8_0 = ByteVector.fromArray(B, in, ip + 512).reinterpretAsInts();
         v8_0.intoArray(out, op + 128);
         IntVector v8_8 = ByteVector.fromArray(B, in, ip + 544).reinterpretAsInts();
         v8_8.intoArray(out, op + 136);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v9_0 = ByteVector.fromArray(B, in, ip + 576).reinterpretAsInts();
         v9_0.intoArray(out, op + 144);
         IntVector v9_8 = ByteVector.fromArray(B, in, ip + 608).reinterpretAsInts();
         v9_8.intoArray(out, op + 152);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v10_0 = ByteVector.fromArray(B, in, ip + 640).reinterpretAsInts();
         v10_0.intoArray(out, op + 160);
         IntVector v10_8 = ByteVector.fromArray(B, in, ip + 672).reinterpretAsInts();
         v10_8.intoArray(out, op + 168);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v11_0 = ByteVector.fromArray(B, in, ip + 704).reinterpretAsInts();
         v11_0.intoArray(out, op + 176);
         IntVector v11_8 = ByteVector.fromArray(B, in, ip + 736).reinterpretAsInts();
         v11_8.intoArray(out, op + 184);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v12_0 = ByteVector.fromArray(B, in, ip + 768).reinterpretAsInts();
         v12_0.intoArray(out, op + 192);
         IntVector v12_8 = ByteVector.fromArray(B, in, ip + 800).reinterpretAsInts();
         v12_8.intoArray(out, op + 200);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v13_0 = ByteVector.fromArray(B, in, ip + 832).reinterpretAsInts();
         v13_0.intoArray(out, op + 208);
         IntVector v13_8 = ByteVector.fromArray(B, in, ip + 864).reinterpretAsInts();
         v13_8.intoArray(out, op + 216);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v14_0 = ByteVector.fromArray(B, in, ip + 896).reinterpretAsInts();
         v14_0.intoArray(out, op + 224);
         IntVector v14_8 = ByteVector.fromArray(B, in, ip + 928).reinterpretAsInts();
         v14_8.intoArray(out, op + 232);
-        VarHandle.acquireFence();
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
         IntVector v15_0 = ByteVector.fromArray(B, in, ip + 960).reinterpretAsInts();
         v15_0.intoArray(out, op + 240);
         IntVector v15_8 = ByteVector.fromArray(B, in, ip + 992).reinterpretAsInts();

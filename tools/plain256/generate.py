@@ -8,6 +8,12 @@ PLAIN = "Plain"
 SORTED = "Sorted"
 STRICTLY_SORTED = "StrictlySorted"
 
+# Share the existing width switch. Both sorted modes specialize the same widths.
+SORTED_EIGHT_LANE_BITS = (4, 8, *range(11, 16), *range(17, 33))
+
+# C2 folds the constant branch even when its inlining budget for a Java helper is exhausted.
+LOAD_FENCE = "if (KernelConfig.FENCE_LOADS) { VarHandle.acquireFence(); }"
+
 # A shorter group repeats only at a whole-word boundary. Each row represents 16 integers.
 ROWS = {
     "pack": {4: 8, 8: 4, 16: 2, 24: 4, 32: 2},
@@ -224,25 +230,35 @@ final class {name} {{
     (PACKAGE / f"{name}.java").write_text("\n".join(lines), encoding="utf-8")
 
 
-def pack_eight_lanes(bits):
-    """Unroll both halves of the 16-stream plain block, carrying split fields once."""
-    if bits == 32:
+def pack_eight_lanes(bits, mode=PLAIN, lanes=(0, 8)):
+    """Unroll one or both halves of a 16-stream block, carrying split fields once."""
+    if mode == PLAIN and bits == 32:
         # A full-width block is already in output order. Copy consecutive vectors.
         for index in range(0, 256, 8):
             yield f"IntVector.fromArray(S, in, ip + {index}).reinterpretAsBytes().intoArray(out, op + {4 * index});"
             if index != 248:
-                yield "VarHandle.acquireFence();"
+                yield LOAD_FENCE
         return
 
     yield "IntVector x, acc;"
-    for lane in (0, 8):
+    for lane in lanes:
         for row in range(16):
             word, offset = divmod(row * bits, 32)
             remaining = 32 - offset
-            value = f"IntVector.fromArray(S, in, ip + {16 * row + lane})"
-            if needs_mask(row, bits, 16):
-                value += f".and({(1 << bits) - 1})"
-            yield f"x = {value};"
+            index = 16 * row + lane
+            value = f"IntVector.fromArray(S, in, ip + {index})"
+            mask = f".and({(1 << bits) - 1})" if needs_mask(row, bits, 16) else ""
+            if mode == PLAIN:
+                yield f"x = {value}{mask};"
+            else:
+                # Only the very first lane needs the caller's predecessor.
+                previous = (f"IntVector.fromArray(S, in, ip + {index - 1})" if index
+                            else "x.rearrange(PREVIOUS).withLane(0, initial)")
+                step = ".sub(1)" if mode == STRICTLY_SORTED else ""
+                yield f"x = {value};"
+                yield f"x = x.sub({previous}){step};"
+                if mask:
+                    yield f"x = x{mask};"
             if offset == 0:
                 yield "acc = x;"
             else:
@@ -257,8 +273,9 @@ def pack_eight_lanes(bits):
                 dest = 64 * (bits // 2) + 2 * lane
                 yield (f"((ShortVector) acc.convertShape(I2S, ShortVector.SPECIES_128, 0))"
                        f".reinterpretAsBytes().intoArray(out, op + {dest});")
-            if row != 15 or lane == 0:
-                yield "VarHandle.acquireFence();"
+            # Separate consecutive rows within each helper. Only plain packing puts both halves in one helper.
+            if row != 15 or lane != lanes[-1]:
+                yield LOAD_FENCE
 
 
 def load_eight_lanes(bits, word, lane):
@@ -285,7 +302,7 @@ def unpack_eight_lanes(bits):
                         value += f".and({(1 << bits) - 1})"
                     yield f"{value}.intoArray(out, op + {row * 16 + lane});"
             if start + 4 < 16:
-                yield "VarHandle.acquireFence();"
+                yield LOAD_FENCE
             yield "}"
         return
 
@@ -307,7 +324,7 @@ def unpack_eight_lanes(bits):
                 value += f".and({(1 << bits) - 1})"
             yield f"{value}.intoArray(out, op + {row * 16 + lane});"
         if row != 15:
-            yield "VarHandle.acquireFence();"
+            yield LOAD_FENCE
 
 
 def generate_eight_lane_plain():
@@ -337,6 +354,32 @@ final class {name} {{
     (PACKAGE / f"{name}.java").write_text("\n".join([*lines, "}", ""]), encoding="utf-8")
 
 
+def sorted_eight_lane_packers():
+    args = "int[] in, int ip, byte[] out, int op"
+    # Keep the mode test in a small wrapper. When inlined into the public caller,
+    # HotSpot can fold both the vector width and the mode before calling either half.
+    for bits in SORTED_EIGHT_LANE_BITS:
+        yield f"private static void pack{bits}({args}, int mode, int initial) {{"
+        yield "if (EIGHT_LANES && mode == SORTED) {"
+        for side in ("Left", "Right"):
+            yield f"packSorted{bits}{side}(in, ip, out, op, initial);"
+        yield "} else if (EIGHT_LANES && mode == STRICTLY_SORTED) {"
+        for side in ("Left", "Right"):
+            yield f"packStrictlySorted{bits}{side}(in, ip, out, op, initial);"
+        yield "} else {"
+        yield f"packPreferred{bits}(in, ip, out, op, mode, initial);"
+        yield "}"
+        yield "}"
+    yield "// On HotSpot 25 with AVX2, acquire fences between rows limit how far C2 hoists loads."
+    yield "// This reduces register pressure and avoids vector spills without a hardware fence."
+    for mode in (SORTED, STRICTLY_SORTED):
+        for bits in SORTED_EIGHT_LANE_BITS:
+            for side, lane in (("Left", 0), ("Right", 8)):
+                yield f"private static void pack{mode}{bits}{side}({args}, int initial) {{"
+                yield from pack_eight_lanes(bits, mode, (lane,))
+                yield "}"
+
+
 def preferred_methods(direction, kernel):
     # One set of shifts for all modes. Deltas are computed on load and restored after extraction.
     packing = direction == "pack"
@@ -361,7 +404,8 @@ def preferred_methods(direction, kernel):
         yield "}"
         yield "}"
     for bits in range(1, 33):
-        yield f"private static void {direction}{bits}({arrays}{params}) {{"
+        name = "packPreferred" if packing and bits in SORTED_EIGHT_LANE_BITS else direction
+        yield f"private static void {name}{bits}({arrays}{params}) {{"
         # Two shorter loops avoid vector spills at these widths on HotSpot 25 with AVX2.
         # A field spanning the split is loaded by both loops.
         if packing and bits in (26, 30, 31):
@@ -397,7 +441,7 @@ def generate_fallback():
     header, separator, _ = source.read_text(encoding="utf-8").partition(marker)
     if not separator:
         raise ValueError(f"Missing generation marker in {source}")
-    lines = [*preferred_methods("pack", pack), *preferred_methods("unpack", unpack), "}", ""]
+    lines = [*preferred_methods("pack", pack), *preferred_methods("unpack", unpack), *sorted_eight_lane_packers(), "}", ""]
     source.write_text(header + marker + "\n".join(lines), encoding="utf-8")
 
 
