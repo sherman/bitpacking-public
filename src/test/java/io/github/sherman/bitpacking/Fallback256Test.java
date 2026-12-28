@@ -51,13 +51,18 @@ class Fallback256Test {
             int[] original = values.clone();
             byte[] packed = new byte[expected.length];
             Arrays.fill(packed, (byte) 0xca);
-            assertEquals(bits, Fallback256.numBits(values, 7, mode, initial));
+            int step = mode == STRICTLY_SORTED ? 1 : 0;
+            assertEquals(bits, mode == PLAIN ? Fallback256.numBits(values, 7) : Fallback256.numBitsSorted(values, 7, initial, step));
             Fallback256.pack(values, 7, packed, 5, bits, mode, initial);
             assertArrayEquals(original, values);
             assertArrayEquals(expected, packed);
             int[] decoded = new int[values.length];
             Arrays.fill(decoded, 0x73511379);
-            Fallback256.unpack(packed, 5, decoded, 7, bits, mode, initial);
+            if (mode == PLAIN) {
+                Fallback256.unpack(packed, 5, decoded, 7, bits);
+            } else {
+                Fallback256.unpackSorted(packed, 5, decoded, 7, bits, initial, step);
+            }
             assertArrayEquals(original, decoded);
             assertArrayEquals(expected, packed);
 
@@ -86,6 +91,14 @@ class Fallback256Test {
                     Arrays.fill(packed, (byte) 0xca);
                     Fallback256.pack(values, 0, packed, 0, bits, mode, initial);
                     assertArrayEquals(expected, packed, "bits=" + bits + ", mode=" + mode + ", position=" + position);
+                    // The public eight-lane dispatch can bypass the generic packer entirely.
+                    Arrays.fill(packed, (byte) 0xca);
+                    if (mode == SORTED) {
+                        BitPacker256.compressSorted(initial, values, 0, packed, 0, bits);
+                    } else {
+                        BitPacker256.compressStrictlySorted(initial, values, 0, packed, 0, bits);
+                    }
+                    assertArrayEquals(expected, packed, "public bits=" + bits + ", mode=" + mode + ", position=" + position);
                 }
             }
         }
@@ -105,7 +118,7 @@ class Fallback256Test {
                     int base = mode == SORTED ? -1 : i;
                     expected[i] = i < position ? base : base + 1;
                 }
-                Fallback256.unpack(packed, 0, decoded, 0, 1, mode, -1);
+                Fallback256.unpackSorted(packed, 0, decoded, 0, 1, -1, mode == STRICTLY_SORTED ? 1 : 0);
                 assertArrayEquals(expected, decoded, "mode=" + mode + ", position=" + position);
             }
         }
@@ -127,7 +140,7 @@ class Fallback256Test {
                         int index = 16 * (position / bits) + lane;
                         expected[index] = 1 << (position % bits);
                         packed[offset + bit / 8] = (byte) (1 << (bit % 8));
-                        Fallback256.unpack(packed, 0, actual, 0, bits, PLAIN, 0);
+                        Fallback256.unpack(packed, 0, actual, 0, bits);
                         assertArrayEquals(expected, actual);
                         Arrays.fill(actual, -1);
                         Fallback256.unpackStreams(packed, 0, actual, 0, bits);

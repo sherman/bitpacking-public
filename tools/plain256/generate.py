@@ -8,7 +8,8 @@ PLAIN = "Plain"
 SORTED = "Sorted"
 STRICTLY_SORTED = "StrictlySorted"
 
-# Share the existing width switch. Both sorted modes specialize the same widths.
+# Both sorted modes specialize the same widths. Other widths go directly to
+# the shared preferred-width kernels without a second width switch.
 SORTED_EIGHT_LANE_BITS = (4, 8, *range(11, 16), *range(17, 33))
 
 # C2 folds the constant branch even when its inlining budget for a Java helper is exhausted.
@@ -154,7 +155,7 @@ def unpack(bits, rows, mode, preferred=False):
         yield from prefix_sums(rows)
 
 
-def dispatch(direction, args, initial="", extra=""):
+def dispatch(direction, args, initial="", extra="", fallback_mode=None):
     # Split the switch to keep both halves below HotSpot's hot inlining limit.
     call = f"(in, ip, out, op, bits{extra});"
     yield f"static void {direction}({args}, int bits{initial}) {{"
@@ -164,7 +165,10 @@ def dispatch(direction, args, initial="", extra=""):
         yield f"private static void {direction}{suffix}({args}, int bits{initial}) {{"
         yield "switch (bits) {"
         for bits in range(start, start + 16):
-            yield f"case {bits} -> {direction}{bits}(in, ip, out, op{extra});"
+            if fallback_mode and bits not in SORTED_EIGHT_LANE_BITS:
+                yield f"case {bits} -> Fallback256.pack{bits}(in, ip, out, op, KernelConfig.{fallback_mode}, initial);"
+            else:
+                yield f"case {bits} -> {direction}{bits}(in, ip, out, op{extra});"
         yield 'default -> throw new IllegalArgumentException("Invalid width");'
         yield "}"
         yield "}"
@@ -327,8 +331,7 @@ def unpack_eight_lanes(bits):
             yield LOAD_FENCE
 
 
-def generate_eight_lane_plain():
-    name = "Plain256EightLaneKernels"
+def write_eight_lane_class(name, fields, methods):
     header = f"""package io.github.sherman.bitpacking;
 
 import static jdk.incubator.vector.VectorOperators.*;
@@ -341,43 +344,45 @@ import jdk.incubator.vector.*;
 // schedules ahead of the stores. This avoids vector spills without hardware fences.
 final class {name} {{
     private static final VectorSpecies<Integer> S = IntVector.SPECIES_PREFERRED;
-    private static final VectorSpecies<Byte> B = ByteVector.SPECIES_PREFERRED;
+    {fields}
     private {name}() {{}}"""
-    lines = [header]
-    for direction, args, kernel in (
-        ("pack", "int[] in, int ip, byte[] out, int op", pack_eight_lanes),
-        ("unpack", "byte[] in, int ip, int[] out, int op", unpack_eight_lanes),
-    ):
-        lines.extend(dispatch(direction, args))
-        for bits in range(1, 33):
-            lines.extend([f"private static void {direction}{bits}({args}) {{", *kernel(bits), "}"])
-    (PACKAGE / f"{name}.java").write_text("\n".join([*lines, "}", ""]), encoding="utf-8")
+    (PACKAGE / f"{name}.java").write_text("\n".join([header, *methods, "}", ""]), encoding="utf-8")
 
 
-def sorted_eight_lane_packers():
+def eight_lane_methods(direction, args, kernel):
+    yield from dispatch(direction, args)
+    for bits in range(1, 33):
+        yield f"private static void {direction}{bits}({args}) {{"
+        yield from kernel(bits)
+        yield "}"
+
+
+def sorted_eight_lane_packers(mode):
     args = "int[] in, int ip, byte[] out, int op"
-    # Keep the mode test in a small wrapper. When inlined into the public caller,
-    # HotSpot can fold both the vector width and the mode before calling either half.
+    fallback = "SORTED" if mode == SORTED else "STRICTLY_SORTED"
+    yield from dispatch("pack", args, ", int initial", ", initial", fallback)
     for bits in SORTED_EIGHT_LANE_BITS:
-        yield f"private static void pack{bits}({args}, int mode, int initial) {{"
-        yield "if (EIGHT_LANES && mode == SORTED) {"
-        for side in ("Left", "Right"):
-            yield f"packSorted{bits}{side}(in, ip, out, op, initial);"
-        yield "} else if (EIGHT_LANES && mode == STRICTLY_SORTED) {"
-        for side in ("Left", "Right"):
-            yield f"packStrictlySorted{bits}{side}(in, ip, out, op, initial);"
-        yield "} else {"
-        yield f"packPreferred{bits}(in, ip, out, op, mode, initial);"
+        # Keep each group of eight streams in a separate method to limit register pressure.
+        yield f"private static void pack{bits}({args}, int initial) {{"
+        yield f"left{bits}(in, ip, out, op, initial);"
+        yield f"right{bits}(in, ip, out, op, initial);"
         yield "}"
-        yield "}"
-    yield "// On HotSpot 25 with AVX2, acquire fences between rows limit how far C2 hoists loads."
-    yield "// This reduces register pressure and avoids vector spills without a hardware fence."
+        for side, lane in (("left", 0), ("right", 8)):
+            yield f"private static void {side}{bits}({args}, int initial) {{"
+            yield from pack_eight_lanes(bits, mode, (lane,))
+            yield "}"
+
+
+def generate_eight_lane():
+    packers = eight_lane_methods("pack", "int[] in, int ip, byte[] out, int op", pack_eight_lanes)
+    write_eight_lane_class("Plain256EightLaneKernels", "", packers)
+    previous = "private static final VectorShuffle<Integer> PREVIOUS = VectorShuffle.fromOp(S, i -> Math.max(i - 1, 0));"
     for mode in (SORTED, STRICTLY_SORTED):
-        for bits in SORTED_EIGHT_LANE_BITS:
-            for side, lane in (("Left", 0), ("Right", 8)):
-                yield f"private static void pack{mode}{bits}{side}({args}, int initial) {{"
-                yield from pack_eight_lanes(bits, mode, (lane,))
-                yield "}"
+        write_eight_lane_class(f"{mode}256EightLaneKernels", previous, sorted_eight_lane_packers(mode))
+
+    # All three modes unpack the same fields. Sorted decoders restore prefix sums afterwards.
+    unpackers = eight_lane_methods("unpack", "byte[] in, int ip, int[] out, int op", unpack_eight_lanes)
+    write_eight_lane_class("EightLane256Unpacker", "private static final VectorSpecies<Byte> B = ByteVector.SPECIES_PREFERRED;", unpackers)
 
 
 def preferred_methods(direction, kernel):
@@ -404,8 +409,9 @@ def preferred_methods(direction, kernel):
         yield "}"
         yield "}"
     for bits in range(1, 33):
-        name = "packPreferred" if packing and bits in SORTED_EIGHT_LANE_BITS else direction
-        yield f"private static void {name}{bits}({arrays}{params}) {{"
+        # Only the packers reused by the two eight-lane dispatchers need package access.
+        visibility = "" if packing and bits not in SORTED_EIGHT_LANE_BITS else "private "
+        yield f"{visibility}static void {direction}{bits}({arrays}{params}) {{"
         # Two shorter loops avoid vector spills at these widths on HotSpot 25 with AVX2.
         # A field spanning the split is loaded by both loops.
         if packing and bits in (26, 30, 31):
@@ -441,12 +447,12 @@ def generate_fallback():
     header, separator, _ = source.read_text(encoding="utf-8").partition(marker)
     if not separator:
         raise ValueError(f"Missing generation marker in {source}")
-    lines = [*preferred_methods("pack", pack), *preferred_methods("unpack", unpack), *sorted_eight_lane_packers(), "}", ""]
+    lines = [*preferred_methods("pack", pack), *preferred_methods("unpack", unpack), "}", ""]
     source.write_text(header + marker + "\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
     for mode in (PLAIN, SORTED, STRICTLY_SORTED):
         generate(mode)
-    generate_eight_lane_plain()
+    generate_eight_lane()
     generate_fallback()

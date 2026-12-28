@@ -168,10 +168,11 @@ JDK_JAVA_OPTIONS=-XX:UseAVX=2 mvn -DenableAssertions=false test
 mvn -Pbenchmarks verify
 ```
 
-The build uses checked-in Java sources. To regenerate the 512-bit and
-eight-lane kernels for 256 values and the width-specific methods in
-`Fallback256.java`, run
-`python3 tools/plain256/generate.py` followed by `mvn spotless:apply`.
+The build uses checked-in Java sources. For 256-value blocks, each mode
+has its own eight-lane encoder. All three share `EightLane256Unpacker`.
+To regenerate these classes, the 512-bit kernels and the width-specific
+methods in `Fallback256.java`, run `python3 tools/plain256/generate.py`
+followed by `mvn spotless:apply`.
 To regenerate the 128-value unpackers in `Fallback128.java`, run
 `python3 tools/fallback128/generate.py`. Both fallback decoders use
 `PreferredVectorSupport.java` for prefix sums. The eight-lane 256-value

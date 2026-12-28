@@ -1,5 +1,6 @@
 package io.github.sherman.bitpacking;
 
+import java.nio.ByteOrder;
 import jdk.incubator.vector.IntVector;
 
 /**
@@ -11,6 +12,8 @@ final class KernelConfig {
     static final int STRICTLY_SORTED = 2;
 
     static final boolean USE_VECTOR_512 = IntVector.SPECIES_PREFERRED.vectorBitSize() >= 512 && !Boolean.getBoolean("bitpacking.fallback");
+    static final boolean EIGHT_LANES = IntVector.SPECIES_PREFERRED.length() == 8;
+    static final boolean USE_EIGHT_LANE_SORTED_PACK = EIGHT_LANES && ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
 
     // Test this constant directly at each fence. C2 can leave calls to a wrapper in large unrolled kernels.
     static final boolean FENCE_LOADS = useLoadFences(System.getProperty("os.arch", ""), IntVector.SPECIES_PREFERRED.length());

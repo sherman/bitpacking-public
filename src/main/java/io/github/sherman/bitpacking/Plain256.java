@@ -22,7 +22,6 @@ import jdk.incubator.vector.VectorOperators;
 final class Plain256 {
     public static final int BLOCK_LEN = 256;
     public static final int MAX_COMPRESSED_BYTES = 1024;
-    private static final boolean EIGHT_LANES = IntVector.SPECIES_PREFERRED.length() == 8;
 
     private Plain256() {}
 
@@ -38,7 +37,7 @@ final class Plain256 {
     public static int numBits(int[] input, int offset) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         if (!USE_VECTOR_512) {
-            return Fallback256.numBits(input, offset, PLAIN, 0);
+            return Fallback256.numBits(input, offset);
         }
         IntVector union = IntVector.zero(IntVector.SPECIES_512);
         for (int i = 0; i < BLOCK_LEN; i += 16) {
@@ -76,7 +75,7 @@ final class Plain256 {
         if (USE_VECTOR_512) {
             Plain256Kernels.unpack(input, offset, output, dest, bits);
         } else {
-            Fallback256.unpack(input, offset, output, dest, bits, PLAIN, 0);
+            Fallback256.unpack(input, offset, output, dest, bits);
         }
         return bytes;
     }

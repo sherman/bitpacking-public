@@ -33,15 +33,20 @@ class KernelInliningTest {
     }
 
     @Test
-    void fallbackPackDispatchFitsTheInliningLimit() throws Exception {
-        // The small wrappers for selected widths must inline so C2 can fold the mode and lane count.
-        Pattern dispatch = Pattern.compile("pack(Preferred|Low|High|4|8|1[1-5]|1[7-9]|2[0-9]|3[0-2])?");
-        assertFitsInliningLimit(Fallback256.class, dispatch, 4 + 23);
+    void fallbackEncodersFitTheInliningLimit() throws Exception {
+        // Inlining the gap scan lets C2 fold the step supplied by each sorted mode.
+        assertFitsInliningLimit(Fallback256.class, Pattern.compile("numBits(Sorted)?"), 2);
+        assertFitsInliningLimit(Fallback256.class, Pattern.compile("pack(Preferred|Low|High)?"), 4);
     }
 
     @Test
     void eightLaneDispatchFitsTheInliningLimit() throws Exception {
-        assertFitsInliningLimit(Plain256EightLaneKernels.class, Pattern.compile("(pack|unpack)(Low|High)?"), 6);
+        assertFitsInliningLimit(Plain256EightLaneKernels.class, Pattern.compile("pack(Low|High)?"), 3);
+        assertFitsInliningLimit(EightLane256Unpacker.class, Pattern.compile("unpack(Low|High)?"), 3);
+        // The selected widths inline a small wrapper that calls the two groups of eight streams.
+        Pattern wrappers = Pattern.compile("pack(Low|High|[0-9]+)?");
+        assertFitsInliningLimit(Sorted256EightLaneKernels.class, wrappers, 3 + 23);
+        assertFitsInliningLimit(StrictlySorted256EightLaneKernels.class, wrappers, 3 + 23);
     }
 
     @Test
@@ -50,7 +55,7 @@ class KernelInliningTest {
         Pattern decoders = Pattern.compile("unpack([1-9]|1[0-2]|16|32)?|shortBlock[123]|tail[13]");
         assertFitsInliningLimit(Fallback128.class, decoders, 1 + 14 + 3 + 2);
         // All 256-value width kernels exceed the default limit. Guard their entry point and the shared helpers.
-        assertFitsInliningLimit(Fallback256.class, Pattern.compile("unpack"), 1);
+        assertFitsInliningLimit(Fallback256.class, Pattern.compile("unpack(Sorted)?"), 2);
         assertFitsInliningLimit(PreferredVectorSupport.class,
             Pattern.compile("head2|tail2|restore|restore256|restoreScalar|prefix|prefix8"), 7);
     }

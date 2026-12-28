@@ -34,7 +34,7 @@ final class Sorted256 {
     public static int numBits(int initial, int[] input, int offset) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         if (!USE_VECTOR_512) {
-            return Fallback256.numBits(input, offset, SORTED, initial);
+            return Fallback256.numBitsSorted(input, offset, initial, 0);
         }
         IntVector union = IntVector.zero(IntVector.SPECIES_512);
         IntVector previous = IntVector.broadcast(IntVector.SPECIES_512, initial);
@@ -58,6 +58,8 @@ final class Sorted256 {
         Objects.checkFromIndexSize(dest, bytes, output.length);
         if (USE_VECTOR_512) {
             Sorted256Kernels.pack(input, offset, output, dest, bits, initial);
+        } else if (USE_EIGHT_LANE_SORTED_PACK) {
+            Sorted256EightLaneKernels.pack(input, offset, output, dest, bits, initial);
         } else {
             Fallback256.pack(input, offset, output, dest, bits, SORTED, initial);
         }
@@ -77,7 +79,7 @@ final class Sorted256 {
         if (USE_VECTOR_512) {
             Sorted256Kernels.unpack(input, offset, output, dest, bits, initial);
         } else {
-            Fallback256.unpack(input, offset, output, dest, bits, SORTED, initial);
+            Fallback256.unpackSorted(input, offset, output, dest, bits, initial, 0);
         }
         return bytes;
     }
