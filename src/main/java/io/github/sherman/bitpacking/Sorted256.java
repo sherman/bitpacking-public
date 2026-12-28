@@ -58,10 +58,8 @@ final class Sorted256 {
         Objects.checkFromIndexSize(dest, bytes, output.length);
         if (USE_VECTOR_512) {
             Sorted256Kernels.pack(input, offset, output, dest, bits, initial);
-        } else if (USE_EIGHT_LANE_SORTED_PACK) {
-            Sorted256EightLaneKernels.pack(input, offset, output, dest, bits, initial);
         } else {
-            Fallback256.pack(input, offset, output, dest, bits, SORTED, initial);
+            Fallback256.packSorted(input, offset, output, dest, bits, initial);
         }
         return bytes;
     }
@@ -79,7 +77,7 @@ final class Sorted256 {
         if (USE_VECTOR_512) {
             Sorted256Kernels.unpack(input, offset, output, dest, bits, initial);
         } else {
-            Fallback256.unpackSorted(input, offset, output, dest, bits, initial, 0);
+            Fallback256.unpackSorted(input, offset, output, dest, bits, initial);
         }
         return bytes;
     }

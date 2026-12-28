@@ -56,12 +56,13 @@ streams at a time. A 256-bit vector covers eight streams. At that vector
 width, `BitPacker256.compress` unrolls both groups of eight streams.
 On little-endian machines with eight integer lanes, sorted and strictly
 sorted compression also unroll both groups at 4, 8, 11–15 and 17–32 bits.
-Other widths use the shared packing kernels. The unrolled kernels use
-acquire fences to limit load reordering only on x86-64. Other architectures
-with eight integer lanes use the same kernels without fences. All three 256-value
-decoders use the same unrolled unpacker, writing each row
-as two adjacent groups of eight integers. Blocks written with AVX-512
-can be read directly with AVX2 and vice versa.
+At the other nine widths, both sorted modes use a two-pass loop.
+The input index advances by eight for the second group of streams.
+On x86-64, the unrolled kernels use acquire fences to limit load reordering.
+Other architectures with eight integer lanes use the same kernels without
+fences. All three modes share the unpacker for each width. With eight lanes,
+it writes each row as two adjacent groups of eight integers. Blocks written
+with AVX-512 can be read directly with AVX2 and vice versa.
 
 | Block size | Width detection and compression | Decompression |
 |---|---|---|
@@ -168,11 +169,17 @@ JDK_JAVA_OPTIONS=-XX:UseAVX=2 mvn -DenableAssertions=false test
 mvn -Pbenchmarks verify
 ```
 
-The build uses checked-in Java sources. For 256-value blocks, each mode
-has its own eight-lane encoder. All three share `EightLane256Unpacker`.
-To regenerate these classes, the 512-bit kernels and the width-specific
-methods in `Fallback256.java`, run `python3 tools/plain256/generate.py`
-followed by `mvn spotless:apply`.
+The build uses checked-in Java sources. For the 256-value fallback,
+`Fallback256` switches on the width supplied for each block. Each switch case
+calls a method on a stateless instance of a specific class, from `Width256_1`
+through `Width256_32`. This lets HotSpot see the receiver type even when
+successive blocks have different widths. Each class has separate compression
+and decompression methods for plain, sorted and strictly sorted blocks.
+The sorted decoders call the plain unpacker and then restore the prefix sums.
+
+To regenerate these classes, the dispatchers in `Fallback256.java` and the
+512-bit kernels, run `python3 tools/plain256/generate.py` followed by
+`mvn spotless:apply`.
 To regenerate the 128-value unpackers in `Fallback128.java`, run
 `python3 tools/fallback128/generate.py`. Both fallback decoders use
 `PreferredVectorSupport.java` for prefix sums. The eight-lane 256-value

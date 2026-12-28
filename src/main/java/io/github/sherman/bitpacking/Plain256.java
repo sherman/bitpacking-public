@@ -54,7 +54,7 @@ final class Plain256 {
             // checks its own range and a later failure can leave partial output.
             assert Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length) == offset;
             assert Objects.checkFromIndexSize(dest, bytes, output.length) == dest;
-            Plain256EightLaneKernels.pack(input, offset, output, dest, bits);
+            Fallback256.pack(input, offset, output, dest, bits);
             return bytes;
         }
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
@@ -62,7 +62,7 @@ final class Plain256 {
         if (USE_VECTOR_512) {
             Plain256Kernels.pack(input, offset, output, dest, bits);
         } else {
-            Fallback256.pack(input, offset, output, dest, bits, PLAIN, 0);
+            Fallback256.pack(input, offset, output, dest, bits);
         }
         return bytes;
     }

@@ -11,6 +11,7 @@ import java.lang.classfile.ClassModel;
 import java.lang.classfile.MethodModel;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -36,17 +37,25 @@ class KernelInliningTest {
     void fallbackEncodersFitTheInliningLimit() throws Exception {
         // Inlining the gap scan lets C2 fold the step supplied by each sorted mode.
         assertFitsInliningLimit(Fallback256.class, Pattern.compile("numBits(Sorted)?"), 2);
-        assertFitsInliningLimit(Fallback256.class, Pattern.compile("pack(Preferred|Low|High)?"), 4);
+        assertFitsInliningLimit(Fallback256.class, Pattern.compile("pack((Strictly)?Sorted)?(Low|High)?"), 9);
     }
 
     @Test
-    void eightLaneDispatchFitsTheInliningLimit() throws Exception {
-        assertFitsInliningLimit(Plain256EightLaneKernels.class, Pattern.compile("pack(Low|High)?"), 3);
-        assertFitsInliningLimit(EightLane256Unpacker.class, Pattern.compile("unpack(Low|High)?"), 3);
-        // The selected widths inline a small wrapper that calls the two groups of eight streams.
-        Pattern wrappers = Pattern.compile("pack(Low|High|[0-9]+)?");
-        assertFitsInliningLimit(Sorted256EightLaneKernels.class, wrappers, 3 + 23);
-        assertFitsInliningLimit(StrictlySorted256EightLaneKernels.class, wrappers, 3 + 23);
+    void perWidthWrappersFitTheInliningLimit() throws Exception {
+        Class<?>[] kernels = Fallback256.class.getPermittedSubclasses();
+        assertEquals(32, kernels.length);
+        Pattern decoders = Pattern.compile("decompress(Strictly)?Sorted");
+        Pattern encoders = Pattern.compile("compress(Strictly)?Sorted");
+        int splitWidths = 0;
+        for (Class<?> kernel : kernels) {
+            assertFitsInliningLimit(kernel, decoders, 2);
+            // Only unrolled sorted encoders have a small wrapper around two eight-stream helpers.
+            if (Arrays.stream(kernel.getDeclaredMethods()).anyMatch(method -> method.getName().equals("leftSorted"))) {
+                assertFitsInliningLimit(kernel, encoders, 2);
+                splitWidths++;
+            }
+        }
+        assertEquals(23, splitWidths);
     }
 
     @Test
@@ -54,8 +63,8 @@ class KernelInliningTest {
         // The 128-value dispatcher can inline widths 1–12, 16 and 32 when one width is hot.
         Pattern decoders = Pattern.compile("unpack([1-9]|1[0-2]|16|32)?|shortBlock[123]|tail[13]");
         assertFitsInliningLimit(Fallback128.class, decoders, 1 + 14 + 3 + 2);
-        // All 256-value width kernels exceed the default limit. Guard their entry point and the shared helpers.
-        assertFitsInliningLimit(Fallback256.class, Pattern.compile("unpack(Sorted)?"), 2);
+        // Guard the 256-value dispatchers and the shared helpers separately from the per-width wrappers.
+        assertFitsInliningLimit(Fallback256.class, Pattern.compile("unpack((Strictly)?Sorted)?(Low|High)?"), 9);
         assertFitsInliningLimit(PreferredVectorSupport.class,
             Pattern.compile("head2|tail2|restore|restore256|restoreScalar|prefix|prefix8"), 7);
     }

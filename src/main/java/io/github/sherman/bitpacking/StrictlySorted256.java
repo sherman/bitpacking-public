@@ -59,10 +59,8 @@ final class StrictlySorted256 {
         Objects.checkFromIndexSize(dest, bytes, output.length);
         if (USE_VECTOR_512) {
             StrictlySorted256Kernels.pack(input, offset, output, dest, bits, initial);
-        } else if (USE_EIGHT_LANE_SORTED_PACK) {
-            StrictlySorted256EightLaneKernels.pack(input, offset, output, dest, bits, initial);
         } else {
-            Fallback256.pack(input, offset, output, dest, bits, STRICTLY_SORTED, initial);
+            Fallback256.packStrictlySorted(input, offset, output, dest, bits, initial);
         }
         return bytes;
     }
@@ -80,7 +78,7 @@ final class StrictlySorted256 {
         if (USE_VECTOR_512) {
             StrictlySorted256Kernels.unpack(input, offset, output, dest, bits, initial);
         } else {
-            Fallback256.unpackSorted(input, offset, output, dest, bits, initial, 1);
+            Fallback256.unpackStrictlySorted(input, offset, output, dest, bits, initial);
         }
         return bytes;
     }
