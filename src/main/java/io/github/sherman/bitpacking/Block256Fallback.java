@@ -7,8 +7,22 @@ import static jdk.incubator.vector.VectorOperators.*;
 import jdk.incubator.vector.*;
 
 /**
- * One implementation per bit width for the 256-value fallback. Each receiver is stateless.
+ * One stateless instance per bit width for the 256-value fallback.
  * Width selection and input validation remain with the caller.
+ *
+ * <p>Each switch arm uses the final class for its width as the receiver type.
+ * This lets C2 emit a direct call. The instances are shared across blocks.
+ *
+ * <p>In fixed-width benchmarks on a Ryzen 9 9900X3D (HotSpot 25.0.1, AVX2),
+ * switching to static methods changed register allocation in the caller. C2
+ * reloaded the loop index and benchmark state more often. Scalar stack loads in
+ * the loop rose from two to nine for plain compression and from one to nine for
+ * plain decompression.
+ *
+ * <p>Across eight fixed widths, static plain compression took 6.8% longer for one
+ * block and 10.7% longer for 16 consecutive calls. With widths changing per block,
+ * plain performance was similar and static calls helped single-block sorted
+ * compression. Recheck both workloads before changing dispatch.
  */
 abstract sealed class Block256Fallback permits Block256FallbackWidth1, Block256FallbackWidth2, Block256FallbackWidth3,
     Block256FallbackWidth4, Block256FallbackWidth5, Block256FallbackWidth6, Block256FallbackWidth7, Block256FallbackWidth8,
