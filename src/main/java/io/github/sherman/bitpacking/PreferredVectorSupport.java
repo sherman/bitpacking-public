@@ -8,7 +8,7 @@ import java.nio.ByteOrder;
 import jdk.incubator.vector.*;
 
 /**
- * Shared operations for the 16 interleaved streams in {@link Fallback128} and {@link Fallback256}.
+ * Shared operations for the 16 interleaved streams in {@link Block128Fallback} and {@link Block256Fallback}.
  * The generic unpackers share the preferred vector species and 16-bit tail loads.
  * Sorted modes reconstruct values from deltas in the output array.
  */
@@ -67,14 +67,14 @@ final class PreferredVectorSupport {
 
     static void restore256(int[] out, int op, int initial, int step) {
         if (LANES != 8) {
-            restore(out, op, initial, step, Plain256.BLOCK_LEN);
+            restore(out, op, initial, step, Block256Plain.BLOCK_LEN);
             return;
         }
         // Keep the lane index in a register. A separate per-vector carry helper
         // can prevent HotSpot from eliminating the temporary vector objects.
         IntVector last = IntVector.broadcast(S, LANES - 1);
         IntVector carry = IntVector.broadcast(S, initial);
-        for (int i = op; i < op + Plain256.BLOCK_LEN; i += 4 * LANES) {
+        for (int i = op; i < op + Block256Plain.BLOCK_LEN; i += 4 * LANES) {
             IntVector a = prefix8(IntVector.fromArray(S, out, i).add(step));
             IntVector b = prefix8(IntVector.fromArray(S, out, i + LANES).add(step));
             IntVector c = prefix8(IntVector.fromArray(S, out, i + 2 * LANES).add(step));

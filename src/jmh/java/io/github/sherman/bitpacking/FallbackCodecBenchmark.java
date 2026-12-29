@@ -128,7 +128,7 @@ public class FallbackCodecBenchmark {
     private int width(int block) {
         int offset = block * BitPacker128.BLOCK_LEN;
         Objects.checkFromIndexSize(offset, BitPacker128.BLOCK_LEN, values.length);
-        return Fallback128.numBits(values, offset, mode, 0);
+        return Block128Fallback.numBits(values, offset, mode, 0);
     }
 
     private void compressBlock(int block, int bits) {
@@ -137,7 +137,7 @@ public class FallbackCodecBenchmark {
         int size = BitPacker128.compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, BitPacker128.BLOCK_LEN, values.length);
         Objects.checkFromIndexSize(dest, size, compressed.length);
-        Fallback128.pack(values, offset, compressed, dest, bits, mode, 0);
+        Block128Fallback.pack(values, offset, compressed, dest, bits, mode, 0);
     }
 
     private void decompressBlock(int block, int bits) {
@@ -146,6 +146,6 @@ public class FallbackCodecBenchmark {
         int size = BitPacker128.compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, size, compressed.length);
         Objects.checkFromIndexSize(dest, BitPacker128.BLOCK_LEN, decoded.length);
-        Fallback128.unpack(compressed, offset, decoded, dest, bits, mode, 0);
+        Block128Fallback.unpack(compressed, offset, decoded, dest, bits, mode, 0);
     }
 }

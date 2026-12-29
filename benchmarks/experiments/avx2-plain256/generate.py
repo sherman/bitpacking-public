@@ -19,7 +19,7 @@ final class Pack8 {
 
 
     static int compress(int[] in, int src, byte[] out, int dst, int bits) {
-        int n = Plain256.compressedBlockSize(bits);
+        int n = Block256Plain.compressedBlockSize(bits);
         Objects.checkFromIndexSize(src, 256, in.length);
         Objects.checkFromIndexSize(dst, n, out.length);
         if (bits <= 16) low(in, src, out, dst, bits);
@@ -29,7 +29,7 @@ final class Pack8 {
 """
 
 BATCH = """    static int blocks(int[] in, int src, byte[] out, int dst, int bits, int count) {
-        int n = Plain256.compressedBlockSize(bits);
+        int n = Block256Plain.compressedBlockSize(bits);
         if (count < 1 || count > 16) throw new IllegalArgumentException();
         Objects.checkFromIndexSize(src, count * 256, in.length);
         Objects.checkFromIndexSize(dst, n * count, out.length);"""

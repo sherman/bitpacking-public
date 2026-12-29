@@ -29,12 +29,12 @@ public final class BitPacker256 {
     /**
      * Number of integers in one block.
      */
-    public static final int BLOCK_LEN = Plain256.BLOCK_LEN;
+    public static final int BLOCK_LEN = Block256Plain.BLOCK_LEN;
 
     /**
      * Maximum encoded size of one block, in bytes.
      */
-    public static final int MAX_COMPRESSED_BYTES = Plain256.MAX_COMPRESSED_BYTES;
+    public static final int MAX_COMPRESSED_BYTES = Block256Plain.MAX_COMPRESSED_BYTES;
 
     private BitPacker256() {}
 
@@ -46,7 +46,7 @@ public final class BitPacker256 {
      * @throws IllegalArgumentException if {@code bits} is outside [1, 32]
      */
     public static int compressedBlockSize(int bits) {
-        return Plain256.compressedBlockSize(bits);
+        return Block256Plain.compressedBlockSize(bits);
     }
 
     /**
@@ -57,7 +57,7 @@ public final class BitPacker256 {
      * @return required bit width in [1, 32]
      */
     public static int numBits(int[] input, int offset) {
-        return Plain256.numBits(input, offset);
+        return Block256Plain.numBits(input, offset);
     }
 
     /**
@@ -69,7 +69,7 @@ public final class BitPacker256 {
      * @return required bit width in [1, 32]
      */
     public static int numBitsSorted(int initial, int[] input, int offset) {
-        return Sorted256.numBits(initial, input, offset);
+        return Block256Sorted.numBits(initial, input, offset);
     }
 
     /**
@@ -81,7 +81,7 @@ public final class BitPacker256 {
      * @see #numBitsSorted(int, int[], int)
      */
     public static int numBitsSorted(int[] input, int offset) {
-        return Sorted256.numBits(input, offset);
+        return Block256Sorted.numBits(input, offset);
     }
 
     /**
@@ -94,7 +94,7 @@ public final class BitPacker256 {
      * @return required bit width in [1, 32]
      */
     public static int numBitsStrictlySorted(int initial, int[] input, int offset) {
-        return StrictlySorted256.numBits(initial, input, offset);
+        return Block256StrictlySorted.numBits(initial, input, offset);
     }
 
     /**
@@ -107,7 +107,7 @@ public final class BitPacker256 {
      * @see #numBitsStrictlySorted(int, int[], int)
      */
     public static int numBitsStrictlySorted(int[] input, int offset) {
-        return StrictlySorted256.numBits(input, offset);
+        return Block256StrictlySorted.numBits(input, offset);
     }
 
     /**
@@ -126,7 +126,7 @@ public final class BitPacker256 {
      * @throws IndexOutOfBoundsException if either range is outside its array
      */
     public static int compress(int[] input, int inOffset, byte[] output, int outOffset, int bits) {
-        return Plain256.compress(input, inOffset, output, outOffset, bits);
+        return Block256Plain.compress(input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -141,7 +141,7 @@ public final class BitPacker256 {
      * @return bytes written, equal to {@link #compressedBlockSize(int)}
      */
     public static int compressSorted(int initial, int[] input, int inOffset, byte[] output, int outOffset, int bits) {
-        return Sorted256.compress(initial, input, inOffset, output, outOffset, bits);
+        return Block256Sorted.compress(initial, input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -156,7 +156,7 @@ public final class BitPacker256 {
      * @see #compressSorted(int, int[], int, byte[], int, int)
      */
     public static int compressSorted(int[] input, int inOffset, byte[] output, int outOffset, int bits) {
-        return Sorted256.compress(input, inOffset, output, outOffset, bits);
+        return Block256Sorted.compress(input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -172,7 +172,7 @@ public final class BitPacker256 {
      * @return bytes written, equal to {@link #compressedBlockSize(int)}
      */
     public static int compressStrictlySorted(int initial, int[] input, int inOffset, byte[] output, int outOffset, int bits) {
-        return StrictlySorted256.compress(initial, input, inOffset, output, outOffset, bits);
+        return Block256StrictlySorted.compress(initial, input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -188,7 +188,7 @@ public final class BitPacker256 {
      * @see #compressStrictlySorted(int, int[], int, byte[], int, int)
      */
     public static int compressStrictlySorted(int[] input, int inOffset, byte[] output, int outOffset, int bits) {
-        return StrictlySorted256.compress(input, inOffset, output, outOffset, bits);
+        return Block256StrictlySorted.compress(input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -202,7 +202,7 @@ public final class BitPacker256 {
      * @return bytes consumed, equal to {@link #compressedBlockSize(int)}
      */
     public static int decompress(byte[] input, int inOffset, int[] output, int outOffset, int bits) {
-        return Plain256.decompress(input, inOffset, output, outOffset, bits);
+        return Block256Plain.decompress(input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -217,7 +217,7 @@ public final class BitPacker256 {
      * @return bytes consumed, equal to {@link #compressedBlockSize(int)}
      */
     public static int decompressSorted(int initial, byte[] input, int inOffset, int[] output, int outOffset, int bits) {
-        return Sorted256.decompress(initial, input, inOffset, output, outOffset, bits);
+        return Block256Sorted.decompress(initial, input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -232,7 +232,7 @@ public final class BitPacker256 {
      * @see #decompressSorted(int, byte[], int, int[], int, int)
      */
     public static int decompressSorted(byte[] input, int inOffset, int[] output, int outOffset, int bits) {
-        return Sorted256.decompress(input, inOffset, output, outOffset, bits);
+        return Block256Sorted.decompress(input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -247,7 +247,7 @@ public final class BitPacker256 {
      * @return bytes consumed, equal to {@link #compressedBlockSize(int)}
      */
     public static int decompressStrictlySorted(int initial, byte[] input, int inOffset, int[] output, int outOffset, int bits) {
-        return StrictlySorted256.decompress(initial, input, inOffset, output, outOffset, bits);
+        return Block256StrictlySorted.decompress(initial, input, inOffset, output, outOffset, bits);
     }
 
     /**
@@ -263,6 +263,6 @@ public final class BitPacker256 {
      * @see #decompressStrictlySorted(int, byte[], int, int[], int, int)
      */
     public static int decompressStrictlySorted(byte[] input, int inOffset, int[] output, int outOffset, int bits) {
-        return StrictlySorted256.decompress(input, inOffset, output, outOffset, bits);
+        return Block256StrictlySorted.decompress(input, inOffset, output, outOffset, bits);
     }
 }

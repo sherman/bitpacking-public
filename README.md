@@ -171,22 +171,27 @@ mvn -Pbenchmarks verify
 
 The build uses checked-in Java sources. Both 256-value backends group the
 six compression and decompression methods for each width in one class.
-The 512-bit backend uses `Plain256Kernels`, `Sorted256Kernels` and
-`StrictlySorted256Kernels` to call static methods in `Vector512Width256_1`
-through `Vector512Width256_32`. Each dispatcher splits widths 1–16 and
-17–32 into separate switches to keep both small enough for HotSpot to inline.
 
-For the 256-value fallback,
-`Fallback256` switches on the width supplied for each block. Each switch case
-calls a method on a stateless instance of a specific class, from `Width256_1`
-through `Width256_32`. This lets HotSpot see the receiver type even when
-successive blocks have different widths.
+| 256-value operation | 512-bit width dispatcher |
+|---|---|
+| `Block256Plain` | `Block256Vector512PlainDispatch` |
+| `Block256Sorted` | `Block256Vector512SortedDispatch` |
+| `Block256StrictlySorted` | `Block256Vector512StrictlySortedDispatch` |
+
+Each dispatcher calls static methods in `Block256Vector512Width1` through
+`Block256Vector512Width32`. Separate switches for widths 1–16 and 17–32
+keep each switch small enough for HotSpot to inline.
+
+`Block256Fallback` switches on the width supplied for each block. Each case
+calls a method on a stateless instance of a specific class, from
+`Block256FallbackWidth1` through `Block256FallbackWidth32`. This lets HotSpot
+see the receiver type even when successive blocks have different widths.
 The sorted decoders call the plain unpacker and then restore the prefix sums.
 
 To regenerate both sets of 256-value kernels and their dispatchers,
 run `python3 tools/plain256/generate.py` followed by
 `mvn spotless:apply`.
-To regenerate the 128-value unpackers in `Fallback128.java`, run
+To regenerate the 128-value unpackers in `Block128Fallback.java`, run
 `python3 tools/fallback128/generate.py`. Both fallback decoders use
 `PreferredVectorSupport.java` for prefix sums. The eight-lane 256-value
 unpacker loads its 16-bit tails directly.
@@ -230,8 +235,8 @@ The two 128-value suites call kernels directly with range checks and support
 
 | Suite | Backend |
 |---|---|
-| `FallbackCodecBenchmark` | Always `Fallback128`, including preferred-width decoding |
-| `VectorCodecBenchmark` | Always `Vector512Kernels`; requires preferred vector size ≥512 bits |
+| `FallbackCodecBenchmark` | Always `Block128Fallback`, including preferred-width decoding |
+| `VectorCodecBenchmark` | Always `Block128Vector512Kernels` (requires preferred vector size ≥512 bits) |
 
 | Parameter | Meaning |
 |---|---|
@@ -272,7 +277,7 @@ java --add-modules=jdk.incubator.vector -XX:UseAVX=2 -jar "$JAR" \
   '256Benchmark\.(detect|encode|decode)Native$' -p bits=13 -p blocks=1
 ```
 
-### Plain256 comparison
+### Plain 256-value blocks
 
 `Plain256Benchmark` compares one plain `BitPacker256` call with two 128-value
 AVX-512 kernel calls. For width detection, the pair takes the maximum of the two
@@ -294,7 +299,7 @@ measures the public API before and after the shared unpacker change.
 Open the [interactive chart](benchmarks/experiments/avx2-plain256/compare.html)
 locally to compare both formats, all three modes and Rust by bit width.
 
-### Sorted256 comparison
+### Sorted 256-value blocks
 
 `Sorted256Benchmark` and `StrictlySorted256Benchmark` compare width detection,
 encoding and decoding with two chained 128-value AVX-512 kernels in the

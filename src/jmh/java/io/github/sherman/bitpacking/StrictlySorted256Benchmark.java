@@ -99,23 +99,24 @@ public class StrictlySorted256Benchmark {
     // Both sides check ranges once per 256 integers. The second half starts at the last value of the first.
     private static int detect128(int initial, int[] in, int ip) {
         Objects.checkFromIndexSize(ip, 256, in.length);
-        return Math.max(Vector512Kernels.numBits(in, ip, 2, initial), Vector512Kernels.numBits(in, ip + 128, 2, in[ip + 127]));
+        return Math.max(Block128Vector512Kernels.numBits(in, ip, 2, initial),
+            Block128Vector512Kernels.numBits(in, ip + 128, 2, in[ip + 127]));
     }
 
     private static void encode128(int initial, int[] in, int ip, byte[] out, int op, int b) {
         int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, 256, in.length);
         Objects.checkFromIndexSize(op, bytes, out.length);
-        Vector512Kernels.pack(in, ip, out, op, b, 2, initial);
-        Vector512Kernels.pack(in, ip + 128, out, op + 16 * b, b, 2, in[ip + 127]);
+        Block128Vector512Kernels.pack(in, ip, out, op, b, 2, initial);
+        Block128Vector512Kernels.pack(in, ip + 128, out, op + 16 * b, b, 2, in[ip + 127]);
     }
 
     private static void decode128(int initial, byte[] in, int ip, int[] out, int op, int b) {
         int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, bytes, in.length);
         Objects.checkFromIndexSize(op, 256, out.length);
-        Vector512Kernels.unpack(in, ip, out, op, b, 2, initial);
-        Vector512Kernels.unpack(in, ip + 16 * b, out, op + 128, b, 2, out[op + 127]);
+        Block128Vector512Kernels.unpack(in, ip, out, op, b, 2, initial);
+        Block128Vector512Kernels.unpack(in, ip + 16 * b, out, op + 128, b, 2, out[op + 127]);
     }
 
     @Benchmark

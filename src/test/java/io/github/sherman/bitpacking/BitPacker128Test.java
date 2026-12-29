@@ -50,12 +50,12 @@ class BitPacker128Test {
                     assertEquals(CANARY, decoded[i]);
                 }
                 byte[] fallback = new byte[expected.length];
-                Fallback128.pack(values, ip, fallback, 0, bits, kernelMode, initial);
+                Block128Fallback.pack(values, ip, fallback, 0, bits, kernelMode, initial);
                 assertArrayEquals(expected, fallback);
                 int[] fallbackOutput = new int[128];
-                Fallback128.unpack(packed, bp, fallbackOutput, 0, bits, kernelMode, initial);
+                Block128Fallback.unpack(packed, bp, fallbackOutput, 0, bits, kernelMode, initial);
                 assertArrayEquals(Arrays.copyOfRange(values, ip, values.length), fallbackOutput);
-                Fallback128.unpackStreams(packed, bp, fallbackOutput, 0, bits);
+                Block128Fallback.unpackStreams(packed, bp, fallbackOutput, 0, bits);
                 assertArrayEquals(deltas, fallbackOutput);
                 assertArrayEquals(saved, values);
 
@@ -94,10 +94,10 @@ class BitPacker128Test {
                         int index = 16 * (position / bits) + lane;
                         expected[index] = 1 << (position % bits);
                         packed[offset + bit / 8] = (byte) (1 << (bit % 8));
-                        Fallback128.unpack(packed, 0, actual, 0, bits, 0, 0);
+                        Block128Fallback.unpack(packed, 0, actual, 0, bits, 0, 0);
                         assertArrayEquals(expected, actual);
                         Arrays.fill(actual, CANARY);
-                        Fallback128.unpackStreams(packed, 0, actual, 0, bits);
+                        Block128Fallback.unpackStreams(packed, 0, actual, 0, bits);
                         assertArrayEquals(expected, actual);
                         packed[offset + bit / 8] = 0;
                         expected[index] = 0;
@@ -129,7 +129,7 @@ class BitPacker128Test {
                 Arrays.fill(packed, (byte) 0x5a);
                 System.arraycopy(streamReference(fields, bits), 0, packed, 5, 16 * bits);
                 byte[] saved = packed.clone();
-                Fallback128.unpack(packed, 5, actual, 7, bits, mode, initial);
+                Block128Fallback.unpack(packed, 5, actual, 7, bits, mode, initial);
                 assertArrayEquals(expected, actual);
                 assertArrayEquals(saved, packed);
                 initial = actual[7 + 127];
@@ -434,8 +434,8 @@ class BitPacker128Test {
                     int initial = random.nextInt();
                     byte[] fallback = new byte[bits * 16];
                     byte[] vector = new byte[bits * 16];
-                    Fallback128.pack(values, 0, fallback, 0, bits, mode, initial);
-                    Vector512Kernels.pack(values, 0, vector, 0, bits, mode, initial);
+                    Block128Fallback.pack(values, 0, fallback, 0, bits, mode, initial);
+                    Block128Vector512Kernels.pack(values, 0, vector, 0, bits, mode, initial);
                     assertArrayEquals(fallback, vector, "bits=" + bits + ", mode=" + mode + ", trial=" + trial);
                 }
             }

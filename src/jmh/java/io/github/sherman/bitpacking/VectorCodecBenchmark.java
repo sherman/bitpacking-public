@@ -128,7 +128,7 @@ public class VectorCodecBenchmark {
     private int width(int block) {
         int offset = block * BitPacker128.BLOCK_LEN;
         Objects.checkFromIndexSize(offset, BitPacker128.BLOCK_LEN, values.length);
-        return Vector512Kernels.numBits(values, offset, mode, 0);
+        return Block128Vector512Kernels.numBits(values, offset, mode, 0);
     }
 
     private void compressBlock(int block, int bits) {
@@ -137,7 +137,7 @@ public class VectorCodecBenchmark {
         int size = BitPacker128.compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, BitPacker128.BLOCK_LEN, values.length);
         Objects.checkFromIndexSize(dest, size, compressed.length);
-        Vector512Kernels.pack(values, offset, compressed, dest, bits, mode, 0);
+        Block128Vector512Kernels.pack(values, offset, compressed, dest, bits, mode, 0);
     }
 
     private void decompressBlock(int block, int bits) {
@@ -146,6 +146,6 @@ public class VectorCodecBenchmark {
         int size = BitPacker128.compressedBlockSize(bits);
         Objects.checkFromIndexSize(offset, size, compressed.length);
         Objects.checkFromIndexSize(dest, BitPacker128.BLOCK_LEN, decoded.length);
-        Vector512Kernels.unpack(compressed, offset, decoded, dest, bits, mode, 0);
+        Block128Vector512Kernels.unpack(compressed, offset, decoded, dest, bits, mode, 0);
     }
 }

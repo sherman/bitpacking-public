@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7 bits · How Plain256 packs 16 streams</title>
+<title>7 bits · How Block256Plain packs 16 streams</title>
 <style>
 :root{color-scheme:light;--text:#142f3e;--muted:#4b6170;--blue:#2452aa;--teal:#026655;--line:#d5dfe6;--tint:#e4f3ef;--gold:#ffdf8a;--mono:ui-monospace,"DejaVu Sans Mono",monospace;font:16px/1.53 system-ui,sans-serif;color:var(--text);background:#f5f7f8}
 *{box-sizing:border-box}
@@ -124,7 +124,7 @@ table{font-size:13px}
 <header>
 <div class="tag">BitPacking Java · AVX-512 · Plain integers</div>
 <h1>What changes at 7 bits?</h1>
-<p>Both codecs use 16 parallel streams. Two 128-value calls leave <b>two 24-bit tails</b> per stream. Plain256 keeps going after the eighth value and finishes with <b>one 16-bit tail</b>. Both write 224 bytes.</p>
+<p>Both codecs use 16 parallel streams. Two 128-value calls leave <b>two 24-bit tails</b> per stream. Block256Plain keeps going after the eighth value and finishes with <b>one 16-bit tail</b>. Both write 224 bytes.</p>
 </header>
 <section class="card">
 <div class="flex"><h2>Follow one stream</h2><div class="actions"><button id="reset">Reset example</button><button id="clear">Zero all</button></div></div>
@@ -142,35 +142,35 @@ table{font-size:13px}
 <p>Each row shows one word from this stream. Each word is stored for all 16 streams before the next word begins. Byte offsets are zero-based. Each byte shows its bits from <b>7 down to 0</b> and its hex value underneath.</p>
 <div class="legend"><span>Selected field</span><span>Other fields</span></div>
 <div class="cols" id="layouts"></div>
-<p class="foot">For the default values in stream 0, bytes <code>D5</code> and <code>2D</code> sit together at offsets 112–113 in the pair. Plain256 puts them at offsets 67 and 128. A decoder needs the block format as well as the bit width.</p>
+<p class="foot">For the default values in stream 0, bytes <code>D5</code> and <code>2D</code> sit together at offsets 112–113 in the pair. Block256Plain puts them at offsets 67 and 128. A decoder needs the block format as well as the bit width.</p>
 </section>
 <section class="card">
 <div class="flex"><h2>What HotSpot emitted</h2><div class="opts" id="ops"><button data-op="encode" aria-pressed="true">Encode</button><button data-op="decode" aria-pressed="false">Decode</button></div></div>
 <p>Selected instructions from the 16-block C2 captures. The registers and immediate values match the capture. The snippets omit intervening work. The memory operands include a 16-byte Java array header.</p>
 <div class="cols opcodes" id="asm"></div>
 <p id="insight" class="foot"></p>
-<p>Each pair goes through the width dispatcher twice. C2 inlined the 7-bit work into that dispatcher. In Plain256 the dispatcher is inlined into the caller, which makes one call to the complete 7-bit method. The Plain256 methods have 587 bytes of Java bytecode for encoding and 475 for decoding.</p>
+<p>Each pair goes through the width dispatcher twice. C2 inlined the 7-bit work into that dispatcher. For one 256-value block, C2 inlined the dispatcher into the caller, which made one call to the complete 7-bit method. The measured 7-bit kernels had 587 bytes of Java bytecode for encoding and 475 for decoding.</p>
 <details id="detail"><summary id="detailTitle"></summary><p id="detailText"></p><pre id="detailCode"></pre></details>
 </section>
 <section class="card">
 <h2>Measured time per 256 integers</h2>
 <p>One block means 256 integers. The 16-block workload processes 4,096 integers per operation. Both use a fixed width of seven bits.</p>
 <div class="tablewrap"><table><thead><tr><th>Workload</th><th>2 × 128 ns</th><th>256 ns</th><th>Time change</th><th>C2 bytes, pair → 256</th></tr></thead><tbody id="results"></tbody></table></div>
-<p>Plain256 won all 20 groups of four fresh JVMs for each row. Each group used ABBA or BAAB order. Times are geometric means. C2 sizes include the benchmark loop and each reachable compiled codec method once, including cold paths. Sizes measure stored code. The paired caller executes the same 128-value kernel twice.</p>
+<p>The 256-value codec won all 20 groups of four fresh JVMs for each row. Each group used ABBA or BAAB order. Times are geometric means. C2 sizes include the benchmark loop and each reachable compiled codec method once, including cold paths. Sizes measure stored code. The paired caller executes the same 128-value kernel twice.</p>
 <p>When only 48 bytes remain, the paired decoder checks that the mask disables the last 16 positions of the 64-byte load. This happens once per operation, so the cost per block can be higher at one block. The experiment measured the entire change and cannot assign a separate speedup to any individual instruction.</p>
 </section>
 <footer>Ryzen 9 9900X3D · HotSpot 25.0.1 · JMH 1.37 · 7-bit fixed width · baseline e9f5e94. The diagrams match all 1,792 single-bit positions of each measured codec and 512 random blocks. The assembly comes from separate diagnostic JVMs.
 <div class="links">
   <a href="../README.md#plain-blocks-of-256-integers">Usage</a>
-  <a href="../src/main/java/io/github/sherman/bitpacking/Plain256Kernels.java">Plain256 source</a>
-  <a href="../src/main/java/io/github/sherman/bitpacking/Vector512Kernels.java">128-value source</a>
+  <a href="../src/main/java/io/github/sherman/bitpacking/Block256Vector512Width7.java">256-value kernel</a>
+  <a href="../src/main/java/io/github/sherman/bitpacking/Block128Vector512Kernels.java">128-value kernels</a>
   <a href="../src/jmh/java/io/github/sherman/bitpacking/Plain256Benchmark.java">JMH benchmark</a>
 </div></footer>
 </main>
 <script>
 'use strict';
 // Map each of the 1,792 source bits to its physical bit in the payload.
-// The pair restarts every eight rows. Plain256 continues through all 16.
+// The pair restarts every eight rows. Block256Plain continues through all 16.
 function bitPositions(rows) {
   return Array.from({length: 256 * 7}, (_, source) => {
     const index = Math.floor(source / 7);
@@ -271,7 +271,7 @@ function at(side){
 }
 function renderPanel(side){
   const out=payload(side);
-  const title=side?'Plain256 · one call':'2 × 128 · two calls';
+  const title=side?'1 × 256 · one call':'2 × 128 · two calls';
   const spec=side?'32 + 32 + 32 + 16 bits':'(32 + 24) + (32 + 24) bits';
   const info=side?'W0–W3 form a continuous stream.':'A covers rows 0–7. B restarts at row 8.';
   const indices=[];
@@ -311,7 +311,7 @@ function update(){
     b.lastChild.textContent=vals[i];
   }
   get('index').textContent='input['+(16*row+lane)+'] = '+vals[row]+'     ·     Row '+row+' in stream '+lane;
-  get('explain').textContent='The pair puts '+at(0)+'. Plain256 puts '+at(1)+'.';
+  get('explain').textContent='The pair puts '+at(0)+'. Block256Plain puts '+at(1)+'.';
   get('layouts').innerHTML=renderPanel(0)+renderPanel(1);
 }
 function preset(clear=false){
@@ -335,8 +335,8 @@ function machine(){
     return '<div class="panel '+(side?'native':'pair')+'"><h3>'+fn+' · '+(side?'once':'twice')+' per block</h3><p>'+(side?native:pair)+'</p><pre>'+syntax(asm[key])+'</pre></div>';
   }).join('');
   get('insight').textContent=enc?
-    'Both versions shift and combine fields in parallel. The pair uses 16 vector shifts per 256 inputs. Plain256 uses 18. It avoids both byte permutations and masked tail stores.':
-    'Across two calls, the pair reads each full word twice and each 48-byte tail once. Plain256 has four payload loads and the pair has six. These are instructions in the captured code. They do not measure traffic to main memory.';
+    'Both versions shift and combine fields in parallel. The pair uses 16 vector shifts per 256 inputs. Block256Plain uses 18. It avoids both byte permutations and masked tail stores.':
+    'Across two calls, the pair reads each full word twice and each 48-byte tail once. Block256Plain has four payload loads and the pair has six. These are instructions in the captured code. They do not measure traffic to main memory.';
   get('detailTitle').textContent=enc?'Trace the two shifts that split v9':'Trace the two shifts that recover v9';
   get('detailText').textContent=enc?
     'Row 9 starts at bit 63. ZMM8 holds v9. The shift by 0x1f puts its lowest bit at bit 31 of W1. A right shift by one puts its other six bits at the start of W2. VPTERNLOGD with 0xfe combines three values with OR.':

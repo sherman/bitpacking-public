@@ -1,6 +1,6 @@
 # How the AVX-512 kernels work, and what changed
 
-This note explains how `Vector512Kernels` packs and unpacks a block, in plain
+This note explains how `Block128Vector512Kernels` packs and unpacks a block, in plain
 and sorted mode, and what the latest round of changes did to it. The encoded
 format is unchanged: old and new kernels read and write identical bytes.
 
@@ -101,7 +101,7 @@ library path):
 ```sh
 java --add-modules=jdk.incubator.vector -XX:+UnlockDiagnosticVMOptions -XX:-TieredCompilation \
      -XX:PrintAssemblyOptions=intel \
-     -XX:CompileCommand=print,io.github.sherman.bitpacking.Vector512Kernels::unpack1_13 \
+     -XX:CompileCommand=print,io.github.sherman.bitpacking.Block128Vector512Kernels::unpack1_13 \
      -cp <classes> <a main that calls BitPacker128.decompressSorted(…, 13, …) in a loop>
 ```
 

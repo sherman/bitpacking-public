@@ -78,16 +78,16 @@ public class Plain256Benchmark {
         int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, 256, in.length);
         Objects.checkFromIndexSize(op, bytes, out.length);
-        Vector512Kernels.pack(in, ip, out, op, b, 0, 0);
-        Vector512Kernels.pack(in, ip + 128, out, op + 16 * b, b, 0, 0);
+        Block128Vector512Kernels.pack(in, ip, out, op, b, 0, 0);
+        Block128Vector512Kernels.pack(in, ip + 128, out, op + 16 * b, b, 0, 0);
     }
 
     static void decode128(byte[] in, int ip, int[] out, int op, int b) {
         int bytes = BitPacker256.compressedBlockSize(b);
         Objects.checkFromIndexSize(ip, bytes, in.length);
         Objects.checkFromIndexSize(op, 256, out.length);
-        Vector512Kernels.unpack(in, ip, out, op, b, 0, 0);
-        Vector512Kernels.unpack(in, ip + 16 * b, out, op + 128, b, 0, 0);
+        Block128Vector512Kernels.unpack(in, ip, out, op, b, 0, 0);
+        Block128Vector512Kernels.unpack(in, ip + 16 * b, out, op + 128, b, 0, 0);
     }
 
     @Setup(Level.Iteration)
@@ -143,7 +143,8 @@ public class Plain256Benchmark {
         for (int i = 0; i < blocks; i++) {
             int ip = i * 256;
             Objects.checkFromIndexSize(ip, 256, values.length);
-            widths[i] = Math.max(Vector512Kernels.numBits(values, ip, 0, 0), Vector512Kernels.numBits(values, ip + 128, 0, 0));
+            widths[i] = Math.max(Block128Vector512Kernels.numBits(values, ip, 0, 0),
+                Block128Vector512Kernels.numBits(values, ip + 128, 0, 0));
         }
         bh.consume(widths);
     }

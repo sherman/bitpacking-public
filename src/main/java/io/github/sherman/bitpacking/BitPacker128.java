@@ -272,7 +272,9 @@ public final class BitPacker128 {
 
     private static int detectWidth(int[] input, int offset, int mode, int initial) {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
-        return USE_VECTOR_512 ? Vector512Kernels.numBits(input, offset, mode, initial) : Fallback128.numBits(input, offset, mode, initial);
+        return USE_VECTOR_512
+            ? Block128Vector512Kernels.numBits(input, offset, mode, initial)
+            : Block128Fallback.numBits(input, offset, mode, initial);
     }
 
     private static int pack(int[] input, int inOffset, byte[] output, int outOffset, int bits, int mode, int initial) {
@@ -280,9 +282,9 @@ public final class BitPacker128 {
         Objects.checkFromIndexSize(inOffset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(outOffset, size, output.length);
         if (USE_VECTOR_512) {
-            Vector512Kernels.pack(input, inOffset, output, outOffset, bits, mode, initial);
+            Block128Vector512Kernels.pack(input, inOffset, output, outOffset, bits, mode, initial);
         } else {
-            Fallback128.pack(input, inOffset, output, outOffset, bits, mode, initial);
+            Block128Fallback.pack(input, inOffset, output, outOffset, bits, mode, initial);
         }
         return size;
     }
@@ -292,9 +294,9 @@ public final class BitPacker128 {
         Objects.checkFromIndexSize(inOffset, size, input.length);
         Objects.checkFromIndexSize(outOffset, BLOCK_LEN, output.length);
         if (USE_VECTOR_512) {
-            Vector512Kernels.unpack(input, inOffset, output, outOffset, bits, mode, initial);
+            Block128Vector512Kernels.unpack(input, inOffset, output, outOffset, bits, mode, initial);
         } else {
-            Fallback128.unpack(input, inOffset, output, outOffset, bits, mode, initial);
+            Block128Fallback.unpack(input, inOffset, output, outOffset, bits, mode, initial);
         }
         return size;
     }
