@@ -169,16 +169,22 @@ JDK_JAVA_OPTIONS=-XX:UseAVX=2 mvn -DenableAssertions=false test
 mvn -Pbenchmarks verify
 ```
 
-The build uses checked-in Java sources. For the 256-value fallback,
+The build uses checked-in Java sources. Both 256-value backends group the
+six compression and decompression methods for each width in one class.
+The 512-bit backend uses `Plain256Kernels`, `Sorted256Kernels` and
+`StrictlySorted256Kernels` to call static methods in `Vector512Width256_1`
+through `Vector512Width256_32`. Each dispatcher splits widths 1–16 and
+17–32 into separate switches to keep both small enough for HotSpot to inline.
+
+For the 256-value fallback,
 `Fallback256` switches on the width supplied for each block. Each switch case
 calls a method on a stateless instance of a specific class, from `Width256_1`
 through `Width256_32`. This lets HotSpot see the receiver type even when
-successive blocks have different widths. Each class has separate compression
-and decompression methods for plain, sorted and strictly sorted blocks.
+successive blocks have different widths.
 The sorted decoders call the plain unpacker and then restore the prefix sums.
 
-To regenerate these classes, the dispatchers in `Fallback256.java` and the
-512-bit kernels, run `python3 tools/plain256/generate.py` followed by
+To regenerate both sets of 256-value kernels and their dispatchers,
+run `python3 tools/plain256/generate.py` followed by
 `mvn spotless:apply`.
 To regenerate the 128-value unpackers in `Fallback128.java`, run
 `python3 tools/fallback128/generate.py`. Both fallback decoders use

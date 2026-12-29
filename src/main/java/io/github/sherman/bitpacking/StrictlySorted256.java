@@ -1,6 +1,7 @@
 package io.github.sherman.bitpacking;
 
 import static io.github.sherman.bitpacking.KernelConfig.*;
+import static io.github.sherman.bitpacking.Vector512Support256.Deltas.PREVIOUS_INDEX;
 
 import java.util.Objects;
 import jdk.incubator.vector.IntVector;
@@ -41,7 +42,7 @@ final class StrictlySorted256 {
         IntVector previous = IntVector.broadcast(IntVector.SPECIES_512, initial);
         for (int i = 0; i < BLOCK_LEN; i += 16) {
             IntVector current = IntVector.fromArray(IntVector.SPECIES_512, input, offset + i);
-            union = union.or(current.sub(StrictlySorted256Kernels.PREVIOUS_INDEX.selectFrom(previous, current)).sub(1));
+            union = union.or(current.sub(PREVIOUS_INDEX.selectFrom(previous, current)).sub(1));
             previous = current;
         }
         return 32 - Integer.numberOfLeadingZeros(union.reduceLanes(VectorOperators.OR) | 1);

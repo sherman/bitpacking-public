@@ -34,6 +34,25 @@ class KernelInliningTest {
     }
 
     @Test
+    void vector512DispatchersFitTheInliningLimit() throws Exception {
+        Pattern dispatch = Pattern.compile("(un)?pack(Low|High)?");
+        for (Class<?> owner : List.of(Plain256Kernels.class, Sorted256Kernels.class, StrictlySorted256Kernels.class)) {
+            assertFitsInliningLimit(owner, dispatch, 6);
+        }
+    }
+
+    @Test
+    void vector512ShortLoopsFitTheInliningLimit() throws Exception {
+        // At four bits only plain compression fits. Sorted decoding always scans all 16 rows.
+        assertFitsInliningLimit(Vector512Width256_4.class, Pattern.compile("compress"), 1);
+        Pattern loops = Pattern.compile("compress((Strictly)?Sorted)?|decompress");
+        for (Class<?> owner : List.of(Vector512Width256_8.class, Vector512Width256_16.class, Vector512Width256_24.class,
+            Vector512Width256_32.class)) {
+            assertFitsInliningLimit(owner, loops, 4);
+        }
+    }
+
+    @Test
     void fallbackEncodersFitTheInliningLimit() throws Exception {
         // Inlining the gap scan lets C2 fold the step supplied by each sorted mode.
         assertFitsInliningLimit(Fallback256.class, Pattern.compile("numBits(Sorted)?"), 2);
