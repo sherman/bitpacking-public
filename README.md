@@ -196,6 +196,9 @@ To regenerate the 128-value unpackers in `Block128Fallback.java`, run
 `PreferredVectorSupport.java` for prefix sums. The eight-lane 256-value
 unpacker loads its 16-bit tails directly.
 
+See [Performance lessons](docs/performance-lessons.md) for the experiments
+behind these choices and when to revisit them.
+
 ## Benchmarks
 
 The 128-value benchmarks ran on the same AMD Ryzen 9 9900X3D (12 cores,
