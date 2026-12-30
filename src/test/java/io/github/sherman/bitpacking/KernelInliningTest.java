@@ -80,9 +80,13 @@ class KernelInliningTest {
 
     @Test
     void fallbackDecodersFitTheInliningLimit() throws Exception {
-        // The 128-value dispatcher can inline widths 1–12, 16 and 32 when one width is hot.
-        Pattern decoders = Pattern.compile("unpack([1-9]|1[0-2]|16|32)?|shortBlock[123]|tail[13]");
-        assertFitsInliningLimit(Block128Fallback.class, decoders, 1 + 14 + 3 + 2);
+        assertFitsInliningLimit(Block128Fallback.class, Pattern.compile("unpack|shortBlock[123]|tail[13]"), 6);
+        // The 128-value dispatcher can inline these unpackers when one width is hot.
+        Pattern decoder = Pattern.compile("decompress");
+        for (int bits : List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 32)) {
+            Class<?> kernel = Class.forName(Block128Fallback.class.getName() + "Width" + bits, false, getClass().getClassLoader());
+            assertFitsInliningLimit(kernel, decoder, 1);
+        }
         // Guard the 256-value dispatchers and the shared helpers separately from the per-width wrappers.
         assertFitsInliningLimit(Block256Fallback.class, Pattern.compile("unpack((Strictly)?Sorted)?(Low|High)?"), 9);
         assertFitsInliningLimit(PreferredVectorSupport.class,

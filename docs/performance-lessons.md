@@ -39,6 +39,24 @@ per-width classes. The [generator] splits dispatch at 16 and specializes
 modes even where this duplicates Java. Recheck both switch halves when
 changing signatures or extracting helpers (`ceb32f6`, `da6ffe5`).
 
+**Keep the 128-value fallback decoder's single switch.** At `27f129b`,
+splitting the 476-byte `unpackPreferred` at width 16 let C2 inline both
+dispatch and unpacking into the caller at fixed widths 1–12, 16 and 32.
+In both sorted modes this left calls to `prefix` in the restore loop. At
+8 bits HotSpot reported `NodeCountInliningCutoff` for two of the four
+calls. A separate reader using the default object alignment allocated
+1,024 bytes per block with the split and zero with the original switch.
+Forcing the original dispatch to inline reproduced the allocation in JMH.
+With shuffled widths, fresh one-call tests took 2.27% longer for plain,
+2.59% longer for sorted and 1.51% longer for strictly sorted decoding.
+
+Moving the 32 unpackers to [per-width classes][fallback128] while keeping
+one switch preserved the inlining decisions on JDK 25.0.1 with AVX2.
+At fixed widths C2 inlined the unpacker into the switch for widths 1–12,
+16 and 32. The switch stayed separate from the caller. Recheck both
+fixed and changing widths after changes to C2 or the restore loop.
+The shuffled runs alone missed the allocation caused by splitting the switch.
+
 **Separate caller effects from kernel improvements.** The [AVX2 fallback][fallback]
 uses static per-width methods. In the original field-reading loop, static
 plain compression took 6.8% longer than shared instances for one call and
@@ -140,6 +158,7 @@ implementation decisions above.
 | Question | Local archive |
 |---|---|
 | Switch or indexed table | `8d5baee-avx2-sealed256` |
+| 128-value fallback decoder switch and per-width classes | `27f129b-fallback128-split`, `27f129b-fallback128-classes` |
 | Second-group input offset | `8d5baee-avx2-offset-scope` |
 | Static or instance methods | `3dc0407-avx2-static256`, `c8a9a98-avx512-receivers256` |
 | Caller state and dispatch | `52cbf3c-avx2-sequential256`, `52cbf3c-avx2-alias-groups256`, `52cbf3c-avx2-local-dispatch256` |
@@ -154,6 +173,7 @@ implementation decisions above.
 [inline]: ../benchmarks/results/f61c04c-profile-16/encode-investigation/README.md
 [guard]: ../src/test/java/io/github/sherman/bitpacking/KernelInliningTest.java
 [generator]: ../tools/plain256/generate.py
+[fallback128]: ../tools/fallback128/generate.py
 [fallback]: ../src/main/java/io/github/sherman/bitpacking/Block256Fallback.java
 [split]: ../WORKLOG.md#retest-two-pass-avx2-packing-for-25-and-28-bits
 [scan]: ../src/main/java/io/github/sherman/bitpacking/PreferredVectorSupport.java

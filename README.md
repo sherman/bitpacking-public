@@ -195,10 +195,15 @@ width and then restores the prefix sums.
 To regenerate both sets of 256-value kernels and their dispatchers,
 run `python3 tools/plain256/generate.py` followed by
 `mvn spotless:apply`.
-To regenerate the 128-value unpackers in `Block128Fallback.java`, run
-`python3 tools/fallback128/generate.py`. Both fallback decoders use
-`PreferredVectorSupport.java` for prefix sums. The eight-lane 256-value
-unpacker loads its 16-bit tails directly.
+
+`Block128Fallback` uses one switch to call the static `decompress` method
+in `Block128FallbackWidth1` through `Block128FallbackWidth32`. Keeping the
+switch separate from the caller leaves HotSpot room to inline the prefix
+sums for sorted blocks. Run `python3 tools/fallback128/generate.py` to
+regenerate the switch and all 32 unpackers.
+
+Both fallback decoders use `PreferredVectorSupport.java` for prefix sums.
+The eight-lane 256-value unpacker loads its 16-bit tails directly.
 
 See [Performance lessons](docs/performance-lessons.md) for the experiments
 behind these choices and when to revisit them.
