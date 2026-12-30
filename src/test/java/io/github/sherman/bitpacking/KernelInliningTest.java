@@ -19,8 +19,8 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Keeps hot kernels inlinable. C2 does not inline a hot callee whose bytecode exceeds {@code FreqInlineSize}, and an
- * edit anywhere in the class can enlarge an unchanged method by widening {@code ldc} to {@code ldc_w}.
+ * Checks C2's bytecode limits for hot callees and for smaller methods called at varying widths.
+ * An edit anywhere in a class can enlarge an unchanged method by widening {@code ldc} to {@code ldc_w}.
  */
 class KernelInliningTest {
     // Entry points, width detection, all plain decoders and encoders, and selected sorted encoders.
@@ -62,16 +62,16 @@ class KernelInliningTest {
 
     @Test
     void perWidthWrappersFitTheInliningLimit() throws Exception {
-        Class<?>[] kernels = Block256Fallback.class.getPermittedSubclasses();
-        assertEquals(32, kernels.length);
         Pattern decoders = Pattern.compile("decompress(Strictly)?Sorted");
         Pattern encoders = Pattern.compile("compress(Strictly)?Sorted");
         int splitWidths = 0;
-        for (Class<?> kernel : kernels) {
+        for (int bits = 1; bits <= 32; bits++) {
+            Class<?> kernel = Class.forName(Block256Fallback.class.getName() + "Width" + bits, false, getClass().getClassLoader());
             assertFitsInliningLimit(kernel, decoders, 2);
-            // Only unrolled sorted encoders have a small wrapper around two eight-stream helpers.
+            // With shuffled widths each arm can be too cold for FreqInlineSize. Keep the two-helper
+            // wrappers within MaxInlineSize (35 bytes on HotSpot 25) so C2 can inline them anyway.
             if (Arrays.stream(kernel.getDeclaredMethods()).anyMatch(method -> method.getName().equals("leftSorted"))) {
-                assertFitsInliningLimit(kernel, encoders, 2);
+                assertFitsInliningLimit(kernel, encoders, 2, "MaxInlineSize");
                 splitWidths++;
             }
         }
@@ -90,9 +90,13 @@ class KernelInliningTest {
     }
 
     private static void assertFitsInliningLimit(Class<?> owner, Pattern methods, int expectedCount) throws Exception {
+        assertFitsInliningLimit(owner, methods, expectedCount, "FreqInlineSize");
+    }
+
+    private static void assertFitsInliningLimit(Class<?> owner, Pattern methods, int expectedCount, String option) throws Exception {
         HotSpotDiagnosticMXBean hotspot = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
         assumeTrue(hotspot != null, "requires HotSpot");
-        int limit = Integer.parseInt(hotspot.getVMOption("FreqInlineSize").getValue());
+        int limit = Integer.parseInt(hotspot.getVMOption(option).getValue());
 
         ClassModel model;
         try (InputStream in = owner.getResourceAsStream(owner.getSimpleName() + ".class")) {
@@ -112,7 +116,7 @@ class KernelInliningTest {
                 tooLarge.add(name + " (" + size + " bytes)");
             }
         });
-        assertTrue(tooLarge.isEmpty(), owner.getSimpleName() + " methods above FreqInlineSize=" + limit + ": " + tooLarge);
+        assertTrue(tooLarge.isEmpty(), owner.getSimpleName() + " methods above " + option + "=" + limit + ": " + tooLarge);
         assertEquals(expectedCount, sizes.size(), owner.getSimpleName() + " methods covered by the guard: " + sizes.keySet());
     }
 }

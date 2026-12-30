@@ -40,9 +40,28 @@ modes even where this duplicates Java. Recheck both switch halves when
 changing signatures or extracting helpers (`ceb32f6`, `da6ffe5`).
 
 **Separate caller effects from kernel improvements.** The [AVX2 fallback][fallback]
-keeps shared instances. Across eight fixed widths, static methods took
-6.8% longer for one plain encode and 10.7% longer for 16. They helped
-one-call sorted compression with changing widths.
+uses static per-width methods. In the original field-reading loop, static
+plain compression took 6.8% longer than shared instances for one call and
+10.7% longer for 16 across eight fixed widths.
+
+In the study against `52cbf3c`, both callers saved the block count and stable
+array references in locals. Static plain compression differed by −0.03%
+at each call count.
+With shuffled widths 1–32, fresh checks found that static calls cut
+single-block sorted compression time by 5.14% and strictly sorted compression
+time by 5.74%. The 23 split wrappers shrank from 38 to 35 bytes, meeting
+HotSpot's `MaxInlineSize` limit. C2 inlined them in the static caller.
+At 16 calls the public encoder stayed out of line and the gain was inconclusive.
+
+Check individual widths when one width dominates. In fresh one-call tests,
+3-bit sorted decoding took 0.53% longer and 16-bit sorted compression took
+1.72% longer with static methods. Neither result passed Holm correction
+across the 11 fixed-width checks.
+
+Use parameters or locals when the loop can safely keep the same
+references. Read the width, offset and initial value for each block.
+Compare the `Native` and `NativeFields` JMH loops and recheck inlining after
+caller or JDK changes.
 
 AVX-512 keeps static methods. In the width-9 instance experiment against
 `c8a9a98`, two callers of the same plain decoder showed opposite changes
@@ -123,6 +142,7 @@ implementation decisions above.
 | Switch or indexed table | `8d5baee-avx2-sealed256` |
 | Second-group input offset | `8d5baee-avx2-offset-scope` |
 | Static or instance methods | `3dc0407-avx2-static256`, `c8a9a98-avx512-receivers256` |
+| Caller state and dispatch | `52cbf3c-avx2-sequential256`, `52cbf3c-avx2-alias-groups256`, `52cbf3c-avx2-local-dispatch256` |
 | Two passes and prefix scan | `9826561-avx2-pack25-28`, `6ecdc84-avx2-scan-harness` |
 | Stack placement and scheduling | `1305e6d-avx2-ordered256`, `1305e6d-avx2-ordered256-selective` |
 | JDK comparison | `1305e6d-avx2-pack13-jdk27` |

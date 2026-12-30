@@ -160,6 +160,11 @@ public class Plain256Benchmark {
     @Benchmark
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void encodePair(Blackhole bh) {
+        final int blocks = this.blocks;
+        final int[] values = this.values;
+        final byte[] packed = this.packed;
+        final int[] starts = this.starts;
+        final int[] widths = this.widths;
         for (int i = 0; i < blocks; i++)
             encode128(values, i * 256, packed, starts[i], widths[i]);
         bh.consume(packed);
@@ -168,6 +173,20 @@ public class Plain256Benchmark {
     @Benchmark
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void encodeNative(Blackhole bh) {
+        final int blocks = this.blocks;
+        final int[] values = this.values;
+        final byte[] packed = this.packed;
+        final int[] starts = this.starts;
+        final int[] widths = this.widths;
+        for (int i = 0; i < blocks; i++)
+            BitPacker256.compress(values, i * 256, packed, starts[i], widths[i]);
+        bh.consume(packed);
+    }
+
+    // Keep the original field reads in both NativeFields controls to isolate caller-side JIT effects.
+    @Benchmark
+    @CompilerControl(CompilerControl.Mode.DONT_INLINE)
+    public void encodeNativeFields(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
             BitPacker256.compress(values, i * 256, packed, starts[i], widths[i]);
         bh.consume(packed);
@@ -176,6 +195,11 @@ public class Plain256Benchmark {
     @Benchmark
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void decodePair(Blackhole bh) {
+        final int blocks = this.blocks;
+        final int[] decoded = this.decoded;
+        final byte[] packed = this.packed;
+        final int[] starts = this.starts;
+        final int[] widths = this.widths;
         for (int i = 0; i < blocks; i++)
             decode128(packed, starts[i], decoded, i * 256, widths[i]);
         bh.consume(decoded);
@@ -184,6 +208,19 @@ public class Plain256Benchmark {
     @Benchmark
     @CompilerControl(CompilerControl.Mode.DONT_INLINE)
     public void decodeNative(Blackhole bh) {
+        final int blocks = this.blocks;
+        final int[] decoded = this.decoded;
+        final byte[] packed = this.packed;
+        final int[] starts = this.starts;
+        final int[] widths = this.widths;
+        for (int i = 0; i < blocks; i++)
+            BitPacker256.decompress(packed, starts[i], decoded, i * 256, widths[i]);
+        bh.consume(decoded);
+    }
+
+    @Benchmark
+    @CompilerControl(CompilerControl.Mode.DONT_INLINE)
+    public void decodeNativeFields(Blackhole bh) {
         for (int i = 0; i < blocks; i++)
             BitPacker256.decompress(packed, starts[i], decoded, i * 256, widths[i]);
         bh.consume(decoded);

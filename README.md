@@ -44,6 +44,11 @@ values when the initial value equals the first value, and to consecutive
 strictly sorted values when the initial value immediately precedes the first.
 Passing width `0` throws `IllegalArgumentException`.
 
+When processing consecutive blocks, keep the block count and stable array
+references in method parameters or locals. This can help HotSpot avoid
+reloading fields and repeating index checks. Read each block's width, byte
+offset and any initial value inside the loop.
+
 ## Backend selection
 
 Both block sizes use the specialized 512-bit kernels when the JVM's preferred
@@ -182,11 +187,10 @@ Each dispatcher calls static methods in `Block256Vector512Width1` through
 `Block256Vector512Width32`. Separate switches for widths 1–16 and 17–32
 keep each switch small enough for HotSpot to inline.
 
-`Block256Fallback` switches on the width supplied for each block. Each case
-calls a method on a stateless instance of a specific class, from
-`Block256FallbackWidth1` through `Block256FallbackWidth32`. This lets HotSpot
-see the receiver type even when successive blocks have different widths.
-The sorted decoders call the plain unpacker and then restore the prefix sums.
+`Block256Fallback` uses the same split by width. Its switches call static
+methods in `Block256FallbackWidth1` through `Block256FallbackWidth32`.
+Each sorted decoder first unpacks the gaps with the plain decoder for its
+width and then restores the prefix sums.
 
 To regenerate both sets of 256-value kernels and their dispatchers,
 run `python3 tools/plain256/generate.py` followed by
@@ -278,6 +282,15 @@ AVX-512 kernels directly and require 512-bit vectors. To measure all three
 ```sh
 java --add-modules=jdk.incubator.vector -XX:UseAVX=2 -jar "$JAR" \
   '256Benchmark\.(detect|encode|decode)Native$' -p bits=13 -p blocks=1
+```
+
+The `Native` and `Pair` encoding and decoding loops save stable state in
+locals. To compare the same public calls with the original field reads,
+include the `NativeFields` controls.
+
+```sh
+java --add-modules=jdk.incubator.vector -XX:UseAVX=2 -jar "$JAR" \
+  '256Benchmark\.(encode|decode)Native(Fields)?$' -p bits=8,16,24,32 -p blocks=1,16
 ```
 
 ### Plain 256-value blocks
