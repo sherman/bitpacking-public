@@ -15,20 +15,20 @@ class Block256FallbackTest {
         return IntStream.rangeClosed(1, 32);
     }
 
-    private static void packByMode(int[] in, int ip, byte[] out, int op, int bits, int mode, int initial) {
+    private static void compressByMode(int[] in, int ip, byte[] out, int op, int bits, int mode, int initial) {
         switch (mode) {
-            case PLAIN -> Block256Fallback.pack(in, ip, out, op, bits);
-            case SORTED -> Block256Fallback.packSorted(in, ip, out, op, bits, initial);
-            case STRICTLY_SORTED -> Block256Fallback.packStrictlySorted(in, ip, out, op, bits, initial);
+            case PLAIN -> Block256Fallback.compress(in, ip, out, op, bits);
+            case SORTED -> Block256Fallback.compressSorted(in, ip, out, op, bits, initial);
+            case STRICTLY_SORTED -> Block256Fallback.compressStrictlySorted(in, ip, out, op, bits, initial);
             default -> throw new AssertionError(mode);
         }
     }
 
-    private static void unpackByMode(byte[] in, int ip, int[] out, int op, int bits, int mode, int initial) {
+    private static void decompressByMode(byte[] in, int ip, int[] out, int op, int bits, int mode, int initial) {
         switch (mode) {
-            case PLAIN -> Block256Fallback.unpack(in, ip, out, op, bits);
-            case SORTED -> Block256Fallback.unpackSorted(in, ip, out, op, bits, initial);
-            case STRICTLY_SORTED -> Block256Fallback.unpackStrictlySorted(in, ip, out, op, bits, initial);
+            case PLAIN -> Block256Fallback.decompress(in, ip, out, op, bits);
+            case SORTED -> Block256Fallback.decompressSorted(in, ip, out, op, bits, initial);
+            case STRICTLY_SORTED -> Block256Fallback.decompressStrictlySorted(in, ip, out, op, bits, initial);
             default -> throw new AssertionError(mode);
         }
     }
@@ -72,12 +72,12 @@ class Block256FallbackTest {
             int step = mode == STRICTLY_SORTED ? 1 : 0;
             assertEquals(bits,
                 mode == PLAIN ? Block256Fallback.numBits(values, 7) : Block256Fallback.numBitsSorted(values, 7, initial, step));
-            packByMode(values, 7, packed, 5, bits, mode, initial);
+            compressByMode(values, 7, packed, 5, bits, mode, initial);
             assertArrayEquals(original, values);
             assertArrayEquals(expected, packed);
             int[] decoded = new int[values.length];
             Arrays.fill(decoded, 0x73511379);
-            unpackByMode(packed, 5, decoded, 7, bits, mode, initial);
+            decompressByMode(packed, 5, decoded, 7, bits, mode, initial);
             assertArrayEquals(original, decoded);
             assertArrayEquals(expected, packed);
 
@@ -104,7 +104,7 @@ class Block256FallbackTest {
                         values[i] = previous;
                     }
                     Arrays.fill(packed, (byte) 0xca);
-                    packByMode(values, 0, packed, 0, bits, mode, initial);
+                    compressByMode(values, 0, packed, 0, bits, mode, initial);
                     assertArrayEquals(expected, packed, "bits=" + bits + ", mode=" + mode + ", position=" + position);
                     // Exercise the public entry point and the selected backend too.
                     Arrays.fill(packed, (byte) 0xca);
@@ -133,7 +133,7 @@ class Block256FallbackTest {
                     int base = mode == SORTED ? -1 : i;
                     expected[i] = i < position ? base : base + 1;
                 }
-                unpackByMode(packed, 0, decoded, 0, 1, mode, -1);
+                decompressByMode(packed, 0, decoded, 0, 1, mode, -1);
                 assertArrayEquals(expected, decoded, "mode=" + mode + ", position=" + position);
             }
         }
@@ -155,7 +155,7 @@ class Block256FallbackTest {
                         int index = 16 * (position / bits) + lane;
                         expected[index] = 1 << (position % bits);
                         packed[offset + bit / 8] = (byte) (1 << (bit % 8));
-                        Block256Fallback.unpack(packed, 0, actual, 0, bits);
+                        Block256Fallback.decompress(packed, 0, actual, 0, bits);
                         assertArrayEquals(expected, actual);
                         Arrays.fill(actual, -1);
                         Block256Fallback.unpackStreams(packed, 0, actual, 0, bits);

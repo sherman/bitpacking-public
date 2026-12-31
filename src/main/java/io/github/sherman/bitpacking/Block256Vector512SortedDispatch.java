@@ -4,15 +4,15 @@ package io.github.sherman.bitpacking;
 final class Block256Vector512SortedDispatch {
     private Block256Vector512SortedDispatch() {}
 
-    static void pack(int[] in, int ip, byte[] out, int op, int bits, int initial) {
+    static void compress(int[] in, int ip, byte[] out, int op, int bits, int initial) {
         if (bits <= 16) {
-            packLow(in, ip, out, op, bits, initial);
+            compressLow(in, ip, out, op, bits, initial);
         } else {
-            packHigh(in, ip, out, op, bits, initial);
+            compressHigh(in, ip, out, op, bits, initial);
         }
     }
 
-    private static void packLow(int[] in, int ip, byte[] out, int op, int bits, int initial) {
+    private static void compressLow(int[] in, int ip, byte[] out, int op, int bits, int initial) {
         switch (bits) {
             case 1 -> Block256Vector512Width1.compressSorted(in, ip, out, op, initial);
             case 2 -> Block256Vector512Width2.compressSorted(in, ip, out, op, initial);
@@ -34,7 +34,7 @@ final class Block256Vector512SortedDispatch {
         }
     }
 
-    private static void packHigh(int[] in, int ip, byte[] out, int op, int bits, int initial) {
+    private static void compressHigh(int[] in, int ip, byte[] out, int op, int bits, int initial) {
         switch (bits) {
             case 17 -> Block256Vector512Width17.compressSorted(in, ip, out, op, initial);
             case 18 -> Block256Vector512Width18.compressSorted(in, ip, out, op, initial);
@@ -56,15 +56,15 @@ final class Block256Vector512SortedDispatch {
         }
     }
 
-    static void unpack(byte[] in, int ip, int[] out, int op, int bits, int initial) {
+    static void decompress(byte[] in, int ip, int[] out, int op, int bits, int initial) {
         if (bits <= 16) {
-            unpackLow(in, ip, out, op, bits, initial);
+            decompressLow(in, ip, out, op, bits, initial);
         } else {
-            unpackHigh(in, ip, out, op, bits, initial);
+            decompressHigh(in, ip, out, op, bits, initial);
         }
     }
 
-    private static void unpackLow(byte[] in, int ip, int[] out, int op, int bits, int initial) {
+    private static void decompressLow(byte[] in, int ip, int[] out, int op, int bits, int initial) {
         switch (bits) {
             case 1 -> Block256Vector512Width1.decompressSorted(in, ip, out, op, initial);
             case 2 -> Block256Vector512Width2.decompressSorted(in, ip, out, op, initial);
@@ -86,7 +86,7 @@ final class Block256Vector512SortedDispatch {
         }
     }
 
-    private static void unpackHigh(byte[] in, int ip, int[] out, int op, int bits, int initial) {
+    private static void decompressHigh(byte[] in, int ip, int[] out, int op, int bits, int initial) {
         switch (bits) {
             case 17 -> Block256Vector512Width17.decompressSorted(in, ip, out, op, initial);
             case 18 -> Block256Vector512Width18.decompressSorted(in, ip, out, op, initial);

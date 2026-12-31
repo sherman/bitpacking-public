@@ -54,15 +54,15 @@ final class Block256Plain {
             // checks its own range and a later failure can leave partial output.
             assert Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length) == offset;
             assert Objects.checkFromIndexSize(dest, bytes, output.length) == dest;
-            Block256Fallback.pack(input, offset, output, dest, bits);
+            Block256Fallback.compress(input, offset, output, dest, bits);
             return bytes;
         }
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(dest, bytes, output.length);
         if (USE_VECTOR_512) {
-            Block256Vector512PlainDispatch.pack(input, offset, output, dest, bits);
+            Block256Vector512PlainDispatch.compress(input, offset, output, dest, bits);
         } else {
-            Block256Fallback.pack(input, offset, output, dest, bits);
+            Block256Fallback.compress(input, offset, output, dest, bits);
         }
         return bytes;
     }
@@ -73,9 +73,9 @@ final class Block256Plain {
         Objects.checkFromIndexSize(offset, bytes, input.length);
         Objects.checkFromIndexSize(dest, BLOCK_LEN, output.length);
         if (USE_VECTOR_512) {
-            Block256Vector512PlainDispatch.unpack(input, offset, output, dest, bits);
+            Block256Vector512PlainDispatch.decompress(input, offset, output, dest, bits);
         } else {
-            Block256Fallback.unpack(input, offset, output, dest, bits);
+            Block256Fallback.decompress(input, offset, output, dest, bits);
         }
         return bytes;
     }

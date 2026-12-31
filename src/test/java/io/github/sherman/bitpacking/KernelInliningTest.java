@@ -35,7 +35,7 @@ class KernelInliningTest {
 
     @Test
     void vector512DispatchersFitTheInliningLimit() throws Exception {
-        Pattern dispatch = Pattern.compile("(un)?pack(Low|High)?");
+        Pattern dispatch = Pattern.compile("(de)?compress(Low|High)?");
         for (Class<?> owner : List.of(Block256Vector512PlainDispatch.class, Block256Vector512SortedDispatch.class,
             Block256Vector512StrictlySortedDispatch.class)) {
             assertFitsInliningLimit(owner, dispatch, 6);
@@ -57,7 +57,7 @@ class KernelInliningTest {
     void fallbackEncodersFitTheInliningLimit() throws Exception {
         // Inlining the gap scan lets C2 fold the step supplied by each sorted mode.
         assertFitsInliningLimit(Block256Fallback.class, Pattern.compile("numBits(Sorted)?"), 2);
-        assertFitsInliningLimit(Block256Fallback.class, Pattern.compile("pack((Strictly)?Sorted)?(Low|High)?"), 9);
+        assertFitsInliningLimit(Block256Fallback.class, Pattern.compile("compress((Strictly)?Sorted)?(Low|High)?"), 9);
     }
 
     @Test
@@ -88,7 +88,7 @@ class KernelInliningTest {
             assertFitsInliningLimit(kernel, decoder, 1);
         }
         // Guard the 256-value dispatchers and the shared helpers separately from the per-width wrappers.
-        assertFitsInliningLimit(Block256Fallback.class, Pattern.compile("unpack((Strictly)?Sorted)?(Low|High)?"), 9);
+        assertFitsInliningLimit(Block256Fallback.class, Pattern.compile("decompress((Strictly)?Sorted)?(Low|High)?"), 9);
         assertFitsInliningLimit(PreferredVectorSupport.class,
             Pattern.compile("head2|tail2|restore|restore256|restoreScalar|prefix|prefix8"), 7);
     }

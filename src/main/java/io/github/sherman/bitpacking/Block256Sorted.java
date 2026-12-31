@@ -58,9 +58,9 @@ final class Block256Sorted {
         Objects.checkFromIndexSize(offset, BLOCK_LEN, input.length);
         Objects.checkFromIndexSize(dest, bytes, output.length);
         if (USE_VECTOR_512) {
-            Block256Vector512SortedDispatch.pack(input, offset, output, dest, bits, initial);
+            Block256Vector512SortedDispatch.compress(input, offset, output, dest, bits, initial);
         } else {
-            Block256Fallback.packSorted(input, offset, output, dest, bits, initial);
+            Block256Fallback.compressSorted(input, offset, output, dest, bits, initial);
         }
         return bytes;
     }
@@ -76,9 +76,9 @@ final class Block256Sorted {
         Objects.checkFromIndexSize(offset, bytes, input.length);
         Objects.checkFromIndexSize(dest, BLOCK_LEN, output.length);
         if (USE_VECTOR_512) {
-            Block256Vector512SortedDispatch.unpack(input, offset, output, dest, bits, initial);
+            Block256Vector512SortedDispatch.decompress(input, offset, output, dest, bits, initial);
         } else {
-            Block256Fallback.unpackSorted(input, offset, output, dest, bits, initial);
+            Block256Fallback.decompressSorted(input, offset, output, dest, bits, initial);
         }
         return bytes;
     }
