@@ -89,6 +89,27 @@ class Block256FallbackTest {
     }
 
     @Test
+    void packsEveryFieldValueInTheUnrolledStrictEncoders() {
+        int[] values = new int[256];
+        int[] fields = new int[256];
+        for (int bits : new int[]{6, 9, 16}) {
+            int mask = (1 << bits) - 1;
+            byte[] packed = new byte[32 * bits];
+            for (int base = 0; base <= mask; base += fields.length) {
+                // Start at the signed limit to exercise wraparound on the first gap.
+                int previous = Integer.MAX_VALUE;
+                for (int i = 0; i < fields.length; i++) {
+                    fields[i] = (base + i) & mask;
+                    previous += fields[i] + 1;
+                    values[i] = previous;
+                }
+                Block256Fallback.compressStrictlySorted(values, 0, packed, 0, bits, Integer.MAX_VALUE);
+                assertArrayEquals(Block256PlainTest.packReference(fields, 0, bits), packed, "bits=" + bits + ", base=" + base);
+            }
+        }
+    }
+
+    @Test
     void discardedGapBitsCannotLeakIntoTheNextField() {
         int[] values = new int[256];
         int initial = 37;

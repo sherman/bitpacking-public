@@ -76,6 +76,11 @@ class KernelInliningTest {
             }
         }
         assertEquals(23, splitWidths);
+
+        // The returned vector must stay in the encoder. Check the two hot helpers per width.
+        Pattern firstRows = Pattern.compile("firstRows(Strictly)?Sorted");
+        assertFitsInliningLimit(Block256FallbackWidth6.class, firstRows, 2);
+        assertFitsInliningLimit(Block256FallbackWidth9.class, firstRows, 2);
     }
 
     @Test

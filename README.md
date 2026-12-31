@@ -60,9 +60,10 @@ The fallback uses `IntVector.SPECIES_PREFERRED` to process several of the 16
 streams at a time. A 256-bit vector covers eight streams. At that vector
 width, `BitPacker256.compress` unrolls both groups of eight streams.
 On little-endian machines with eight integer lanes, sorted and strictly
-sorted compression also unroll both groups at 4, 8, 11–15 and 17–32 bits.
-At the other nine widths, both sorted modes use a two-pass loop.
-The input index advances by eight for the second group of streams.
+sorted compression also unroll both groups at 4, 6, 8, 9 and 11–32 bits.
+At 6, 9 and 16 bits, one kernel handles both groups. The other unrolled
+widths use one helper per group. At 1–3, 5, 7 and 10 bits, both sorted modes
+loop over the two groups, advancing the input index by eight.
 On x86-64, the unrolled kernels use acquire fences to limit load reordering.
 Other architectures with eight integer lanes use the same kernels without
 fences. All three modes share the unpacker for each width. With eight lanes,
