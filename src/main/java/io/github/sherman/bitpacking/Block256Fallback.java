@@ -8,6 +8,24 @@ import jdk.incubator.vector.*;
 
 /**
  * Selects the kernel for the caller's bit width and provides the shared fallback operations.
+ *
+ * <p>AVX2 processes 16 rows of 16 streams in groups of eight lanes. On x86-64 with eight lanes,
+ * {@link KernelConfig#FENCE_LOADS} enables {@link java.lang.invoke.VarHandle#acquireFence()}
+ * at selected boundaries to limit how far C2 schedules loads ahead of their use. On HotSpot 25
+ * this reduced register pressure without emitting a hardware fence. The codec is correct without
+ * these fences.
+ *
+ * <p>Plain compression separates successive eight-lane loads. At 4–32 bits both sorted encoders
+ * separate rows within each group of eight streams, giving 15 fences per group. This can also
+ * help C2 reuse a mask. At 13 bits the sorted encoder broadcast the field mask once with fences
+ * and 30 times without them. Neither version spilled a vector.
+ *
+ * <p>At 1–3 bits many deltas feed one packed word. A balanced OR tree with freely scheduled loads
+ * avoided the spills that per-row fences introduced in both sorted encoders.
+ *
+ * <p>All three decoders share the same unpacker. It separates output rows, except at 1 and 2 bits
+ * where every row uses the same packed word per stream. There it reloads the input every four rows
+ * and places a fence only between those groups to keep fewer vectors live at once.
  */
 final class Block256Fallback {
     // Keep S local. Sharing it caused spills in 20-bit compression on HotSpot 25 with AVX disabled.
