@@ -232,7 +232,152 @@ final class Block256FallbackWidth2 {
         }
     }
 
-    static void compressSorted(int[] in, int src, byte[] out, int dst, int initial) {
+    static void compressSorted(int[] in, int ip, byte[] out, int op, int initial) {
+        if (!USE_EIGHT_LANE_SORTED_PACK) {
+            preferredSorted(in, ip, out, op, initial);
+            return;
+        }
+        IntVector x, acc;
+        acc = firstRowsSorted(in, ip, initial);
+        x = IntVector.fromArray(S, in, ip + 48);
+        x = x.sub(IntVector.fromArray(S, in, ip + 47));
+        x = x.and(3);
+        IntVector p48 = x.lanewise(LSHL, 6);
+        x = IntVector.fromArray(S, in, ip + 64);
+        x = x.sub(IntVector.fromArray(S, in, ip + 63));
+        x = x.and(3);
+        IntVector p64 = x.lanewise(LSHL, 8);
+        x = IntVector.fromArray(S, in, ip + 80);
+        x = x.sub(IntVector.fromArray(S, in, ip + 79));
+        x = x.and(3);
+        IntVector p80 = x.lanewise(LSHL, 10);
+        x = IntVector.fromArray(S, in, ip + 96);
+        x = x.sub(IntVector.fromArray(S, in, ip + 95));
+        x = x.and(3);
+        IntVector p96 = x.lanewise(LSHL, 12);
+        x = IntVector.fromArray(S, in, ip + 112);
+        x = x.sub(IntVector.fromArray(S, in, ip + 111));
+        x = x.and(3);
+        IntVector p112 = x.lanewise(LSHL, 14);
+        x = IntVector.fromArray(S, in, ip + 128);
+        x = x.sub(IntVector.fromArray(S, in, ip + 127));
+        x = x.and(3);
+        IntVector p128 = x.lanewise(LSHL, 16);
+        x = IntVector.fromArray(S, in, ip + 144);
+        x = x.sub(IntVector.fromArray(S, in, ip + 143));
+        x = x.and(3);
+        IntVector p144 = x.lanewise(LSHL, 18);
+        x = IntVector.fromArray(S, in, ip + 160);
+        x = x.sub(IntVector.fromArray(S, in, ip + 159));
+        x = x.and(3);
+        IntVector p160 = x.lanewise(LSHL, 20);
+        x = IntVector.fromArray(S, in, ip + 176);
+        x = x.sub(IntVector.fromArray(S, in, ip + 175));
+        x = x.and(3);
+        IntVector p176 = x.lanewise(LSHL, 22);
+        x = IntVector.fromArray(S, in, ip + 192);
+        x = x.sub(IntVector.fromArray(S, in, ip + 191));
+        x = x.and(3);
+        IntVector p192 = x.lanewise(LSHL, 24);
+        x = IntVector.fromArray(S, in, ip + 208);
+        x = x.sub(IntVector.fromArray(S, in, ip + 207));
+        x = x.and(3);
+        IntVector p208 = x.lanewise(LSHL, 26);
+        x = IntVector.fromArray(S, in, ip + 224);
+        x = x.sub(IntVector.fromArray(S, in, ip + 223));
+        x = x.and(3);
+        IntVector p224 = x.lanewise(LSHL, 28);
+        x = IntVector.fromArray(S, in, ip + 240);
+        x = x.sub(IntVector.fromArray(S, in, ip + 239));
+        acc = acc.or(p48.or(p64)).or(p80.or(p96).or(p112.or(p128)))
+            .or(p144.or(p160.or(p176)).or(p192.or(p208).or(p224.or(x.lanewise(LSHL, 30)))));
+        acc.reinterpretAsBytes().intoArray(out, op + 0);
+        x = IntVector.fromArray(S, in, ip + 8);
+        x = x.sub(IntVector.fromArray(S, in, ip + 7));
+        x = x.and(3);
+        IntVector p8 = x;
+        x = IntVector.fromArray(S, in, ip + 24);
+        x = x.sub(IntVector.fromArray(S, in, ip + 23));
+        x = x.and(3);
+        IntVector p24 = x.lanewise(LSHL, 2);
+        x = IntVector.fromArray(S, in, ip + 40);
+        x = x.sub(IntVector.fromArray(S, in, ip + 39));
+        x = x.and(3);
+        IntVector p40 = x.lanewise(LSHL, 4);
+        x = IntVector.fromArray(S, in, ip + 56);
+        x = x.sub(IntVector.fromArray(S, in, ip + 55));
+        x = x.and(3);
+        IntVector p56 = x.lanewise(LSHL, 6);
+        x = IntVector.fromArray(S, in, ip + 72);
+        x = x.sub(IntVector.fromArray(S, in, ip + 71));
+        x = x.and(3);
+        IntVector p72 = x.lanewise(LSHL, 8);
+        x = IntVector.fromArray(S, in, ip + 88);
+        x = x.sub(IntVector.fromArray(S, in, ip + 87));
+        x = x.and(3);
+        IntVector p88 = x.lanewise(LSHL, 10);
+        x = IntVector.fromArray(S, in, ip + 104);
+        x = x.sub(IntVector.fromArray(S, in, ip + 103));
+        x = x.and(3);
+        IntVector p104 = x.lanewise(LSHL, 12);
+        x = IntVector.fromArray(S, in, ip + 120);
+        x = x.sub(IntVector.fromArray(S, in, ip + 119));
+        x = x.and(3);
+        IntVector p120 = x.lanewise(LSHL, 14);
+        x = IntVector.fromArray(S, in, ip + 136);
+        x = x.sub(IntVector.fromArray(S, in, ip + 135));
+        x = x.and(3);
+        IntVector p136 = x.lanewise(LSHL, 16);
+        x = IntVector.fromArray(S, in, ip + 152);
+        x = x.sub(IntVector.fromArray(S, in, ip + 151));
+        x = x.and(3);
+        IntVector p152 = x.lanewise(LSHL, 18);
+        x = IntVector.fromArray(S, in, ip + 168);
+        x = x.sub(IntVector.fromArray(S, in, ip + 167));
+        x = x.and(3);
+        IntVector p168 = x.lanewise(LSHL, 20);
+        x = IntVector.fromArray(S, in, ip + 184);
+        x = x.sub(IntVector.fromArray(S, in, ip + 183));
+        x = x.and(3);
+        IntVector p184 = x.lanewise(LSHL, 22);
+        x = IntVector.fromArray(S, in, ip + 200);
+        x = x.sub(IntVector.fromArray(S, in, ip + 199));
+        x = x.and(3);
+        IntVector p200 = x.lanewise(LSHL, 24);
+        x = IntVector.fromArray(S, in, ip + 216);
+        x = x.sub(IntVector.fromArray(S, in, ip + 215));
+        x = x.and(3);
+        IntVector p216 = x.lanewise(LSHL, 26);
+        x = IntVector.fromArray(S, in, ip + 232);
+        x = x.sub(IntVector.fromArray(S, in, ip + 231));
+        x = x.and(3);
+        IntVector p232 = x.lanewise(LSHL, 28);
+        x = IntVector.fromArray(S, in, ip + 248);
+        x = x.sub(IntVector.fromArray(S, in, ip + 247));
+        acc = p8.or(p24).or(p40.or(p56)).or(p72.or(p88).or(p104.or(p120)))
+            .or(p136.or(p152).or(p168.or(p184)).or(p200.or(p216).or(p232.or(x.lanewise(LSHL, 30)))));
+        acc.reinterpretAsBytes().intoArray(out, op + 32);
+    }
+
+    // Keep the encoder small enough for C1. C2 inlines this first partial word.
+    private static IntVector firstRowsSorted(int[] in, int ip, int initial) {
+        IntVector x, acc;
+        x = IntVector.fromArray(S, in, ip + 0);
+        x = x.sub(x.rearrange(PREVIOUS).withLane(0, initial));
+        x = x.and(3);
+        IntVector p0 = x;
+        x = IntVector.fromArray(S, in, ip + 16);
+        x = x.sub(IntVector.fromArray(S, in, ip + 15));
+        x = x.and(3);
+        IntVector p16 = x.lanewise(LSHL, 2);
+        x = IntVector.fromArray(S, in, ip + 32);
+        x = x.sub(IntVector.fromArray(S, in, ip + 31));
+        x = x.and(3);
+        acc = p0.or(p16.or(x.lanewise(LSHL, 4)));
+        return acc;
+    }
+
+    private static void preferredSorted(int[] in, int src, byte[] out, int dst, int initial) {
         if (!USE_PREFERRED) {
             packStreams(in, src, out, dst, 2, SORTED, initial);
             return;
@@ -282,7 +427,154 @@ final class Block256FallbackWidth2 {
         }
     }
 
-    static void compressStrictlySorted(int[] in, int src, byte[] out, int dst, int initial) {
+    static void compressStrictlySorted(int[] in, int ip, byte[] out, int op, int initial) {
+        if (!USE_EIGHT_LANE_SORTED_PACK) {
+            preferredStrictlySorted(in, ip, out, op, initial);
+            return;
+        }
+        // current - previous - 1 == ~(previous - current), including wraparound.
+        // Pack reversed differences and invert each completed word once.
+        IntVector x, acc;
+        acc = firstRowsStrictlySorted(in, ip, initial);
+        x = IntVector.fromArray(S, in, ip + 48);
+        x = IntVector.fromArray(S, in, ip + 47).sub(x);
+        x = x.and(3);
+        IntVector p48 = x.lanewise(LSHL, 6);
+        x = IntVector.fromArray(S, in, ip + 64);
+        x = IntVector.fromArray(S, in, ip + 63).sub(x);
+        x = x.and(3);
+        IntVector p64 = x.lanewise(LSHL, 8);
+        x = IntVector.fromArray(S, in, ip + 80);
+        x = IntVector.fromArray(S, in, ip + 79).sub(x);
+        x = x.and(3);
+        IntVector p80 = x.lanewise(LSHL, 10);
+        x = IntVector.fromArray(S, in, ip + 96);
+        x = IntVector.fromArray(S, in, ip + 95).sub(x);
+        x = x.and(3);
+        IntVector p96 = x.lanewise(LSHL, 12);
+        x = IntVector.fromArray(S, in, ip + 112);
+        x = IntVector.fromArray(S, in, ip + 111).sub(x);
+        x = x.and(3);
+        IntVector p112 = x.lanewise(LSHL, 14);
+        x = IntVector.fromArray(S, in, ip + 128);
+        x = IntVector.fromArray(S, in, ip + 127).sub(x);
+        x = x.and(3);
+        IntVector p128 = x.lanewise(LSHL, 16);
+        x = IntVector.fromArray(S, in, ip + 144);
+        x = IntVector.fromArray(S, in, ip + 143).sub(x);
+        x = x.and(3);
+        IntVector p144 = x.lanewise(LSHL, 18);
+        x = IntVector.fromArray(S, in, ip + 160);
+        x = IntVector.fromArray(S, in, ip + 159).sub(x);
+        x = x.and(3);
+        IntVector p160 = x.lanewise(LSHL, 20);
+        x = IntVector.fromArray(S, in, ip + 176);
+        x = IntVector.fromArray(S, in, ip + 175).sub(x);
+        x = x.and(3);
+        IntVector p176 = x.lanewise(LSHL, 22);
+        x = IntVector.fromArray(S, in, ip + 192);
+        x = IntVector.fromArray(S, in, ip + 191).sub(x);
+        x = x.and(3);
+        IntVector p192 = x.lanewise(LSHL, 24);
+        x = IntVector.fromArray(S, in, ip + 208);
+        x = IntVector.fromArray(S, in, ip + 207).sub(x);
+        x = x.and(3);
+        IntVector p208 = x.lanewise(LSHL, 26);
+        x = IntVector.fromArray(S, in, ip + 224);
+        x = IntVector.fromArray(S, in, ip + 223).sub(x);
+        x = x.and(3);
+        IntVector p224 = x.lanewise(LSHL, 28);
+        x = IntVector.fromArray(S, in, ip + 240);
+        x = IntVector.fromArray(S, in, ip + 239).sub(x);
+        acc = acc.or(p48.or(p64)).or(p80.or(p96).or(p112.or(p128)))
+            .or(p144.or(p160.or(p176)).or(p192.or(p208).or(p224.or(x.lanewise(LSHL, 30)))));
+        acc.not().reinterpretAsBytes().intoArray(out, op + 0);
+        x = IntVector.fromArray(S, in, ip + 8);
+        x = IntVector.fromArray(S, in, ip + 7).sub(x);
+        x = x.and(3);
+        IntVector p8 = x;
+        x = IntVector.fromArray(S, in, ip + 24);
+        x = IntVector.fromArray(S, in, ip + 23).sub(x);
+        x = x.and(3);
+        IntVector p24 = x.lanewise(LSHL, 2);
+        x = IntVector.fromArray(S, in, ip + 40);
+        x = IntVector.fromArray(S, in, ip + 39).sub(x);
+        x = x.and(3);
+        IntVector p40 = x.lanewise(LSHL, 4);
+        x = IntVector.fromArray(S, in, ip + 56);
+        x = IntVector.fromArray(S, in, ip + 55).sub(x);
+        x = x.and(3);
+        IntVector p56 = x.lanewise(LSHL, 6);
+        x = IntVector.fromArray(S, in, ip + 72);
+        x = IntVector.fromArray(S, in, ip + 71).sub(x);
+        x = x.and(3);
+        IntVector p72 = x.lanewise(LSHL, 8);
+        x = IntVector.fromArray(S, in, ip + 88);
+        x = IntVector.fromArray(S, in, ip + 87).sub(x);
+        x = x.and(3);
+        IntVector p88 = x.lanewise(LSHL, 10);
+        x = IntVector.fromArray(S, in, ip + 104);
+        x = IntVector.fromArray(S, in, ip + 103).sub(x);
+        x = x.and(3);
+        IntVector p104 = x.lanewise(LSHL, 12);
+        x = IntVector.fromArray(S, in, ip + 120);
+        x = IntVector.fromArray(S, in, ip + 119).sub(x);
+        x = x.and(3);
+        IntVector p120 = x.lanewise(LSHL, 14);
+        x = IntVector.fromArray(S, in, ip + 136);
+        x = IntVector.fromArray(S, in, ip + 135).sub(x);
+        x = x.and(3);
+        IntVector p136 = x.lanewise(LSHL, 16);
+        x = IntVector.fromArray(S, in, ip + 152);
+        x = IntVector.fromArray(S, in, ip + 151).sub(x);
+        x = x.and(3);
+        IntVector p152 = x.lanewise(LSHL, 18);
+        x = IntVector.fromArray(S, in, ip + 168);
+        x = IntVector.fromArray(S, in, ip + 167).sub(x);
+        x = x.and(3);
+        IntVector p168 = x.lanewise(LSHL, 20);
+        x = IntVector.fromArray(S, in, ip + 184);
+        x = IntVector.fromArray(S, in, ip + 183).sub(x);
+        x = x.and(3);
+        IntVector p184 = x.lanewise(LSHL, 22);
+        x = IntVector.fromArray(S, in, ip + 200);
+        x = IntVector.fromArray(S, in, ip + 199).sub(x);
+        x = x.and(3);
+        IntVector p200 = x.lanewise(LSHL, 24);
+        x = IntVector.fromArray(S, in, ip + 216);
+        x = IntVector.fromArray(S, in, ip + 215).sub(x);
+        x = x.and(3);
+        IntVector p216 = x.lanewise(LSHL, 26);
+        x = IntVector.fromArray(S, in, ip + 232);
+        x = IntVector.fromArray(S, in, ip + 231).sub(x);
+        x = x.and(3);
+        IntVector p232 = x.lanewise(LSHL, 28);
+        x = IntVector.fromArray(S, in, ip + 248);
+        x = IntVector.fromArray(S, in, ip + 247).sub(x);
+        acc = p8.or(p24).or(p40.or(p56)).or(p72.or(p88).or(p104.or(p120)))
+            .or(p136.or(p152).or(p168.or(p184)).or(p200.or(p216).or(p232.or(x.lanewise(LSHL, 30)))));
+        acc.not().reinterpretAsBytes().intoArray(out, op + 32);
+    }
+
+    // Keep the encoder small enough for C1. C2 inlines this first partial word.
+    private static IntVector firstRowsStrictlySorted(int[] in, int ip, int initial) {
+        IntVector x, acc;
+        x = IntVector.fromArray(S, in, ip + 0);
+        x = x.rearrange(PREVIOUS).withLane(0, initial).sub(x);
+        x = x.and(3);
+        IntVector p0 = x;
+        x = IntVector.fromArray(S, in, ip + 16);
+        x = IntVector.fromArray(S, in, ip + 15).sub(x);
+        x = x.and(3);
+        IntVector p16 = x.lanewise(LSHL, 2);
+        x = IntVector.fromArray(S, in, ip + 32);
+        x = IntVector.fromArray(S, in, ip + 31).sub(x);
+        x = x.and(3);
+        acc = p0.or(p16.or(x.lanewise(LSHL, 4)));
+        return acc;
+    }
+
+    private static void preferredStrictlySorted(int[] in, int src, byte[] out, int dst, int initial) {
         if (!USE_PREFERRED) {
             packStreams(in, src, out, dst, 2, STRICTLY_SORTED, initial);
             return;

@@ -47,6 +47,39 @@ per block in the same writer. Check compilation logs and allocation under
 several width mixes after generator or JDK changes. A C2 dump alone can
 miss the failure.
 
+**Put the helper calls before the vector work.** When we [extended the
+unrolled encoders][expanded] beyond `556195e`, some four-row helpers
+exceeded `FreqInlineSize`. At 15 and 17–31 bits, three consecutive calls
+of three rows each let C1 compile the method. C2 sometimes reached
+`NodeCountInliningCutoff` at the third call, leaving 128 bytes of
+allocation per block. Nesting the calls (`firstRows` → `first6Rows` →
+`first3Rows`) lets C2 consider all three before expanding the vector
+operations. It inlined all the expected helpers in the fixed and shuffled
+diagnostics. Check both the inlining log and allocation when changing
+the order or number of rows.
+
+**Check vector stores even after successful inlining.** Fixed widths
+and a shuffle of all 32 widths showed zero allocation. A separate
+writer trained on widths 30, 9 and 16 exposed an occasional `byte[32]`
+at `reinterpretAsBytes()`. C2 stored the same vector to the temporary
+and the output. When prefix helpers write complete words, use
+`reinterpretShape(ByteVector.SPECIES_256, 0)` for full-word stores
+throughout the encoder. With the shape explicit only in the helpers,
+one 27-bit run still allocated 192 bytes per block.
+
+The [independent repeat][expanded] counted JVMs that allocated on
+the first width listed after 3.2 seconds of warmup in sorted mode.
+
+| Widths | Tier 3 | `556195e` | Initial unroll | Explicit shape |
+|---|---|---:|---:|---:|
+| 30, 9, 16 | Default | 1/32 | 5/32 | 0/32 |
+| 27, 9, 16 | Delayed | 3/32 | 9/32 | 0/32 |
+
+The delayed runs used `Tier3DelayOn=1` and `Tier3DelayOff=1`.
+The unchanged 6- and 16-bit kernels also sometimes allocated when
+trained with 9 bits. Retest small mixes of odd and even widths on
+each new JDK. Measure thread allocation alongside the inlining logs.
+
 **Give each switch arm a concrete target.** With shuffled widths 1–32,
 `KERNELS[bits]` left a virtual call in the AVX2 plain encoder. Across six
 operations the table took about 22% longer than a switch using the same
@@ -120,24 +153,42 @@ checks. Sorted compression took 6.13% longer at 16 calls. Check the work
 on both sides of each proposed split.
 
 **Adjust strict gaps once per packed word.** In 32-bit arithmetic,
-`current - previous - 1` equals `~(previous - current)`. The 6-, 9- and
-16-bit AVX2 encoders pack reversed differences, then invert the complete
-word before storing it. Carry any remaining bits forward uninverted.
-Every stored bit belongs to a field, including the final half-word at
-9 bits. This replaces 32 vector subtractions of one with 6, 10 or 16
-vector XORs per block, respectively.
+`current - previous - 1` equals `~(previous - current)`. For strictly
+sorted blocks of 256 integers, the AVX2 encoder packs reversed differences,
+then inverts each complete word before storing it. Carry any remaining
+bits forward uninverted. Every stored bit belongs to a field, including
+the final half-word at odd widths. At width `b`, this replaces 32 vector
+subtractions of one with `2 × ceil(b / 2)` vector XORs per block.
 
-Combined with unrolling, this cut strictly sorted compression time by
-4.7–7.5% for one call and 3.0–4.1% for 16 calls at these fixed widths
-against `1bc3605`. Inversion alone in the original loop gave smaller
-changes in screening. Test other widths separately. The number of
-output words grows with width.
+At 6, 9 and 16 bits, combining this change with unrolling cut strictly
+sorted compression time by 4.7–7.5% for one call and 3.0–4.1% for 16
+calls against `1bc3605`.
 
 The two sorted modes improved in 11 of 12 [fixed-width tests][unroll]
 after Holm correction. One sorted call at 6 bits was inconclusive. With widths 1–32
 shuffled, the three new kernels handled only 3 of every 32 blocks on
 average. None of the four shuffled comparisons passed Holm correction.
-Measure the width distribution used by the caller.
+
+**Compare the arithmetic change with the combined kernel.** At 31
+and 32 bits, replacing 32 subtractions takes 32 XORs. At 24 bits,
+changing only the formula in the split kernel gave inconclusive results.
+Combining both groups in one compiled method removed a call and five
+range checks at 24 bits. Strictly sorted time fell 6.41% for one call
+and 7.87% for 16 calls.
+
+Against `556195e`, [the other 29 widths][expanded] improved in 111 of
+116 fixed-width comparisons after the planned Holm corrections. All 58
+strictly sorted cases improved. Sorted compression was inconclusive
+at 4, 5 and 13 bits for one call and at 5 and 28 bits for 16 calls.
+Adjusting across both versions of the fixed-width study together
+left 107 improvements and no confirmed slowdowns.
+
+With the caller supplying a shuffled width from 1–32 for each block,
+sorted compression took 7.56% less time for one call and 13.75% less
+for 16. Strictly sorted compression took 9.74% and 13.73% less time,
+respectively. In the 16-call diagnostics C2 inlined the new dispatch
+into the caller and left the old one out of line. Recheck the caller,
+width distribution and working set when interpreting these gains.
 
 **Isolate the carry in sorted decoding.** The [eight-lane scan][scan] computes
 prefix sums independently for four vectors, then adds each vector's last
@@ -151,7 +202,8 @@ for long runs at one width (`699540e` → `9826561`).
 encoders at 1, 3, 5, 7 and 9 bits recovered an input offset from a vector
 register before the second group. Advancing the index by eight avoided
 that dependency. We used the same update in all nine looped encoders
-per sorted mode (`ceb32f6`).
+per sorted mode (`ceb32f6`). The preferred-width loops retain that update.
+The eight-lane sorted kernels now use constant offsets.
 
 ## Test scheduling, placement and allocation together
 
@@ -160,10 +212,20 @@ per sorted mode (`ceb32f6`).
   loads earlier and spilled vectors. No hardware fence appeared in those
   kernels. Keep the [eight-lane x86-64 guard][config] at each site. A wrapper
   left 11 calls in each half of a 29-bit strictly sorted encoder (`767c38f`).
+- **Very narrow widths.** At 1, 2 and 3 bits the first unrolled sorted
+  encoders with per-row fences spilled 11, 13 and 2 vectors respectively.
+  Removing the fences still left one spill at 1 and 2 bits with a
+  sequential OR chain. Keeping the original balanced OR tree and omitting
+  fences removed all three widths' spills. Recheck both choices together
+  if the instruction scheduler changes.
 - **Placement.** In the earlier 13-bit sorted encoder a 32-byte stack spill
   at offset 4,080 crossed a 4 KiB page. At 4,064 it fit. Forcing the spill
   to cross the page in the 16-call loop reproduced the spike. When results
   vary, check stack placement as well as input and output alignment.
+  In the [later 13-bit kernel][expanded] we saw no such spill. Moving the
+  caller's initial values, offsets and widths through 64 cache lines did
+  not reproduce the roughly 2 ns gap between groups of JVMs. Check the
+  current assembly before attributing a new spike to an old cause.
 - **JDK changes.** An untimed JDK 27.0.1.1 probe of that earlier kernel
   found no such spill, but four temporary byte arrays per block with or
   without the fence. Recheck allocations, load order and assembly after
@@ -195,6 +257,7 @@ implementation decisions above.
 | Switch or indexed table | `8d5baee-avx2-sealed256` |
 | 128-value fallback decoder switch and per-width classes | `27f129b-fallback128-split`, `27f129b-fallback128-classes` |
 | Unrolling, inverted strict gaps and C1 compilation | `1bc3605-avx2-sorted256` |
+| Combining both groups at the remaining widths, nested helpers and narrow OR trees | `556195e-avx2-sorted-widths` |
 | Second-group input offset | `8d5baee-avx2-offset-scope` |
 | Static or instance methods | `3dc0407-avx2-static256`, `c8a9a98-avx512-receivers256` |
 | Caller state and dispatch | `52cbf3c-avx2-sequential256`, `52cbf3c-avx2-alias-groups256`, `52cbf3c-avx2-local-dispatch256` |
@@ -210,6 +273,7 @@ implementation decisions above.
 [guard]: ../src/test/java/io/github/sherman/bitpacking/KernelInliningTest.java
 [generator]: ../tools/plain256/generate.py
 [unroll]: ../benchmarks/results/1bc3605-avx2-sorted256/final/README.md
+[expanded]: ../benchmarks/results/556195e-avx2-sorted-widths/final/README.md
 [fallback128]: ../tools/fallback128/generate.py
 [fallback]: ../src/main/java/io/github/sherman/bitpacking/Block256Fallback.java
 [split]: ../WORKLOG.md#retest-two-pass-avx2-packing-for-25-and-28-bits

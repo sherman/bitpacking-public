@@ -89,10 +89,10 @@ class Block256FallbackTest {
     }
 
     @Test
-    void packsEveryFieldValueInTheUnrolledStrictEncoders() {
+    void packsEveryStrictFieldValueThroughSixteenBits() {
         int[] values = new int[256];
         int[] fields = new int[256];
-        for (int bits : new int[]{6, 9, 16}) {
+        for (int bits = 1; bits <= 16; bits++) {
             int mask = (1 << bits) - 1;
             byte[] packed = new byte[32 * bits];
             for (int base = 0; base <= mask; base += fields.length) {
@@ -106,6 +106,29 @@ class Block256FallbackTest {
                 Block256Fallback.compressStrictlySorted(values, 0, packed, 0, bits, Integer.MAX_VALUE);
                 assertArrayEquals(Block256PlainTest.packReference(fields, 0, bits), packed, "bits=" + bits + ", base=" + base);
             }
+        }
+    }
+
+    @Test
+    void strictGapsComplementPackedReverseDifferences() {
+        int[] values = new int[256];
+        int[] reversed = new int[256];
+        int previous = Integer.MAX_VALUE;
+        for (int i = 0; i < values.length; i++) {
+            // Move a single bit through every row. Include wraparound, wide gaps and the short final word.
+            int current = previous + (1 << (i % 32)) + 1;
+            values[i] = current;
+            reversed[i] = previous - current;
+            previous = current;
+        }
+        for (int bits = 1; bits <= 32; bits++) {
+            byte[] expected = Block256PlainTest.packReference(reversed, 0, bits);
+            for (int i = 0; i < expected.length; i++) {
+                expected[i] = (byte) ~expected[i];
+            }
+            byte[] packed = new byte[expected.length];
+            Block256Fallback.compressStrictlySorted(values, 0, packed, 0, bits, Integer.MAX_VALUE);
+            assertArrayEquals(expected, packed, "bits=" + bits);
         }
     }
 

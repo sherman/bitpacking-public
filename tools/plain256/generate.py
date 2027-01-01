@@ -11,10 +11,9 @@ WIDTHS = range(1, 33)
 PACK_ARGS = "int[] in, int ip, byte[] out, int op"
 UNPACK_ARGS = "byte[] in, int ip, int[] out, int op"
 
-# On eight lanes the two groups of streams can run in separate helpers or in
-# a single unrolled method. Keep the preferred-width loop at all other widths.
-SORTED_SPLIT_BITS = (4, 8, *range(11, 16), *range(17, 33))
-SORTED_JOINED_BITS = (6, 9, 16)
+# Keep the existing induction variables in the preferred-width sorted loops.
+# The separate eight-lane kernel always uses constant offsets.
+ADVANCE_SORTED_INPUT = (1, 2, 3, 5, 6, 7, 9, 10, 16)
 
 # C2 folds the constant branch even when its inlining budget for a Java helper is exhausted.
 LOAD_FENCE = "if (KernelConfig.FENCE_LOADS) { VarHandle.acquireFence(); }"
@@ -276,8 +275,8 @@ def write_class(name, lines):
     (PACKAGE / f"{name}.java").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def pack_eight_lanes(bits, mode=PLAIN, lanes=(0, 8), *, first_row=0, stop=16):
-    """Unroll one or both halves of a 16-stream block, carrying split fields once."""
+def pack_eight_lanes(bits, mode=PLAIN, *, first_row=0, stop=16):
+    """Pack a prefix of the first eight streams, or finish them and pack the next eight."""
     if mode == PLAIN and bits == 32:
         # A full-width block is already in output order. Copy consecutive vectors.
         for index in range(0, 256, 8):
@@ -286,18 +285,32 @@ def pack_eight_lanes(bits, mode=PLAIN, lanes=(0, 8), *, first_row=0, stop=16):
                 yield LOAD_FENCE
         return
 
-    # In the joined strict kernels one NOT replaces several per-row subtractions.
-    # Invert only the stored word. A carry still contains reversed differences.
-    invert = mode == STRICTLY_SORTED and bits in SORTED_JOINED_BITS
+    # Only invert completed output. A carry still contains reversed differences.
+    invert = mode == STRICTLY_SORTED
     if invert and stop == 16:
         yield "// current - previous - 1 == ~(previous - current), including wraparound."
         yield "// Pack reversed differences and invert each completed word once."
     result = "acc.not()" if invert else "acc"
+    # If the helpers write complete words, use the same explicit shape at
+    # every full-word store. With mixed 128- and 256-bit stores, HotSpot 25
+    # can otherwise leave a temporary byte[32] after inlining (see 27 and 30
+    # bits in docs/performance-lessons.md).
+    stored = (f"((ByteVector) {result}.reinterpretShape(ByteVector.SPECIES_256, 0))" if stop < 16 or first_row * bits >= 32
+              else f"{result}.reinterpretAsBytes()")
     yield "IntVector x, acc;"
+    if first_row:
+        # A helper stores completed words and returns any unfinished word.
+        args = "in, ip, out, op, initial" if first_row * bits >= 32 else "in, ip, initial"
+        lhs = "acc = " if first_row * bits % 32 else ""
+        callee = "firstRows" if stop == 16 else f"first{first_row}Rows"
+        yield f"{lhs}{callee}{mode}({args});"
+    # At 1–3 bits a word holds at least ten deltas. Shorten the OR chain and
+    # allow C2 to schedule loads freely. Per-row fences caused spills here.
+    balanced = mode != PLAIN and bits <= 3
+    lanes = (0, 8) if stop == 16 else (0,)
     for lane in lanes:
         start = first_row if lane == 0 else 0
-        if start:
-            yield f"acc = firstRows{mode}(in, ip, initial);"
+        terms = ["acc"] if start else []
         for row in range(start, stop):
             word, offset = divmod(row * bits, 32)
             remaining = 32 - offset
@@ -311,20 +324,21 @@ def pack_eight_lanes(bits, mode=PLAIN, lanes=(0, 8), *, first_row=0, stop=16):
                 previous = (f"IntVector.fromArray(S, in, ip + {index - 1})" if index
                             else "x.rearrange(PREVIOUS).withLane(0, initial)")
                 yield f"x = {value};"
-                if invert:
-                    yield f"x = {previous}.sub(x);"
-                else:
-                    step = ".sub(1)" if mode == STRICTLY_SORTED else ""
-                    yield f"x = x.sub({previous}){step};"
+                yield f"x = {previous}.sub(x);" if invert else f"x = x.sub({previous});"
                 if mask:
                     yield f"x = x{mask};"
-            if offset == 0:
-                yield "acc = x;"
+            part = "x.add(x)" if offset == 1 else shift("x", offset)
+            if balanced:
+                if bits >= remaining or row + 1 == stop:
+                    yield f"acc = {combine(terms + [part])};"
+                    terms = ["acc"] if bits > remaining else []
+                else:
+                    yield f"IntVector p{index} = {part};"
+                    terms.append(f"p{index}")
             else:
-                part = "x.add(x)" if offset == 1 else shift("x", offset)
-                yield f"acc = acc.or({part});"
+                yield "acc = x;" if offset == 0 else f"acc = acc.or({part});"
             if bits >= remaining:
-                yield f"{result}.reinterpretAsBytes().intoArray(out, op + {64 * word + 4 * lane});"
+                yield f"{stored}.intoArray(out, op + {64 * word + 4 * lane});"
                 if bits > remaining:
                     yield f"acc = {shift('x', -remaining)};"
             if row == 15 and bits % 2:
@@ -332,8 +346,8 @@ def pack_eight_lanes(bits, mode=PLAIN, lanes=(0, 8), *, first_row=0, stop=16):
                 dest = 64 * (bits // 2) + 2 * lane
                 yield (f"((ShortVector) {result}.convertShape(I2S, ShortVector.SPECIES_128, 0))"
                        f".reinterpretAsBytes().intoArray(out, op + {dest});")
-            # Sorted packing separates consecutive rows within each group. Plain also fences between groups.
-            if row != 15 or (mode == PLAIN and lane != lanes[-1]):
+            # Only plain compression also fences between the two groups.
+            if not balanced and (row != 15 or (mode == PLAIN and lane != lanes[-1])):
                 yield LOAD_FENCE
 
 
@@ -395,7 +409,7 @@ def fallback_dispatchers():
             yield from dispatch(method, args, mode, fallback=True)
 
 
-def preferred_packer(bits, mode, *, advance_input=False):
+def preferred_packer(bits, mode):
     init = "0" if mode == PLAIN else "initial"
     yield f"if (!USE_PREFERRED) {{ packStreams(in, src, out, dst, {bits}, {SCALAR_MODE[mode]}, {init}); return; }}"
     words = range((bits + 1) // 2)
@@ -407,7 +421,7 @@ def preferred_packer(bits, mode, *, advance_input=False):
     # FULL_GROUPS guarantees that LANES divides 16. With < 16, HotSpot 25
     # unrolls both AVX2 groups, duplicating bounds checks and spilling vectors.
     for group in groups:
-        if advance_input:
+        if mode != PLAIN and bits in ADVANCE_SORTED_INPUT:
             yield "// ip tracks src + lane. Recomputing it each pass can make HotSpot 25"
             yield "// save src in an XMM register on AVX2. Advancing ip directly avoids"
             yield "// waiting for that value before the second pass can load input."
@@ -429,6 +443,44 @@ def preferred_unpacker(bits):
     yield "int op = dst + lane;"
     yield from unpack(bits, 16, PLAIN, preferred=True)
     yield "}"
+
+
+def sorted_helper_ends(bits):
+    """Exclusive row ends for the helpers in the first group of eight streams."""
+    # Large kernels can exhaust C1's virtual registers on HotSpot 25. Keep each
+    # helper below FreqInlineSize and nest the calls before any vector work.
+    # Three consecutive calls can hit NodeCountInliningCutoff and box the carry.
+    # The 16- and 32-bit kernels need less code because no field spans words.
+    if bits == 16:
+        return ()
+    if bits <= 10:
+        return (3,)
+    if bits <= 14 or bits == 32:
+        return (4,)
+    return (3, 6, 9)
+
+
+def first_rows(bits, mode, ends):
+    """Generate the part of the first group that C2 inlines into the encoder."""
+    for i in reversed(range(len(ends))):
+        start = ends[i - 1] if i else 0
+        end = ends[i]
+        name = "firstRows" if end == ends[-1] else f"first{end}Rows"
+        args = PACK_ARGS if end * bits >= 32 else "int[] in, int ip"
+        returns = "IntVector" if end * bits % 32 else "void"
+        if end * bits < 32:
+            yield "// Keep the encoder small enough for C1. C2 inlines this first partial word."
+        elif end != ends[-1]:
+            yield f"// Write the complete words in the first {end} rows and return the carry."
+        elif len(ends) > 1:
+            yield "// Nest the calls before the vector operations so C2 can inline all three helpers."
+        else:
+            yield "// Keep the encoder small enough for C1. C2 inlines these first rows."
+        yield f"private static {returns} {name}{mode}({args}, int initial) {{"
+        yield from pack_eight_lanes(bits, mode, first_row=start, stop=end)
+        if returns != "void":
+            yield "return acc;"
+        yield "}"
 
 
 def width_kernel(bits):
@@ -455,41 +507,15 @@ import jdk.incubator.vector.*;
         extra = ", int initial" if suffix else ""
         args = "in, ip, out, op" + (", initial" if suffix else "")
         generic_args = "int[] in, int src, byte[] out, int dst" + extra
-        split = mode != PLAIN and bits in SORTED_SPLIT_BITS
-        joined = mode != PLAIN and bits in SORTED_JOINED_BITS
-        if suffix and not (split or joined):
-            yield f"static void compress{suffix}({generic_args}) {{"
-            yield from preferred_packer(bits, mode, advance_input=True)
-            yield "}"
-            continue
         yield f"static void compress{suffix}({PACK_ARGS}{extra}) {{"
         condition = "USE_EIGHT_LANE_SORTED_PACK" if suffix else "EIGHT_LANES"
         yield f"if (!{condition}) {{ preferred{mode}({args}); return; }}"
-        if split:
-            # Keep each group of eight streams in a separate method to limit register pressure.
-            yield f"left{suffix}({args});"
-            yield f"right{suffix}({args});"
-            yield "}"
-            for lane, side in ((0, "left"), (8, "right")):
-                yield f"private static void {side}{suffix}({PACK_ARGS}{extra}) {{"
-                yield from pack_eight_lanes(bits, mode, (lane,))
-                yield "}"
-        else:
-            # C1 on HotSpot 25 can run out of virtual registers at 6 and 9 bits.
-            # Extract the first three rows before any store. C2 can inline this
-            # early call, whereas a second helper for lane 8 can box its result.
-            prefix = 3 if joined and bits in (6, 9) else 0
-            yield from pack_eight_lanes(bits, mode, first_row=prefix)
-            yield "}"
-            if prefix:
-                assert prefix * bits < 32
-                yield "// Keep the encoder small enough for C1. C2 inlines this first partial word."
-                yield f"private static IntVector firstRows{mode}(int[] in, int ip, int initial) {{"
-                yield from pack_eight_lanes(bits, mode, (0,), stop=prefix)
-                yield "return acc;"
-                yield "}"
+        ends = sorted_helper_ends(bits) if suffix else ()
+        yield from pack_eight_lanes(bits, mode, first_row=ends[-1] if ends else 0)
+        yield "}"
+        yield from first_rows(bits, mode, ends)
         yield f"private static void preferred{mode}({generic_args}) {{"
-        yield from preferred_packer(bits, mode, advance_input=joined)
+        yield from preferred_packer(bits, mode)
         yield "}"
     # All modes unpack the same fields. Sorted decoders restore prefix sums afterwards.
     yield f"static void decompress({UNPACK_ARGS}) {{"

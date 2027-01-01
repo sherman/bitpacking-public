@@ -11,7 +11,6 @@ import java.lang.classfile.ClassModel;
 import java.lang.classfile.MethodModel;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -61,26 +60,19 @@ class KernelInliningTest {
     }
 
     @Test
-    void perWidthWrappersFitTheInliningLimit() throws Exception {
+    void perWidthDecodersAndSortedHelpersFitTheInliningLimit() throws Exception {
         Pattern decoders = Pattern.compile("decompress(Strictly)?Sorted");
-        Pattern encoders = Pattern.compile("compress(Strictly)?Sorted");
-        int splitWidths = 0;
+        Pattern prefixes = Pattern.compile("first[36]?Rows(Strictly)?Sorted");
         for (int bits = 1; bits <= 32; bits++) {
             Class<?> kernel = Class.forName(Block256Fallback.class.getName() + "Width" + bits, false, getClass().getClassLoader());
             assertFitsInliningLimit(kernel, decoders, 2);
-            // With shuffled widths each arm can be too cold for FreqInlineSize. Keep the two-helper
-            // wrappers within MaxInlineSize (35 bytes on HotSpot 25) so C2 can inline them anyway.
-            if (Arrays.stream(kernel.getDeclaredMethods()).anyMatch(method -> method.getName().equals("leftSorted"))) {
-                assertFitsInliningLimit(kernel, encoders, 2, "MaxInlineSize");
-                splitWidths++;
-            }
+            // Each sorted mode has zero, one or three hot helpers. A missed inline can box a vector.
+            int helpers = switch (bits) {
+                case 16 -> 0;
+                default -> bits <= 14 || bits == 32 ? 2 : 6;
+            };
+            assertFitsInliningLimit(kernel, prefixes, helpers);
         }
-        assertEquals(23, splitWidths);
-
-        // The returned vector must stay in the encoder. Check the two hot helpers per width.
-        Pattern firstRows = Pattern.compile("firstRows(Strictly)?Sorted");
-        assertFitsInliningLimit(Block256FallbackWidth6.class, firstRows, 2);
-        assertFitsInliningLimit(Block256FallbackWidth9.class, firstRows, 2);
     }
 
     @Test
@@ -99,10 +91,7 @@ class KernelInliningTest {
     }
 
     private static void assertFitsInliningLimit(Class<?> owner, Pattern methods, int expectedCount) throws Exception {
-        assertFitsInliningLimit(owner, methods, expectedCount, "FreqInlineSize");
-    }
-
-    private static void assertFitsInliningLimit(Class<?> owner, Pattern methods, int expectedCount, String option) throws Exception {
+        String option = "FreqInlineSize";
         HotSpotDiagnosticMXBean hotspot = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
         assumeTrue(hotspot != null, "requires HotSpot");
         int limit = Integer.parseInt(hotspot.getVMOption(option).getValue());
