@@ -208,7 +208,7 @@ regenerate the switch and all 32 unpackers.
 Both fallback decoders use `PreferredVectorSupport.java` for prefix sums.
 The eight-lane 256-value unpacker loads its 16-bit tails directly.
 
-See [Performance lessons](docs/performance-lessons.md) for the experiments
+See [Performance lessons](docs/performance-lessons.md) for the evidence
 behind these choices and when to revisit them.
 
 ## Benchmarks
@@ -313,15 +313,10 @@ java --add-modules=jdk.incubator.vector -jar "$JAR" \
   'Plain256Benchmark\.(detect|encode|decode)(Pair|Native)$' -p bits=7 -p blocks=1,16
 ```
 
-The [AVX2 plain compression experiment](benchmarks/experiments/avx2-plain256/README.md)
-compares Java with Rust `BitPacker8x` at all 32 widths, using a single call
-and a caller loop over 16 blocks. It also preserves the experimental
-eight-stream encoder and the earlier batch measurements.
-
-The [AVX2 decoder comparison](benchmarks/experiments/avx2-plain256/decoding.md)
-measures the public API before and after the shared unpacker change.
-Open the [interactive chart](benchmarks/experiments/avx2-plain256/compare.html)
-locally to compare both formats, all three modes and Rust by bit width.
+The [AVX2 format comparison](docs/performance/format.md) summarizes
+plain Java and Rust `BitPacker8x` timings across all 32 widths for one
+and 16 calls. It explains why we kept 16 streams and how the shared
+unpacker affected decoding in all three modes.
 
 ### Sorted 256-value blocks
 

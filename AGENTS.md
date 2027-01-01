@@ -4,7 +4,7 @@ Keep one worklog of the goal or long task, current instructions, owners, unfinis
 
 ## Performance improvements
 
-Read [Performance lessons](docs/performance-lessons.md) before revisiting a kernel or dispatch decision. When evidence changes a decision, update the lesson with the revision, result and conditions for retesting. Keep detailed measurements in `benchmarks/results/`.
+Read the relevant topic in [Performance lessons](docs/performance-lessons.md) before revisiting a kernel or dispatch decision. When evidence changes a decision, update the topic with the revision, result and conditions for retesting. Keep individual studies and detailed measurements local under `benchmarks/results/`.
 
 Judge improvements by elapsed time per block on representative workloads. Use assembly and counters to explain the result.
 

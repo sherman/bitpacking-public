@@ -1,5 +1,7 @@
 /target/
 /tools/rust-oracle/target/
+/benchmarks/results/
+/benchmarks/experiments/
 *.log
 __pycache__/
 .idea

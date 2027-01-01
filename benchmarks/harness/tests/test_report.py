@@ -1,17 +1,46 @@
-"""Replay the committed adaptive study with only its three summary files."""
+"""Exercise report replay with self-contained timing and profiling cases."""
 from html.parser import HTMLParser
 import json
 from pathlib import Path
-from shutil import copyfile
 import subprocess
 import sys
 import tempfile
 import unittest
 
+from harness.analysis import profile_summary, timing_summary
 from harness.report import generate_report
 
 
-ARCHIVE = Path(__file__).resolve().parents[2] / "results" / "fd16b42-encode-5-7" / "run"
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def write_report_inputs(directory):
+    def budget(metric, blocks, power):
+        return dict(selected_blocks=blocks, estimated_power={metric: power},
+                    policy=dict(targets={metric: 5}, target_power=0.8, power_margin=0, calibration_blocks=8),
+                    selection_threshold=0.8, selection_threshold_met=power >= 0.8, target_met=power >= 0.8)
+
+    def fork(label, score):
+        counters = {"cycles": {"score": 5 * score}, "instructions": {"score": 320},
+                    "gc.alloc.rate.norm": {"score": 0}}
+        return dict(label=label, jmh=dict(primaryMetric={"score": score}, secondaryMetrics=counters))
+
+    cases, plans, results = [], {}, {}
+    for bits, candidate in ((5, 100), (6, 105), (7, 90.38)):
+        name = f"encode-{bits}"
+        cases.append(dict(name=name, benchmark="example.Codec.encode", params={"bits": str(bits)}))
+        group = [fork(label, 100 if label == "A" else candidate) for label in "ABBA"]
+        plans[name] = dict(timing=budget("time", 12, 0.95))
+        results[name] = dict(timing=timing_summary([group] * 12))
+        if bits != 5:
+            plans[name]["profile"] = budget("cycles", 8, 0.605)
+            results[name]["profile"] = profile_summary([group] * 8)
+
+    jars = {side: dict(path=f"{side}.jar", sha256=side * 64) for side in "AB"}
+    pilot = dict(study=dict(cases=cases), settings=dict(cpu=2), jars=jars)
+    (directory / "pilot-plan.json").write_text(json.dumps(pilot))
+    (directory / "ab-plan.json").write_text(json.dumps(dict(cases=plans)))
+    (directory / "results.json").write_text(json.dumps(dict(cases=results)))
 
 
 class Page(HTMLParser):
@@ -30,12 +59,11 @@ class AdaptiveReportTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.run_dir = Path(tmp.name)
-        for name in ("results.json", "ab-plan.json", "pilot-plan.json"):
-            copyfile(ARCHIVE / name, self.run_dir / name)
+        write_report_inputs(self.run_dir)
 
     def test_report_command_replays_all_cases_and_links_without_jars_or_forks(self):
         completed = subprocess.run([sys.executable, "-B", "-m", "benchmarks.harness.report", str(self.run_dir)],
-                                   cwd=ARCHIVE.parents[3], capture_output=True, text=True, check=True)
+                                   cwd=ROOT, capture_output=True, text=True, check=True)
         index = Path(completed.stdout.strip())
         self.assertEqual(index, self.run_dir / "report" / "index.html")
         cards = [index.parent / href for href in Page(index).links if href.endswith(".html")]
