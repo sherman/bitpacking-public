@@ -212,6 +212,35 @@ The eight-lane sorted kernels now use constant offsets.
   loads earlier and spilled vectors. No hardware fence appeared in those
   kernels. Keep the [eight-lane x86-64 guard][config] at each site. A wrapper
   left 11 calls in each half of a 29-bit strictly sorted encoder (`767c38f`).
+- **128-value AVX2 decoding.** At `2a06ecb` on a Ryzen 9 9900X3D and
+  HotSpot 25.0.1, C2 loaded both groups of eight streams before storing
+  any results. One guarded acquire fence at the end of the [unpacking
+  loop][fallback128] kept the next group's loads after the current stores.
+  At the first 20 selected widths, plain decoding with 16 calls took 6.98%
+  less time on average (geometric mean) with spills kept inside a page.
+  That build took 3.24% less time for 16 plain calls with widths 1–32
+  shuffled. The single-call shuffle was inconclusive.
+- **Select widths by workload.** The revised generator also includes 10,
+  14 and 15 bits. At 10 bits, two complete words per stream yield six rows
+  before unpacking the two-byte tail. At 11 bits they yield five. The
+  original kernels peaked at 17 and 15 live vector values respectively.
+  Only 10 bits spilled. We favor its 3.34% gain over 16 consecutive plain
+  calls despite a 2.32% slowdown for one call in the same counted loop.
+  A direct call without that loop took 3.24% less time with the fence.
+  C2 produced the same decoder for each caller within a build. Warming
+  the loop with one or 16 calls preserved the sign of the measured effect.
+  Test a direct call separately from one iteration of a counted loop.
+  Check buffer reuse too. In a separate 16-call loop, writing repeatedly
+  to the same output position cost 3.53–3.86% with the fence. Advancing
+  the output reduced the difference to under 1% at the same starting
+  addresses. This changes the working set and which stores cross pages.
+  At 14 and 15 bits removing a page-crossing spill nearly halved the time
+  in the placement sweep. When the spill fit in a cache line, median time
+  fell by 1.13% and 0.37%. At 19 and 20 bits it rose by 0.91% and 0.16%.
+  Keep the original schedule there and at all seven widths without spills.
+  The sweep used one JVM per build and width. Recheck both call counts and
+  stack positions after JDK or loop changes. JDK 27.0.1.1 already emitted
+  different plain code with the same spill count in both earlier builds.
 - **Very narrow widths.** At 1, 2 and 3 bits the first unrolled sorted
   encoders with per-row fences spilled 11, 13 and 2 vectors respectively.
   Removing the fences still left one spill at 1 and 2 bits with a
@@ -256,6 +285,8 @@ implementation decisions above.
 |---|---|
 | Switch or indexed table | `8d5baee-avx2-sealed256` |
 | 128-value fallback decoder switch and per-width classes | `27f129b-fallback128-split`, `27f129b-fallback128-classes` |
+| Scheduling the two groups in 128-value AVX2 decoding | `2a06ecb-avx2-128-fences` |
+| Caller and buffer effects in 10-bit AVX2 decoding | `2a06ecb-avx2-128-width10` |
 | Unrolling, inverted strict gaps and C1 compilation | `1bc3605-avx2-sorted256` |
 | Combining both groups at the remaining widths, nested helpers and narrow OR trees | `556195e-avx2-sorted-widths` |
 | Second-group input offset | `8d5baee-avx2-offset-scope` |
