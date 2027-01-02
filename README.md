@@ -205,6 +205,13 @@ switch separate from the caller leaves HotSpot room to inline the prefix
 sums for sorted blocks. Run `python3 tools/fallback128/generate.py` to
 regenerate the switch and all 32 unpackers.
 
+With eight lanes, each 128-value unpacker writes the two halves of each
+row consecutively. It loads any partial word that follows full words
+[before unpacking](docs/performance/compilation.md#put-helper-calls-before-the-vector-work).
+On x86-64, [three acquire fences](docs/performance/scheduling.md#decoding-128-values)
+limit load reordering after 32, 64 and 96 values. Other supported vector
+widths use the original loop.
+
 Both fallback decoders use `PreferredVectorSupport.java` for prefix sums.
 The eight-lane 256-value unpacker loads its 16-bit tails directly.
 

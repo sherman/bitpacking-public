@@ -10,18 +10,14 @@ import jdk.incubator.vector.*;
  * The generated kernels decode eight rows of 16 interleaved streams using the JVM's preferred vector width.
  * Modes are 0 (plain), 1 (sorted), and 2 (strictly sorted).
  *
- * <p>AVX2 decodes two groups of eight streams. When C2 unrolls the loop, it can load the second group
- * before storing the first. The bit width determines how many rows can be extracted before unpacking
- * the tail. Keeping both groups live can exceed the 16 YMM registers and spill vectors to the stack.
- * At selected widths, {@link KernelConfig#FENCE_LOADS} enables {@link java.lang.invoke.VarHandle#acquireFence()}
- * after the eight stores. On x86-64 HotSpot 25 this constrained scheduling without emitting a hardware
- * fence. Decoding is correct with either schedule.
+ * <p>With eight lanes each width has an unrolled decoder. It stores both halves of each row together
+ * so C2 can combine bounds checks. When a partial word follows full words, load both halves of the
+ * tail first. Otherwise C2 can run out of inlining budget and box the helpers' vector results.
  *
- * <p>We leave widths 1–3, 6, 7, 11 and 32 unfenced because C2 already avoided spills. At 19 and 20 bits,
- * removing one spill helped mainly when it crossed a page and slightly increased median time when it fit
- * in a cache line. At 14 and 15 bits the median improved in both cases. At 10 bits we favor consecutive
- * blocks despite a slower single call in the benchmark loop. Recheck both call counts and stack placement
- * when changing the generator or JDK.
+ * <p>On x86-64 with eight lanes, {@link KernelConfig#FENCE_LOADS} enables {@link java.lang.invoke.VarHandle#acquireFence()}
+ * after rows 2, 4 and 6 at every width. This limits how early C2 can load later rows. HotSpot 25 emitted
+ * no hardware fence on AVX2. Decoding is correct without fences. Other lane counts use a loop when they
+ * divide 16, or scalar decoding otherwise.
  */
 final class Block128Fallback {
     private Block128Fallback() {}

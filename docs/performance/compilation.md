@@ -57,6 +57,31 @@ The [generator](../../tools/plain256/generate.py) nests the calls
 before expanding the vector operations. It inlined all expected helpers
 in both the fixed and shuffled diagnostics.
 
+The 128-value decoder exposed a similar failure at `b1decb9`. A reader
+trained on 6, 9 and 16 bits let C2 inline the 310-byte 9-bit decoder
+into the switch. C2 then rejected the 33-byte `tail1` helper at
+`NodeCountInliningCutoff`. Each 9-bit block allocated 128 bytes on
+AVX2. Fixed 9-bit input and a uniform 1–32 shuffle both missed it.
+
+Keeping the width method separate eliminated the allocation. The
+unrolled decoder loads both halves of a partial tail before the first
+full word. Forbidding `tail1` inlining in this version reproduced the
+128 bytes per 9-bit block.
+
+The 14 previously guarded entry points grew from 211–315 to 411–587
+bytes of bytecode, above HotSpot 25's 325-byte hot inlining limit.
+At 8 bits C2 emitted a direct call to the unrolled decoder. Even with
+that call, the 16-call plain worker retired 45 fewer instructions per
+block. Check that C2 inlines the vector helpers inside the decoder
+even when the decoder itself stays separate.
+
+`KernelInliningTest` checks the two early tail loads at all 21 widths
+that have both full and partial words. It keeps the size check on the
+14 small loops in `preferred`. In a four-lane shuffled reader, 18 loops
+still required a separate call. We did not time that path. Recheck
+actual inlining and allocation with fixed, shuffled and small mixed
+width sets after compiler or generator changes.
+
 ## Check the stores after successful inlining
 
 A writer trained on 30, 9 and 16 bits exposed an occasional `byte[32]`

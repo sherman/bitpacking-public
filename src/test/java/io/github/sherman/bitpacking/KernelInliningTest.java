@@ -9,6 +9,7 @@ import java.lang.classfile.Attributes;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.ClassModel;
 import java.lang.classfile.MethodModel;
+import java.lang.classfile.instruction.InvokeInstruction;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +19,9 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Checks C2's bytecode limits for hot callees and for smaller methods called at varying widths.
+ * Checks C2's bytecode limits for hot callees and the order of the eight-lane decoder's tail loads.
  * An edit anywhere in a class can enlarge an unchanged method by widening {@code ldc} to {@code ldc_w}.
+ * A method that fits the size limit can still exceed the caller's remaining inlining budget.
  */
 class KernelInliningTest {
     // Entry points, width detection, all plain decoders and encoders, and selected sorted encoders.
@@ -78,8 +80,9 @@ class KernelInliningTest {
     @Test
     void fallbackDecodersFitTheInliningLimit() throws Exception {
         assertFitsInliningLimit(Block128Fallback.class, Pattern.compile("unpack|shortBlock[123]|tail[13]"), 6);
-        // The 128-value dispatcher can inline these unpackers when one width is hot.
-        Pattern decoder = Pattern.compile("decompress");
+        // The eight-lane decoder is a standalone kernel. Preserve the inlining budget for
+        // the original loops called by that kernel when the preferred width differs.
+        Pattern decoder = Pattern.compile("preferred");
         for (int bits : List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 32)) {
             Class<?> kernel = Class.forName(Block128Fallback.class.getName() + "Width" + bits, false, getClass().getClassLoader());
             assertFitsInliningLimit(kernel, decoder, 1);
@@ -90,16 +93,45 @@ class KernelInliningTest {
             Pattern.compile("head2|tail2|restore|restore256|restoreScalar|prefix|prefix8"), 7);
     }
 
+    @Test
+    void fallbackPartialWordsLoadBeforeUnpacking() throws Exception {
+        // A late call can exceed the remaining C2 inlining budget and box its IntVector.
+        // Widths 1–3 have only a short block. Multiples of four use complete words.
+        for (int bits = 5; bits <= 31; bits++) {
+            if (bits % 4 == 0) {
+                continue;
+            }
+            Class<?> kernel = Class.forName(Block128Fallback.class.getName() + "Width" + bits, false, getClass().getClassLoader());
+            MethodModel decoder = classModel(kernel).methods().stream().filter(m -> m.methodName().equalsString("decompress")).findFirst()
+                .orElseThrow();
+            int tails = 0;
+            for (var element : decoder.code().orElseThrow()) {
+                if (element instanceof InvokeInstruction call) {
+                    if (call.name().equalsString("fromArray")) {
+                        break;
+                    }
+                    if (call.name().equalsString("tail" + (bits % 4))) {
+                        tails++;
+                    }
+                }
+            }
+            assertEquals(2, tails, kernel.getSimpleName() + " must load both tails before the first full word");
+        }
+    }
+
+    private static ClassModel classModel(Class<?> owner) throws Exception {
+        try (InputStream in = owner.getResourceAsStream(owner.getSimpleName() + ".class")) {
+            return ClassFile.of().parse(in.readAllBytes());
+        }
+    }
+
     private static void assertFitsInliningLimit(Class<?> owner, Pattern methods, int expectedCount) throws Exception {
         String option = "FreqInlineSize";
         HotSpotDiagnosticMXBean hotspot = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
         assumeTrue(hotspot != null, "requires HotSpot");
         int limit = Integer.parseInt(hotspot.getVMOption(option).getValue());
 
-        ClassModel model;
-        try (InputStream in = owner.getResourceAsStream(owner.getSimpleName() + ".class")) {
-            model = ClassFile.of().parse(in.readAllBytes());
-        }
+        ClassModel model = classModel(owner);
         Map<String, Integer> sizes = new TreeMap<>();
         for (MethodModel method : model.methods()) {
             String name = method.methodName().stringValue();

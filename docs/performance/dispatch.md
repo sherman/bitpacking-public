@@ -47,6 +47,11 @@ slowdowns repeated. The shuffled 16-call plain repeat still allowed
 a slowdown of up to 3.75% at the upper end of its individual 95%
 interval. Retest both patterns after changes to C2 or the restore loop.
 
+The [eight-lane unroll](scheduling.md#decoding-128-values) keeps the
+same switch. The larger width methods now compile separately. Check
+[tail helper inlining](compilation.md#put-helper-calls-before-the-vector-work)
+inside those methods, especially on pages with a small mix of widths.
+
 ## Snapshot stable state before a hot loop
 
 The [256-value AVX2 fallback](../../src/main/java/io/github/sherman/bitpacking/Block256Fallback.java)

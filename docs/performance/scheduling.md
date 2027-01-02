@@ -99,11 +99,52 @@ fewer vectors live across the stores.
 
 ## Decoding 128 values
 
+The [generator](../../tools/fallback128/generate.py) unrolls the
+eight-lane decoder in row order. It loads the partial final word
+[early](compilation.md#put-helper-calls-before-the-vector-work) and
+stores both halves of each row together. On AVX2, three guarded fences
+after rows 2, 4 and 6 limit how far C2 can move subsequent loads.
+
+Compared with the loop at `b1decb9`, the complete change cut elapsed
+time per block in all six workloads with shuffled widths 1–32.
+Each case used nine [paired groups](measurement.md). All six Holm-adjusted
+p-values were 0.0234.
+
+| AVX2 decoding | 1 call | 16 calls |
+|---|---:|---:|
+| Plain | −17.38% | −17.79% |
+| Sorted | −10.79% | −11.68% |
+| Strictly sorted | −10.82% | −11.55% |
+
+In the 16-call plain profile, the unrolled paths averaged 40.6 fewer
+`cmp` and `jae` instructions and 35.1 fewer `lea`, `movslq` and `add`
+instructions per block. The worker retired 75.69 fewer instructions
+per block.
+
+Three fences give every width the same schedule. They prevented the
+spills and repeated field-mask broadcasts seen without fences. The
+plain screen compared three fences with seven at all 32 fixed widths.
+The median change was +0.04% at one call and +0.14% at 16 calls, with
+only one paired group per case.
+
+We directly compared the loop, three fences and seven fences at fixed
+widths 19, 23 and 32. The three-fence decoder beat the loop in all six
+cases. No difference between three and seven passed the Holm cutoff.
+At 23 bits, 16 calls took 2.03% longer with three fences (individual
+95% interval +0.39% to +3.92%, adjusted p = 0.1406). Retest that case
+and the shuffled workload after changing HotSpot or the generator.
+
+The fixed 19-bit loop spilled across a page boundary. Neither 19 nor
+20 bits had that placement in the shuffled workers. Check the stack
+slot before generalizing the size of a fixed-width improvement.
+
+### Earlier loop schedule
+
 At `2a06ecb` C2 loaded both groups of eight streams before storing
-any results. One guarded fence after the eighth store in the
-[unpacking loop](../../tools/fallback128/generate.py) kept the next
-group's loads after the current stores. At 26 bits the original saved
-six vectors and reloaded seven. The new schedule needed neither.
+any results. One guarded fence after the eighth store in the loop
+kept the next group's loads after the current stores. At 26 bits the
+original saved six vectors and reloaded seven. The new schedule needed
+neither.
 
 | Build | Fenced widths | Saves + reloads across 32 compiled unpackers |
 |---|---:|---:|
@@ -119,7 +160,7 @@ These timings apply to the **20-width build**. We checked the final
 selection against 192 compiled paths across 32 widths, three modes
 and two call counts.
 
-The final selection includes 4–5, 8–10, 12–18 and 21–31 bits. We kept
+The loop at `5512c77` fenced widths 4–5, 8–10, 12–18 and 21–31. We kept
 the original schedule at the seven widths without spills and at 19
 and 20 bits. Three additions explain why counting spills alone is
 insufficient.

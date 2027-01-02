@@ -11,6 +11,40 @@ final class Block128FallbackWidth4 {
     private Block128FallbackWidth4() {}
 
     static void decompress(byte[] in, int ip, int[] out, int op) {
+        if (!KernelConfig.EIGHT_LANES) {
+            preferred(in, ip, out, op);
+            return;
+        }
+        IntVector w0_0 = ByteVector.fromArray(B, in, ip + 0 * 4).reinterpretAsInts();
+        w0_0.and(15).intoArray(out, op + 0);
+        IntVector w0_8 = ByteVector.fromArray(B, in, ip + 8 * 4).reinterpretAsInts();
+        w0_8.and(15).intoArray(out, op + 8);
+        w0_0.lanewise(LSHR, 4).and(15).intoArray(out, op + 0 + 16);
+        w0_8.lanewise(LSHR, 4).and(15).intoArray(out, op + 8 + 16);
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
+        w0_0.lanewise(LSHR, 8).and(15).intoArray(out, op + 0 + 32);
+        w0_8.lanewise(LSHR, 8).and(15).intoArray(out, op + 8 + 32);
+        w0_0.lanewise(LSHR, 12).and(15).intoArray(out, op + 0 + 48);
+        w0_8.lanewise(LSHR, 12).and(15).intoArray(out, op + 8 + 48);
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
+        w0_0.lanewise(LSHR, 16).and(15).intoArray(out, op + 0 + 64);
+        w0_8.lanewise(LSHR, 16).and(15).intoArray(out, op + 8 + 64);
+        w0_0.lanewise(LSHR, 20).and(15).intoArray(out, op + 0 + 80);
+        w0_8.lanewise(LSHR, 20).and(15).intoArray(out, op + 8 + 80);
+        if (KernelConfig.FENCE_LOADS) {
+            VarHandle.acquireFence();
+        }
+        w0_0.lanewise(LSHR, 24).and(15).intoArray(out, op + 0 + 96);
+        w0_8.lanewise(LSHR, 24).and(15).intoArray(out, op + 8 + 96);
+        w0_0.lanewise(LSHR, 28).intoArray(out, op + 0 + 112);
+        w0_8.lanewise(LSHR, 28).intoArray(out, op + 8 + 112);
+    }
+
+    private static void preferred(byte[] in, int ip, int[] out, int op) {
         for (int i = 0; i < 16; i += LANES) {
             IntVector w0 = ByteVector.fromArray(B, in, ip + i * 4).reinterpretAsInts();
             w0.and(15).intoArray(out, op + i);
@@ -21,10 +55,6 @@ final class Block128FallbackWidth4 {
             w0.lanewise(LSHR, 20).and(15).intoArray(out, op + i + 80);
             w0.lanewise(LSHR, 24).and(15).intoArray(out, op + i + 96);
             w0.lanewise(LSHR, 28).intoArray(out, op + i + 112);
-            // On AVX2, keep C2 from loading the next eight streams early and spilling vectors.
-            if (KernelConfig.FENCE_LOADS) {
-                VarHandle.acquireFence();
-            }
         }
     }
 }
